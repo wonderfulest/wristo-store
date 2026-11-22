@@ -9,12 +9,13 @@ import { toPublicSeriesList } from '@/utils/publicSeries'
 const withSeriesImage = (list: Series[]) => {
   return (list || []).map((s) => ({
     ...s,
-    image: s.representativeProduct?.heroFile?.url
-      ?? s.representativeProduct?.garminImageUrl
-      ?? s.image
-      ?? s.hero?.url
-      ?? s.banner?.url
-      ?? null,
+    image: s.representativeProduct?.rawImageUrl
+      || s.representativeProduct?.heroFile?.url
+      || s.representativeProduct?.garminImageUrl
+      || s.image
+      || s.hero?.url
+      || s.banner?.url
+      || null,
   }))
 }
 
