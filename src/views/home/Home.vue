@@ -1,6 +1,7 @@
 <template>
   <main class="catalog-home">
     <HomePromotions />
+    <HomeVideoDialog />
     <HomeIntro />
     <HomeProductGrid
       :products="newProducts"
@@ -23,6 +24,7 @@ import { onMounted, ref } from 'vue'
 import { getNewProducts } from '@/api/product'
 import type { ProductBaseVO } from '@/types'
 import PremiumSuiteCard from '@/components/PremiumSuiteCard.vue'
+import HomeVideoDialog from '@/views/home/components/HomeVideoDialog.vue'
 import HomeIntro from '@/views/home/components/HomeIntro.vue'
 import HomePromotions from '@/views/home/components/HomePromotions.vue'
 import HomeProductGrid from '@/views/home/components/HomeProductGrid.vue'
