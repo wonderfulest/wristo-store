@@ -4,7 +4,7 @@
       <span>{{ title }}</span>
       <div class="product-admin-panel__states">
         <span :class="['product-admin-panel__state', metrics?.storeVisibility === 'HIDDEN' ? 'hidden' : 'visible']">
-          {{ metrics?.storeVisibility === 'HIDDEN' ? '已隐藏' : '展示中' }}
+          {{ metrics?.storeVisibility === 'HIDDEN' ? '仅搜索可见' : '展示中' }}
         </span>
         <span :class="['product-admin-panel__state', isSampleDesign ? 'sample' : 'neutral']">
           {{ isSampleDesign ? 'Sample' : 'Not sample' }}
@@ -37,7 +37,7 @@
 
     <div class="product-admin-panel__actions">
       <button type="button" :class="{ danger: metrics?.storeVisibility !== 'HIDDEN' }" @click="toggleVisibility">
-        {{ metrics?.storeVisibility === 'HIDDEN' ? '恢复展示' : '隐藏应用' }}
+        {{ metrics?.storeVisibility === 'HIDDEN' ? '恢复展示' : '设为仅搜索可见' }}
       </button>
       <button type="button" @click="editStoreWeight">权重</button>
       <button type="button" @click="categoryEditorVisible = true">分类</button>
@@ -171,8 +171,8 @@ const toggleVisibility = async () => {
   const hidden = props.metrics.storeVisibility === 'HIDDEN'
   let reason = props.metrics.storeVisibilityReason || ''
   if (!hidden) {
-    const result = await ElMessageBox.prompt('隐藏原因', '隐藏应用', {
-      confirmButtonText: '隐藏',
+    const result = await ElMessageBox.prompt('设置后不在默认列表展示，用户搜索名称或 ID 时可见。设置原因：', '设为仅搜索可见', {
+      confirmButtonText: '确认设置',
       cancelButtonText: '取消',
       inputValue: reason,
     })
@@ -183,7 +183,7 @@ const toggleVisibility = async () => {
     weight: props.metrics.storeWeight ?? DEFAULT_DISPLAY_WEIGHT,
     reason,
   })
-  ElMessage.success(hidden ? '应用已恢复展示' : '应用已隐藏')
+  ElMessage.success(hidden ? '应用已恢复展示' : '应用已设为仅搜索可见')
   emitChanged()
 }
 
