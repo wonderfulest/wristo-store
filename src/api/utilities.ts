@@ -24,7 +24,8 @@ export const bindUtility = (code: string): Promise<UtilityBinding> => api.post(`
 export const saveUtilityLabels = (id: string, revision: number, labels: { itemId: string; label: string }[]): Promise<UtilityState> =>
   api.put(`${base}/installations/${encodeURIComponent(id)}/config`, { revision, labels })
 
-export interface QrItem { itemId: string; label: string; content: string; modules?: string[] }
+export interface QrImage { palette: number[]; rows: string[] }
+export interface QrItem { itemId: string; label: string; content: string; modules?: string[]; imageData?: string; image?: QrImage }
 export interface QrState { revision: number; items: QrItem[] }
 export const getQrCodes = (): Promise<QrState> => api.get(`${base}/qr-codes`)
 export const saveQrCodes = (state: QrState): Promise<QrState> => api.put(`${base}/qr-codes`, state)
@@ -36,3 +37,9 @@ export interface UtilityProduct {
   logoUrl: string; coverUrl: string; heroUrl: string; shareUrls: string[]; downloadUrl: string
 }
 export const getUtilityCatalog = (): Promise<UtilityProduct[]> => api.get('/public/utilities/v1/catalog')
+
+export const uploadQrImage = (file: File): Promise<{ imageData: string; image: QrImage }> => {
+  const data = new FormData()
+  data.append('file', file)
+  return api.post(`${base}/qr-codes/image`, data, { headers: { 'Content-Type': undefined } })
+}
