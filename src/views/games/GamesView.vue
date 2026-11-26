@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useLocaleStore } from '@/store/locale'
 import { getGames, getGame, getGameBoard, type Game, type GameBoard } from '@/api/games'
 import GameDial from './GameDial.vue'
+import FishingCollection from './FishingCollection.vue'
 const route = useRoute()
 const locale = useLocaleStore()
 const zh = computed(() => locale.currentLocale.startsWith('zh'))
@@ -60,6 +61,7 @@ function changeMode() { board.value = null; void loadBoard() }
     <template v-else>
       <router-link class="back" :to="path('/games')">← {{ copy('All games', '全部游戏') }}</router-link>
       <section class="detail-hero"><div><span class="eyebrow">WRISTO / GARMIN GAMES</span><h1>{{ title(game) }}</h1><p class="instructions">{{ description(game) }}</p><a v-if="game.downloadUrl" class="primary" :href="game.downloadUrl" target="_blank" rel="noopener noreferrer">{{ copy('Get it on Connect IQ', '前往安装') }} ↗</a><span v-else class="coming">{{ copy('Store release coming soon', '商店版本即将推出') }}</span></div><div class="hero-dial" :class="{ 'has-banner': game.coverUrl?.trim() }"><img v-if="game.coverUrl?.trim()" :src="game.coverUrl" :alt="title(game)"><GameDial v-else :game-key="game.key" /></div></section>
+      <FishingCollection v-if="game.key === 'pocket-fishing'" />
       <div class="detail-grid"><section class="how"><span class="eyebrow">01 / {{ copy('HOW TO PLAY', '玩法') }}</span><h2>{{ copy('Make your next best.', '挑战下一次最好。') }}</h2><p class="instructions">{{ zh ? game.instructionsZh : game.instructions }}</p><p class="fine">{{ copy('Venu 3 · Forerunner 965', '适配 Venu 3 · Forerunner 965') }}</p></section>
         <section class="rankings"><div class="board-head"><div><span class="eyebrow">02 / {{ copy('LEADERBOARD', '排行榜') }}</span><h2>{{ copy('The scores to beat', '等待你来超越') }}</h2></div><button :disabled="boardLoading" @click="loadBoard(true)">{{ boardLoading ? copy('Loading…', '加载中…') : copy('Refresh ↻', '刷新 ↻') }}</button></div>
           <label v-if="game.key === 'daily-lights'" class="mode">{{ copy('Puzzle date', '谜题日期') }} <input type="date" :value="`${mode.slice(5,9)}-${mode.slice(9,11)}-${mode.slice(11,13)}`" min="2026-01-01" :max="new Date(Date.now() + 86400000).toISOString().slice(0,10)" @change="mode = 'daily' + ($event.target as HTMLInputElement).value.replace(/-/g, ''); changeMode()"></label>

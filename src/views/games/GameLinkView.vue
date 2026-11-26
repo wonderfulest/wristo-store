@@ -9,6 +9,8 @@ const route = useRoute(), user = useUserStore(), locale = useLocaleStore()
 const zh = computed(() => locale.currentLocale.startsWith('zh'))
 const copy = (en: string, cn: string) => zh.value ? cn : en
 const path = (p: string) => route.params.lang ? `/${route.params.lang}${p}` : p
+const fishing = computed(() => route.query.game === 'pocket-fishing')
+const returnPath = computed(() => path(fishing.value ? '/games/pocket-fishing' : '/games/pocket-dive'))
 const code = ref(''), busy = ref(false), error = ref(''), linkedName = ref('')
 const nickname = computed(() => user.userInfo?.nickname?.trim() || '')
 async function submit() {
@@ -22,11 +24,11 @@ async function submit() {
 </script>
 <template>
   <main class="link-game">
-    <router-link class="back" :to="path('/games/pocket-dive')">← {{ copy('Pocket Dive', '口袋潜游') }}</router-link>
+    <router-link class="back" :to="returnPath">← {{ fishing ? copy('Pocket Fishing', '口袋钓鱼') : copy('Pocket Dive', '口袋潜游') }}</router-link>
     <div class="link-layout">
       <header><span class="eyebrow">WRISTO / PLAYER PROFILE</span><h1>{{ copy('Put your name', '让你的名字') }}<br><em>{{ copy('on the board.', '登上排行榜。') }}</em></h1><p>{{ copy('Link your watch to your Wristo account. Keep your best scores and show your nickname to other players.', '将手表游戏绑定到 Wristo 账号，保留最好成绩，并向其他玩家展示你的昵称。') }}</p><ol><li>{{ copy('On your watch, open Rankings → Show my name.', '在手表上打开「排行榜 → 展示个人名字」。') }}</li><li>{{ copy('Enter the four-digit code below within 5 minutes.', '在 5 分钟内输入手表显示的四位绑定码。') }}</li><li>{{ copy('Return to Rankings and refresh to see your nickname.', '回到手表排行榜刷新，即可看到你的昵称。') }}</li></ol><p class="hint">{{ copy('Already linked? On your watch, open Show my name and choose Relink name. Your scores are kept. To relink, sign in to the Wristo account you want before entering the new code.', '已绑定？在手表「展示个人名字」中选择「重新绑定」，已有成绩会保留。重新绑定时，请先在网页登录目标 Wristo 账号，再输入新绑定码。') }}</p></header>
       <section class="link-panel">
-        <template v-if="linkedName"><span class="eyebrow">{{ copy('CONNECTED', '绑定成功') }}</span><h2>{{ linkedName }}</h2><p role="status">{{ copy('Your scores now carry your nickname. Refresh Rankings on your watch.', '排行榜将展示你的昵称，请在手表上刷新排行榜。') }}</p><router-link class="primary" :to="path('/games/pocket-dive')">{{ copy('View rankings', '查看排行榜') }} ↗</router-link></template>
+        <template v-if="linkedName"><span class="eyebrow">{{ copy('CONNECTED', '绑定成功') }}</span><h2>{{ linkedName }}</h2><p role="status">{{ copy('Your scores now carry your nickname. Refresh Rankings on your watch.', '排行榜将展示你的昵称，请在手表上刷新排行榜。') }}</p><router-link class="primary" :to="returnPath">{{ fishing ? copy('View my collection', '查看我的收藏') : copy('View rankings', '查看排行榜') }} ↗</router-link></template>
         <template v-else-if="!user.userInfo"><h2>{{ copy('Start with your account', '先登录你的账号') }}</h2><p>{{ copy('Sign in to your Wristo account before linking your watch. Your game will be linked to this account.', '必须先登录 Wristo 账号，才能将手表游戏关联到该账号。') }}</p><button class="primary" @click="redirectToSsoLogin('store')">{{ copy('Sign in to Wristo', '登录 Wristo') }}</button></template>
         <form v-else @submit.prevent="submit"><span class="eyebrow">{{ copy('YOUR PUBLIC NICKNAME', '公开展示的昵称') }}</span><h2>{{ nickname || copy('Set a nickname first', '请先设置昵称') }}</h2><router-link class="profile" :to="path('/user/profile')">{{ copy('Edit profile', '编辑个人资料') }} ↗</router-link><label for="game-code">{{ copy('Four-digit binding code', '四位数字绑定码') }}</label><input id="game-code" v-model="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="0000" required :disabled="busy" aria-describedby="code-help"><p id="code-help" class="hint">{{ copy('Codes expire after 5 minutes and work once. Never share your code.', '绑定码 5 分钟后过期，仅可使用一次，请勿向他人分享。') }}</p><p v-if="error" class="error" role="alert">{{ error }}</p><button class="primary" :disabled="busy || !nickname || !/^[0-9]{4}$/.test(code)">{{ busy ? copy('Linking…', '绑定中…') : copy('Link to my Wristo account', '绑定到我的 Wristo 账号') }}</button></form>
       </section>
