@@ -71,7 +71,7 @@ export default defineConfig(({ mode }) => {
       port: 3000,
       proxy: {
         '^/api/.*': {
-          target: 'http://localhost:8088',
+          target: env.VITE_API_PROXY_TARGET || 'http://localhost:8088',
           // target:  'https://api.wristo.io',
           changeOrigin: true,
           secure: false,

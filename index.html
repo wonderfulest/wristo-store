@@ -4,7 +4,13 @@
     <meta charset="UTF-8" />
     <script>
       // Binding links contain a short-lived credential: never send it to third parties.
-      const isQrSetup = value => { try { const url = new URL(value, location.origin); return /\/utilities\/link$/.test(url.pathname) && url.searchParams.has('q') } catch { return false } }
+      const isQrSetup = value => { try { const url = new URL(value, location.origin); return (/\/utilities\/link$/.test(url.pathname) && url.searchParams.has('q')) || /\/games\/step-land\/link$/.test(url.pathname) } catch { return false } }
+      // Remove Step Land credentials before any third-party script can read the URL.
+      if (/\/games\/step-land\/link$/.test(location.pathname) && location.hash) {
+        const ticket = new URLSearchParams(location.hash.slice(1)).get('q')
+        try { if (ticket && /^[a-f0-9]{64}$/.test(ticket)) sessionStorage.setItem('step-land:ticket', ticket) } catch {}
+        history.replaceState(history.state, '', location.pathname + location.search)
+      }
       let returningToSetup = false
       try { returningToSetup = isQrSetup(sessionStorage.getItem('wristo:sso:return-path') || '') } catch {}
       window.wristoPrivateSetup = isQrSetup(location.href) || returningToSetup

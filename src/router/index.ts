@@ -30,6 +30,13 @@ const pageGuard = createPageGuard()
 
 // Route guards
 router.beforeEach((to, from, next) => {
+  // One-time QR credentials stay in this tab, never in analytics or SSO URLs.
+  if (/\/games\/step-land\/link$/.test(to.path) && to.hash) {
+    const ticket = new URLSearchParams(to.hash.slice(1)).get('q')
+    if (ticket && /^[a-f0-9]{64}$/.test(ticket)) sessionStorage.setItem('step-land:ticket', ticket)
+    next({ path: to.path, query: to.query, hash: '', replace: true })
+    return
+  }
   // Handle page title and meta tags
   pageGuard(to, from, async () => {
     // Handle authentication
@@ -69,6 +76,7 @@ router.beforeEach((to, from, next) => {
 
 // GA page view tracking
 router.afterEach((to, _from, failure) => {
+  if (/\/games\/step-land\/link$/.test(to.path)) return
   if (/\/utilities\/link$/.test(to.path) && 'q' in to.query) return
   if (!failure) trackConversion('website_visit', useUserStore().token || '')
   console.log('page_view', to.fullPath, document.title)
