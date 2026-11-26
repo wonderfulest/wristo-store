@@ -1,0 +1,146 @@
+[
+  {
+    "id": 0,
+    "zh": "体长通常不到 10 厘米，生活在凉爽、含氧丰富的溪流和湖泊中。喜欢成群游动，取食小型昆虫、甲壳动物和藻类。",
+    "en": "Usually under 10 cm long, this small fish inhabits cool, well-oxygenated streams and lakes. It swims in shoals and feeds on small insects, crustaceans and algae.",
+    "source": "https://www.fishbase.se/summary/Phoxinus-phoxinus.html"
+  },
+  {
+    "id": 1,
+    "zh": "常见体长约 15 厘米，喜欢湖泊、池塘和缓流河段的水草区。主要吃水生昆虫和小型甲壳动物，繁殖时雄鱼会筑巢护卵。",
+    "en": "Commonly around 15 cm long, bluegill favor vegetated areas of lakes, ponds and slow rivers. They eat aquatic insects and small crustaceans; males build nests and guard the eggs.",
+    "source": "https://animaldiversity.org/accounts/Lepomis_macrochirus/"
+  },
+  {
+    "id": 2,
+    "zh": "常见体长约 25 厘米，生活在湖泊和水流较缓的河流中。幼鱼常成群活动，长大后会捕食小鱼、昆虫和甲壳动物。",
+    "en": "Commonly around 25 cm long, European perch live in lakes and slower rivers. Young fish often school together; larger fish hunt small fish, insects and crustaceans.",
+    "source": "https://www.fishbase.se/summary/Perca-fluviatilis.html"
+  },
+  {
+    "id": 3,
+    "zh": "体型随生活环境差异很大，大型个体可超过 1 米。喜欢凉爽、清洁的河流和湖泊，取食昆虫、甲壳动物及小鱼，部分种群会往返海洋与河流。",
+    "en": "Size varies greatly with habitat, and large brown trout can exceed 1 m. They favor cool, clean rivers and lakes, eating insects, crustaceans and small fish; some populations migrate to sea.",
+    "source": "https://www.fishbase.se/summary/Salmo-trutta.html"
+  },
+  {
+    "id": 4,
+    "zh": "常见体长约 30 厘米，大型个体可超过 1 米。多生活在温暖的湖泊和缓流河段，常在水底翻找昆虫幼虫、软体动物和植物性食物。",
+    "en": "Commonly around 30 cm long, with large individuals exceeding 1 m, carp inhabit warm lakes and slow rivers. They search the bottom for insect larvae, mollusks and plant material.",
+    "source": "https://www.fishbase.se/summary/Cyprinus-carpio.html"
+  },
+  {
+    "id": 5,
+    "zh": "常见体长约 40 厘米，偏爱水草或倒木较多的湖泊和缓流河段。常躲在掩蔽物旁伏击小鱼、虾和其他小动物。",
+    "en": "Commonly around 40 cm long, largemouth bass favor lakes and slow rivers with plants or submerged wood. They ambush small fish, shrimp and other animals from cover.",
+    "source": "https://www.fishbase.se/summary/Micropterus-salmoides.html"
+  },
+  {
+    "id": 6,
+    "zh": "锦鲤是人工培育的观赏品系，长大后可达约 90 厘米。常见于淡水池塘，食性较杂，会吃昆虫、植物和人工饲料，常结伴游动。",
+    "en": "Koi are ornamental carp varieties that can grow to about 90 cm. Usually kept in freshwater ponds, they often swim together and eat insects, plant material and prepared food.",
+    "source": "https://nationalzoo.si.edu/animals/japanese-koi"
+  },
+  {
+    "id": 7,
+    "zh": "体型修长，大型个体可超过 1 米，生活在湖泊和缓流河段。常潜伏在水草旁，突然加速捕捉经过的小鱼。",
+    "en": "Large northern pike can exceed 1 m in length. They live in lakes and slow rivers, often waiting beside aquatic plants before darting out to catch passing fish.",
+    "source": "https://animaldiversity.org/accounts/Esox_lucius/"
+  },
+  {
+    "id": 8,
+    "zh": "常见体长约 15 厘米，喜欢清洁、含氧丰富的河流，也见于湖泊。常成群游动，主要取食昆虫和其他小型无脊椎动物。",
+    "en": "Commonly around 15 cm long, dace favor clean, well-oxygenated rivers and also occur in lakes. They often form shoals and eat insects and other small invertebrates.",
+    "source": "https://www.fishbase.se/summary/Leuciscus-leuciscus.html"
+  },
+  {
+    "id": 9,
+    "zh": "常见体长约 30 厘米，多见于有水流的河段，也能生活在湖泊中。食性较杂，幼鱼常结群，成鱼会吃昆虫、植物和小鱼。",
+    "en": "Commonly around 30 cm long, chub live mainly in flowing rivers and also occur in lakes. Young fish often school; adults eat a varied diet of insects, plants and small fish.",
+    "source": "https://www.fishbase.se/summary/Squalius-cephalus.html"
+  },
+  {
+    "id": 10,
+    "zh": "常见体长约 30 厘米，喜欢凉爽、清澈且含氧丰富的河流。常在石块后方或缓流处活动，主要吃昆虫幼虫、小虫和甲壳动物。",
+    "en": "Commonly around 30 cm long, grayling favor cool, clear, oxygen-rich rivers. They often rest behind stones or in sheltered currents, feeding on insect larvae, worms and crustaceans.",
+    "source": "https://www.fishbase.se/summary/Thymallus-thymallus.html"
+  },
+  {
+    "id": 11,
+    "zh": "常见体长约 30 厘米，多生活在沙石底的流水河段。喜欢贴近水底活动，用嘴边的须寻找昆虫幼虫、蠕虫和小型甲壳动物。",
+    "en": "Commonly around 30 cm long, barbel inhabit flowing rivers with sandy or gravel beds. They forage near the bottom, using their barbels to find insect larvae, worms and small crustaceans.",
+    "source": "https://www.fishbase.se/summary/Barbus-barbus.html"
+  },
+  {
+    "id": 12,
+    "zh": "属于大型淡水鱼，成鱼可长到 1 米以上。多生活在湖泊和大河的深水区，常在夜间活动，利用口边的长须感知猎物。",
+    "en": "A large freshwater fish that can exceed 1 m, the wels catfish inhabits deep areas of lakes and large rivers. It often hunts at night, using its long barbels to sense prey.",
+    "source": "https://www.fishbase.se/summary/Silurus-glanis.html"
+  },
+  {
+    "id": 13,
+    "zh": "成鱼常见约 70 厘米，大型个体可超过 1 米。多数种群在河流中孵化、到海洋生长，再返回河流繁殖，在海中主要捕食小鱼和甲壳动物。",
+    "en": "Adults are commonly around 70 cm long, with large fish exceeding 1 m. Most populations hatch in rivers, grow at sea and return to rivers to spawn; at sea they eat fish and crustaceans.",
+    "source": "https://www.fishbase.se/summary/Salmo-salar.html"
+  },
+  {
+    "id": 14,
+    "zh": "常见体长约 40 厘米，是体型较小的鲟鱼。主要生活在河流中，喜欢贴近水底，用口前的须寻找昆虫幼虫和其他底栖小动物。",
+    "en": "Commonly around 40 cm long, the sterlet is a relatively small sturgeon. It lives mainly in rivers, using the barbels ahead of its mouth to find insect larvae and other bottom-dwelling animals.",
+    "source": "https://www.fishbase.se/summary/Acipenser-ruthenus.html"
+  },
+  {
+    "id": 15,
+    "zh": "常见体长约 30 厘米，原生于加州高山地区的溪流。喜欢凉爽的淡水，主要取食水生昆虫和落入水中的小虫。",
+    "en": "Commonly around 30 cm long, golden trout are native to high-elevation streams in California. They favor cool freshwater and feed mainly on aquatic insects and insects falling onto the water.",
+    "source": "https://www.fishbase.se/summary/Oncorhynchus-aguabonita.html"
+  },
+  {
+    "id": 16,
+    "zh": "常见体长约 14 厘米，是近海常见的小型鱼。常聚成密集鱼群，在水层中游动，主要以浮游动物为食。",
+    "en": "Commonly around 14 cm long, this small coastal fish gathers in dense schools. It swims through the water column and feeds mainly on zooplankton.",
+    "source": "https://www.fishbase.se/summary/Engraulis-encrasicolus.html"
+  },
+  {
+    "id": 17,
+    "zh": "常见体长约 20 厘米，生活在东北大西洋及地中海等近海水域。喜欢大群游动，以浮游生物为食，也会随季节移动。",
+    "en": "Commonly around 20 cm long, European pilchards inhabit coastal waters of the northeast Atlantic and Mediterranean. They form large schools, feed on plankton and move seasonally.",
+    "source": "https://www.fishbase.se/summary/Sardina-pilchardus.html"
+  },
+  {
+    "id": 18,
+    "zh": "常见体长约 30 厘米，生活在北大西洋的沿岸和开阔水域。游泳活跃，常结群迁游，主要吃浮游动物和小鱼。",
+    "en": "Commonly around 30 cm long, Atlantic mackerel inhabit coastal and open waters of the North Atlantic. Active swimmers, they migrate in schools and feed on zooplankton and small fish.",
+    "source": "https://www.fishbase.se/summary/Scomber-scombrus.html"
+  },
+  {
+    "id": 19,
+    "zh": "体长可达约 11 厘米，生活在热带浅海的珊瑚礁中。常与海葵共同生活，借触手间的空间躲避天敌，取食浮游小动物和藻类。",
+    "en": "Reaching about 11 cm, this clownfish inhabits shallow tropical coral reefs. It lives among sea-anemone tentacles for shelter and eats small planktonic animals and algae.",
+    "source": "https://www.fishbase.se/summary/Amphiprion-ocellaris.html"
+  },
+  {
+    "id": 20,
+    "zh": "体长可达约 50 厘米，生活在清澈的热带珊瑚礁和潟湖中。常独自活动，主要啃食珊瑚末端，也吃海绵、软体动物和藻类。",
+    "en": "Reaching about 50 cm, this puffer inhabits clear tropical reefs and lagoons. Usually solitary, it feeds mainly on coral tips, with sponges, mollusks and algae also in its diet.",
+    "source": "https://www.fishbase.se/summary/Arothron-meleagris.html"
+  },
+  {
+    "id": 21,
+    "zh": "常见体长约 35 厘米，喜欢近岸沙底、海草床和潟湖。常独自或小群活动，用强壮的牙齿咬碎贝类等带壳食物。",
+    "en": "Commonly around 35 cm long, gilthead seabream favor coastal sand bottoms, seagrass beds and lagoons. Alone or in small groups, they use strong teeth to crush shellfish.",
+    "source": "https://www.fishbase.se/summary/Sparus-aurata.html"
+  },
+  {
+    "id": 22,
+    "zh": "常见体长约 1.5 米，是热带和亚热带大洋中的大型鱼。游泳速度快，常结群活动，捕食鱼类、鱿鱼和甲壳动物。",
+    "en": "Commonly around 1.5 m long, yellowfin tuna inhabit tropical and subtropical oceans. These fast swimmers often form schools and hunt fish, squid and crustaceans.",
+    "source": "https://www.fishbase.se/summary/Thunnus-albacares.html"
+  },
+  {
+    "id": 23,
+    "zh": "身体圆盘的宽度可达约 35 厘米，长尾不计入这个尺寸。生活在热带珊瑚礁附近的浅海，常躲在礁石下，外出寻找沙中的小鱼、虾和贝类。",
+    "en": "The body disc can reach about 35 cm across, excluding the long tail. This ray lives around shallow tropical reefs, sheltering beneath rocks and foraging for small fish, shrimp and mollusks in sand.",
+    "source": "https://animaldiversity.org/accounts/Taeniura_lymma/"
+  }
+]

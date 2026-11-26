@@ -5,6 +5,7 @@ export interface FishSpecies {
   id: number
   name: string
   nameZh: string
+  scientificName: string
   habitat: Habitat
   rarity: 'common' | 'uncommon' | 'rare' | 'legendary'
   minMm: number
