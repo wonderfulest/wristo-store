@@ -1,7 +1,7 @@
 export const useGA = (app: any) => {
   const measurementId = (import.meta as any).env?.VITE_WRISTO_GA_MEASUREMENT_ID || 'G-J92MYN3NVY'
 
-  if (!measurementId || typeof window === 'undefined') return
+  if (!measurementId || typeof window === 'undefined' || (window as any).wristoPrivateSetup) return
 
   let gtag: (...args: any[]) => void
   if (!(window as any).gtag) {

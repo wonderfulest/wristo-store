@@ -2,6 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Binding links contain a short-lived credential: never send it to third parties.
+      const isQrSetup = value => { try { const url = new URL(value, location.origin); return /\/utilities\/link$/.test(url.pathname) && url.searchParams.has('q') } catch { return false } }
+      let returningToSetup = false
+      try { returningToSetup = isQrSetup(sessionStorage.getItem('wristo:sso:return-path') || '') } catch {}
+      window.wristoPrivateSetup = isQrSetup(location.href) || returningToSetup
+      if (window.wristoPrivateSetup) {
+        const meta = document.createElement('meta'); meta.name = 'referrer'; meta.content = 'no-referrer'; document.head.appendChild(meta)
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="https://cdn.wristo.io/brands/wristo-logo/svg/wristo-mark.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Wristo | Garmin Watch Faces and Connect IQ Apps</title>
@@ -18,19 +28,22 @@
     <meta name="twitter:title" content="Wristo | Garmin Watch Faces and Connect IQ Apps" />
     <meta name="twitter:description" content="Browse Garmin watch faces, bundles, categories, and setup guides built for Connect IQ devices." />
     <meta name="twitter:image" content="https://cdn.wristo.io/brands/wristo-logo/png/wristo-og-cover-1200x630.png" />
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J92MYN3NVY"></script>
+
     <script>
+      if (!window.wristoPrivateSetup) {
+      const analytics = document.createElement('script'); analytics.async = true; analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-J92MYN3NVY'; document.head.appendChild(analytics)
       window.dataLayer = window.dataLayer || []
       function gtag(){ dataLayer.push(arguments) }
       window.gtag = gtag
       gtag('js', new Date())
       gtag('config', 'G-J92MYN3NVY')
+      }
     </script>
     <!-- Start of Tawk.to Script -->
     <script type="module">
       const tawkEnabled = import.meta.env.VITE_ENABLE_TAWK_TO === 'true'
       const isProductionHost = window.location.hostname === 'wristo.io' || window.location.hostname === 'www.wristo.io'
-      if (tawkEnabled && isProductionHost) {
+      if (tawkEnabled && isProductionHost && !window.wristoPrivateSetup) {
         window.Tawk_API = window.Tawk_API || {}
         window.Tawk_LoadStart = new Date()
         ;(function () {

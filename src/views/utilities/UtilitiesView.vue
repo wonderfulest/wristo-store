@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@/store/user'
+import { useRouter } from 'vue-router'
 import { useLocaleStore } from '@/store/locale'
 import { redirectToSsoLogin } from '@/utils/ssoRedirect'
 import { isLifeKey } from '@/api/lifeTools'
 import { bindUtility, getUtilityInstallations, getUtilityInstallation, saveUtilityLabels, type UtilityState, type UtilityItem } from '@/api/utilities'
 const props = defineProps<{ appKey?: string; embedded?: boolean }>()
-const user = useUserStore(), locale = useLocaleStore()
+const user = useUserStore(), locale = useLocaleStore(), router = useRouter()
 const copy = (en: string, zh: string) => locale.currentLocale.startsWith('zh') ? zh : en
 const apps = [
   { key: 'qr-pocket', name: 'QR Pocket', en: 'Keep three personal QR codes on your wrist.', zh: '随身携带三个个人二维码。' },
@@ -72,6 +73,7 @@ async function bind() {
     if (request !== generation) return
     code.value = ''; message.value = copy('App linked. Your other apps keep their own settings.', '绑定成功，其他应用仍保留各自设置。')
     const state = await getUtilityInstallation(result.installationId)
+    if (request === generation && state.appKey === 'qr-pocket') { await router.replace(`${locale.currentLocale.startsWith('zh') ? '/zh' : ''}/utilities/qr-pocket`); return }
     if (request === generation && isLifeKey(state.appKey)) linkedLifeApp.value = state.appKey
     if (request === generation && state.appKey === 'next-shot') message.value = copy('Next Shot linked. Open its training page to configure practice.', 'Next Shot 已绑定，请打开训练页面配置练习。')
     if (request === generation && state.appKey !== 'qr-pocket' && state.appKey !== 'next-shot' && !isLifeKey(state.appKey) && (!props.appKey || state.appKey === props.appKey)) { put(state); selected.value = state.installationId }

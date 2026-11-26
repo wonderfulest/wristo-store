@@ -69,6 +69,7 @@ router.beforeEach((to, from, next) => {
 
 // GA page view tracking
 router.afterEach((to, _from, failure) => {
+  if (/\/utilities\/link$/.test(to.path) && 'q' in to.query) return
   if (!failure) trackConversion('website_visit', useUserStore().token || '')
   console.log('page_view', to.fullPath, document.title)
   const gtag = (window as any).gtag as undefined | ((...args: any[]) => void)
