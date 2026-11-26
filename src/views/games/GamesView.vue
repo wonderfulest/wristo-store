@@ -5,6 +5,7 @@ import { useLocaleStore } from '@/store/locale'
 import { getGames, getGame, getGameBoard, type Game, type GameBoard } from '@/api/games'
 import GameDial from './GameDial.vue'
 import FishingCollection from './FishingCollection.vue'
+import StepLandFeature from './step-land/StepLandFeature.vue'
 const route = useRoute()
 const locale = useLocaleStore()
 const zh = computed(() => locale.currentLocale.startsWith('zh'))
@@ -49,9 +50,9 @@ function changeMode() { board.value = null; void loadBoard() }
     <div v-else-if="error" class="notice" role="alert"><p>{{ error }}</p><button @click="loadPage">{{ copy('Retry', '重试') }}</button> <router-link :to="path('/games')">{{ copy('All games', '全部游戏') }}</router-link></div>
     <template v-else-if="!game">
       <header class="intro"><span class="eyebrow">WRISTO / POCKET ARCADE</span><h1>{{ copy('Small screen.', '方寸屏幕，') }}<br><em>{{ copy('Big challenge.', '尽情挑战。') }}</em></h1><p>{{ copy('A moment to play. A score to beat. Discover games made for your Garmin watch.', '为佳明手表打造的小游戏。随时玩一局，留下你的最好成绩。') }}</p></header>
+      <StepLandFeature />
       <div v-if="!games.length" class="notice">{{ copy('New games are on their way.', '新游戏正在准备中。') }}</div>
       <div v-if="games.length" class="collection-heading"><h2>{{ copy('Pick your next challenge', '挑一款，开始挑战') }}</h2><span>{{ games.length }} {{ copy('games to discover', '款腕上小游戏') }}</span></div>
-      <router-link class="primary" :to="path('/games/step-land')">Step Land · 步落 ↗</router-link>
       <section class="games-grid" :aria-label="copy('Games', '游戏')">
         <router-link v-for="(g, i) in games" :key="g.key" class="game-card" :to="path(`/games/${g.key}`)">
           <div class="card-art" :class="{ 'has-banner': g.coverUrl?.trim() }"><span class="number">{{ String(i + 1).padStart(2, '0') }}</span><img v-if="g.coverUrl?.trim()" :src="g.coverUrl" :alt="title(g)" loading="lazy"><GameDial v-else :game-key="g.key" /></div>

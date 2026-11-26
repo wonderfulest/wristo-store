@@ -6,6 +6,7 @@ import { useRoute } from 'vue-router'
 import { redirectToSsoLogin } from '@/utils/ssoRedirect'
 import { getStepWorld, bookStepPlot, buildStepPlot, type StepWorld } from '@/api/stepLand'
 import StepLandMap from './StepLandMap.vue'
+import StepLandGuide from './StepLandGuide.vue'
 const user=useUserStore(), locale=useLocaleStore(), route=useRoute()
 const zh=computed(()=>locale.currentLocale.startsWith('zh'))
 const t=(cn:string,en:string)=>zh.value?cn:en
@@ -30,6 +31,7 @@ onUnmounted(()=>{clearInterval(timer);generation++})
 watch(()=>user.userInfo?.id,()=>{world.value=null;void load()})
 </script>
 <template><main class="step-land"><header><div><span class="eyebrow">WRISTO / STEP LAND</span><h1>{{t('步落','Step Land')}} <em>{{t('每一步，都让这里生长。','A world built with every step.')}}</em></h1><p>{{t('起点 · 跑步公园','Starting Line · Running Park')}}</p></div><button class="subtle" :disabled="loading" @click="load">{{t('刷新','Refresh')}}</button></header>
+<StepLandGuide :zh="zh" />
 <p v-if="error" class="error" role="alert">{{error}}</p><p v-if="notice" class="notice" role="status">{{notice}}</p><div v-if="!world" class="empty">{{loading?t('正在连接社区…','Connecting to the community…'):t('无法加载社区','Community unavailable')}}</div>
 <template v-if="world"><div class="growth"><b>{{world.members}} {{t('位居民','neighbors')}}</b><span>{{t('每加入 10 人开放一块新地','One new plot per 10 new neighbors')}} · {{world.plots.filter(p=>p.threshold<=world!.members).length}} / {{world.plots.length}}</span></div><div class="layout"><section><StepLandMap :plots="world.plots" :members="world.members" :selected="selected" :buildings="[...world.buildings,...world.history.filter(b=>b.kind==='decor')]" :preview="preview" :zh="zh" @select="select"/><p class="source">{{t('奥林匹克森林公园南园＋北园 · 按公开导览图简化重绘，非导航地图。建筑仅存在于虚拟世界。','Olympic Forest Park, South + North · Simplified virtual map, not for navigation.')}} <a href="https://m.bjnews.com.cn/detail/155305745014928.html" target="_blank" rel="noopener noreferrer">{{t('地图来源','Map source')}} ↗</a></p></section><aside><nav><button v-for="b in [{id:'build',cn:'今日建设',en:'Build'},{id:'today',cn:'今日争夺',en:'Compete'},{id:'booking',cn:'明日报名',en:'Tomorrow'}]" :key="b.id" :class="{active:tab===b.id}" @click="tab=b.id;preview=null">{{zh?b.cn:b.en}}</button></nav><h2>{{name(selected)}}</h2>
 <div v-if="!user.userInfo" class="card"><p>{{t('登录并扫描手表二维码，加入这片共同的土地。','Sign in and scan your watch QR code to join.')}}</p><button class="primary" @click="redirectToSsoLogin('store')">{{t('登录 Wristo','Sign in')}}</button></div>
