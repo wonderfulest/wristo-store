@@ -32,6 +32,7 @@ const redirectLegacyPremium = (to: RouteLocationGeneric) => {
 }
 
 const baseRoutes: RouteRecordRaw[] = [
+  { path: '/review', name: 'ReviewCopy', component: () => import('@/views/review-copy/ReviewCopy.vue'), meta: { title: '评价文案工具 | Wristo', noindex: true } },
   { path: '/looks/:id', name: 'SharedLook', component: () => import('@/views/looks/SharedLookView.vue'), meta: { title: 'Looks | Wristo', description: 'Watch faces worn in everyday life.' } },
   { path: '/custom-watchface', name: 'CustomWatchface', component: () => import('@/views/custom/CustomWatchface.vue'), meta: { title: 'Custom Garmin Watch Face | Wristo', description: 'Your own Garmin watch face: installation package $9.90 or store publication $19.90.' } },
   { path: '/collections/:slug(data-rich-garmin-watch-faces|analog-garmin-watch-faces|outdoor-garmin-watch-faces)', name: 'CuratedCollection', component: () => import('@/views/collections/CuratedCollection.vue') },
@@ -414,7 +415,7 @@ const baseRoutes: RouteRecordRaw[] = [
 ]
 
 function withLanguagePrefix(route: RouteRecordRaw): RouteRecordRaw | null {
-  if (route.path === '/:pathMatch(.*)*') return null
+  if (route.path === '/:pathMatch(.*)*' || route.path === '/review') return null
   if (route.path.startsWith('/:lang')) return null
   if (route.path === '/support' || route.path === '/support/:slug') return null
   if (route.path === '/unlock' || route.path.startsWith('/looks/')) return null

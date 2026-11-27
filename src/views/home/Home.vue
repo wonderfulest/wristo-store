@@ -1,6 +1,7 @@
 <template>
   <main class="catalog-home">
     <HomePromotions />
+    <HomeHighlights />
     <HomeVideoDialog />
     <HomeIntro />
     <HomeProductGrid
@@ -26,6 +27,7 @@ import type { ProductBaseVO } from '@/types'
 import PremiumSuiteCard from '@/components/PremiumSuiteCard.vue'
 import HomeVideoDialog from '@/views/home/components/HomeVideoDialog.vue'
 import HomeIntro from '@/views/home/components/HomeIntro.vue'
+import HomeHighlights from '@/views/home/components/HomeHighlights.vue'
 import HomePromotions from '@/views/home/components/HomePromotions.vue'
 import HomeProductGrid from '@/views/home/components/HomeProductGrid.vue'
 

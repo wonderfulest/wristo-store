@@ -2,6 +2,14 @@ import { computed } from 'vue'
 import { useLocaleStore, type SupportedLocale } from '@/store/locale'
 
 const en = {
+  'home.highlights.source': 'From our users',
+  'home.highlights.pick': 'Pick a style to explore',
+  'home.highlights.minimal': 'Minimal',
+  'home.highlights.sport': 'Sport',
+  'home.highlights.retro': 'Retro',
+  'home.highlights.title': 'What users are saying',
+  'home.highlights.pause': 'Pause animation',
+  'home.highlights.play': 'Resume animation',
   'home.promoPremiumTitle': 'One purchase.\nLifetime access.',
   'home.promoPremiumValue': '8,000+ apps · $9.90',
   'appDownload.title': 'Wristo in your pocket.',
@@ -998,6 +1006,14 @@ const messages: Record<SupportedLocale, Messages> = {
   zh: {
     ...en,
     'home.promoPremiumTitle': '一次购买，\n终身畅享。',
+    'home.highlights.source': '来自用户的评价',
+    'home.highlights.pick': '选个风格，看看表盘',
+    'home.highlights.minimal': '极简',
+    'home.highlights.sport': '运动',
+    'home.highlights.retro': '复古',
+    'home.highlights.title': '听听用户怎么说',
+    'home.highlights.pause': '暂停滚动',
+    'home.highlights.play': '继续滚动',
     'home.promoPremiumValue': '8000 多款表盘 · $9.90',
     'appDownload.title': '把 Wristo 装进口袋',
     'appDownload.description': '轻松浏览和解锁 Wristo 的全部应用，将自己的设计安装到手表。',
