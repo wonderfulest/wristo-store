@@ -1,5 +1,6 @@
 // User-supplied review text and attribution, preserved in the original language.
 export const homeReviews = [
+  { name: 'Beth Martin', text: 'Very happy with this watch face...Classy, stylish and easy to read!', excerpt: 'Classy, stylish and easy to read!', lang: 'en', rating: 5, date: '2025-02-28', version: '1.0.0' },
   { name: 'Aly', text: 'Es hermoso. Me encantan los colores tan sutiles.', lang: 'es' },
   { name: 'Jenna', text: 'It is beautiful! Has many options to enter in your data fields. Very beautifully and thoughtfully designed.', lang: 'en' },
   { name: 'Cristina', text: 'Davvero bello!😍', lang: 'it' },

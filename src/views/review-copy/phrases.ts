@@ -1,4 +1,5 @@
 export const reviewPhrases: readonly string[] = [
+  "Very happy with this watch face...Classy, stylish and easy to read!",
   "Great value! $9.90 unlocks 10,000+ watch faces, and the Wristo app makes it easy to find a new favorite.",
   "Es hermoso. Me encantan los colores tan sutiles.",
   "It is beautiful! Has many options to enter in your data fields. Very beautifully and thoughtfully designed.",
@@ -106,6 +107,7 @@ export const negativeReviewPhrases: readonly string[] = [
 ]
 
 export const reviewTranslations: Readonly<Record<string, string>> = {
+  "Very happy with this watch face...Classy, stylish and easy to read!": "非常满意这款表盘……典雅、时尚，而且清晰易读！",
   "Great value! $9.90 unlocks 10,000+ watch faces, and the Wristo app makes it easy to find a new favorite.": "超值！9.90 美元就能解锁 10,000 多款表盘，用 Wristo 应用很容易找到新的心头好。",
   "Es hermoso. Me encantan los colores tan sutiles.": "真漂亮，我很喜欢这些柔和的颜色。",
   "It is beautiful! Has many options to enter in your data fields. Very beautifully and thoughtfully designed.": "太漂亮了！数据字段有很多设置选项，设计精美又用心。",

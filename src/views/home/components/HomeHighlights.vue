@@ -24,8 +24,10 @@ import { useI18n } from '@/i18n'
 
 const { t } = useI18n()
 const paused = ref(false)
-// Only complete short reviews are shown here; retain all originals in the data file.
-const shortReviews = homeReviews.filter(review => review.text.length <= 32)
+// Use an explicit original excerpt when provided; retain full reviews in the data file.
+const shortReviews = homeReviews
+  .filter(review => 'excerpt' in review || review.text.length <= 32)
+  .map(review => ({ ...review, text: 'excerpt' in review ? review.excerpt : review.text }))
 const rows = [0, 1, 2].map(row => shortReviews.filter((_, index) => index % 3 === row))
 </script>
 
