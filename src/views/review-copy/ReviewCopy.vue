@@ -3,12 +3,12 @@
     <section aria-labelledby="review-copy-title">
       <span class="eyebrow">WRISTO · 文案工具</span>
       <h1 id="review-copy-title">快速复制评价文案</h1>
-      <p class="intro">打开随机一条，也可以换一句。请选择符合实际体验的文案。</p>
-      <label for="review-text">当前文案 · 共 {{ reviewPhrases.length }} 条</label>
+      <p class="intro">点击按钮随机复制一条好评或差评。请选择符合实际体验的文案。</p>
+      <label for="review-text">当前{{ category === 'positive' ? '好评' : '差评' }} · 好评 {{ reviewPhrases.length }} 条 / 差评 {{ negativeReviewPhrases.length }} 条</label>
       <textarea id="review-text" ref="textarea" :value="phrase" readonly spellcheck="false" />
       <div class="actions">
-        <button type="button" :disabled="copying" @click="copy">{{ copying ? '复制中…' : '复制文案' }}</button>
-        <button type="button" class="secondary" :disabled="copying" @click="next">换一条并复制</button>
+        <button type="button" :disabled="copying" @click="copyRandom('positive')">复制好评</button>
+        <button type="button" class="secondary" :disabled="copying" @click="copyRandom('negative')">复制差评</button>
       </div>
       <p role="status" class="status">{{ status }}</p>
     </section>
@@ -16,35 +16,36 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { reviewPhrases } from './phrases'
+import { ref } from 'vue'
+import { reviewPhrases, negativeReviewPhrases } from './phrases'
 
-const index = ref(Math.floor(Math.random() * reviewPhrases.length))
-const phrase = computed(() => reviewPhrases[index.value])
+type ReviewCategory = 'positive' | 'negative'
+const category = ref<ReviewCategory>('positive')
+const phrase = ref(reviewPhrases[Math.floor(Math.random() * reviewPhrases.length)])
 const textarea = ref<HTMLTextAreaElement>()
 const copying = ref(false)
-const status = ref('正在尝试自动复制…')
-async function copy() {
+const status = ref('请选择「复制好评」或「复制差评」。')
+
+async function copyRandom(target: ReviewCategory) {
   if (copying.value) return
+  const pool = target === 'positive' ? reviewPhrases : negativeReviewPhrases
+  const alternatives = pool.filter(text => text !== phrase.value)
+  const candidates = alternatives.length ? alternatives : pool
+  category.value = target
+  phrase.value = candidates[Math.floor(Math.random() * candidates.length)]
   copying.value = true
-  const text = phrase.value
+  const label = target === 'positive' ? '好评' : '差评'
   try {
-    await navigator.clipboard.writeText(text)
-    status.value = '已复制，可以直接粘贴。'
+    await navigator.clipboard.writeText(phrase.value)
+    status.value = `${label}已复制，可以直接粘贴。`
   } catch {
-    status.value = '自动复制未获允许。请点击「复制文案」；若仍失败，可长按或选中文案手动复制。'
+    status.value = '复制未获允许。请长按或选中当前文案手动复制。'
     textarea.value?.focus()
     textarea.value?.select()
   } finally {
     copying.value = false
   }
 }
-function next() {
-  const candidates = reviewPhrases.map((text, i) => ({ text, i })).filter(item => item.text !== phrase.value)
-  index.value = candidates[Math.floor(Math.random() * candidates.length)].i
-  void copy()
-}
-onMounted(() => { void copy() })
 </script>
 
 <style scoped>
