@@ -14,21 +14,22 @@
         <button type="button" :disabled="copying" @click="copy">复制</button>
         <button type="button" class="secondary" :disabled="copying" @click="nextAndCopy">切换并复制</button>
       </div>
-      <p role="status" class="status">{{ status }}</p>
+      <p class="translation" aria-live="polite">{{ reviewTranslations[phrase] }}</p>
+      <p v-if="status" role="status" class="status">{{ status }}</p>
     </section>
   </main>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { reviewPhrases, negativeReviewPhrases } from './phrases'
+import { reviewPhrases, negativeReviewPhrases, reviewTranslations } from './phrases'
 
 type ReviewCategory = 'positive' | 'negative'
 const category = ref<ReviewCategory>('positive')
 const phrase = ref(reviewPhrases[Math.floor(Math.random() * reviewPhrases.length)])
 const textarea = ref<HTMLTextAreaElement>()
 const copying = ref(false)
-const status = ref('点击「复制」保留当前文案，或「切换并复制」换一句。')
+const status = ref('')
 
 function pickPhrase(target: ReviewCategory) {
   const pool = target === 'positive' ? reviewPhrases : negativeReviewPhrases
@@ -41,7 +42,7 @@ function pickPhrase(target: ReviewCategory) {
 function selectCategory(target: ReviewCategory) {
   if (copying.value || category.value === target) return
   pickPhrase(target)
-  status.value = '已切换分类，点击下方按钮复制。'
+  status.value = ''
 }
 
 function nextAndCopy() {
@@ -81,6 +82,6 @@ button { padding: 13px 22px; border: 1px solid #294c3b; border-radius: 999px; ba
 button.secondary { background: transparent; color: #294c3b; }
 button:disabled { opacity: .5; cursor: wait; }
 button:focus-visible, textarea:focus-visible { outline: 3px solid #83976d; outline-offset: 3px; }
-.status { min-height: 44px; margin-bottom: 0; font-size: 13px; line-height: 1.7; }
+.translation, .status { min-height: 44px; margin-bottom: 0; font-size: 13px; line-height: 1.7; }
 @media (max-width: 600px) { .review-copy { padding: 28px 16px; } .review-copy section { padding: 24px 20px; } h1 { font-size: 24px; } textarea { font-size: 18px; } }
 </style>
