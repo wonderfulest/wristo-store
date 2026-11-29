@@ -24,6 +24,17 @@
           <address><span class="company-name">WuKong OÜ</span>Harju maakond, Tallinn, Kesklinna linnaosa,<br />Ahtri tn 12, 15551, Estonia</address>
         </div>
       </div>
+      <section class="footer-community" aria-labelledby="footer-community-title">
+        <a class="footer-community-qr" href="/images/community/wristo-garmin-fans-whatsapp.png" target="_blank" rel="noopener noreferrer" :aria-label="t('footer.community.viewQr')">
+          <img src="/images/community/wristo-garmin-fans-whatsapp.png" :alt="t('footer.community.qrAlt')" width="480" height="686" loading="lazy" />
+        </a>
+        <div class="footer-community-copy">
+          <h2 id="footer-community-title">Wristo | Garmin Fans</h2>
+          <p>{{ t('footer.community.description') }}</p>
+          <p>{{ t('footer.community.scan') }}</p>
+          <a class="footer-community-view" href="/images/community/wristo-garmin-fans-whatsapp.png" target="_blank" rel="noopener noreferrer">{{ t('footer.community.viewQr') }} <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
       <div class="footer-bottom">
         <p class="footer-copyright">© {{ currentYear }} WuKong OÜ. {{ t('footer.rights') }}</p>
       </div>
@@ -64,6 +75,14 @@ const localizedPath = (path: string) => addLocaleToPath(path, localeStore.curren
 .footer-email { display: inline-flex; align-items: center; gap: 20px; min-height: 44px; font-size: 16px; color: var(--color-brand-strong) !important; }
 .footer-contact address { margin-top: 12px; font-style: normal; font-size: 13px; line-height: 1.8; }
 .company-name { display: block; color: var(--color-ink); font-weight: 600; }
+.footer-community { display: flex; align-items: center; gap: 24px; border-top: 1px solid #d8e0d9; padding: 28px 0; }
+.footer-community-qr { position: relative; display: block; flex: 0 0 160px; width: 160px; height: 160px; overflow: hidden; border-radius: 12px; background: #fff; }
+.footer-community-qr img { position: absolute; width: 480px; height: 686px; max-width: none; left: -160px; top: -260px; }
+.footer-community-copy { min-width: 0; }
+.footer-community-copy h2 { font-size: 16px; margin-bottom: 8px; }
+.footer-community-copy p { margin: 4px 0; font-size: 14px; line-height: 1.6; }
+.footer-community-view { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--color-brand-strong) !important; font-size: 14px; }
+@media (max-width: 480px) { .footer-community { flex-direction: column; align-items: flex-start; gap: 16px; } }
 .footer-bottom { border-top: 1px solid #d8e0d9; padding-top: 22px; font-size: 12px; line-height: 1.8; }
 .footer-copyright { margin: 0; }
 @media (max-width: 900px) {
