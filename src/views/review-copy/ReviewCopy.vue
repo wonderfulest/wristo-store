@@ -3,7 +3,7 @@
     <section aria-labelledby="review-copy-title">
       <span class="eyebrow">WRISTO · 文案工具</span>
       <h1 id="review-copy-title">快速复制评价文案</h1>
-      <p class="intro">先选择好评或差评，再复制当前文案或切换并复制。请选择符合实际体验的文案。</p>
+      <p class="intro">先选择好评或差评，随机抽取一条文案；切换并复制会随机换一条。请选择符合实际体验的文案。</p>
       <div class="categories" role="group" aria-label="评价类型">
         <button type="button" :class="{ secondary: category !== 'positive' }" :aria-pressed="category === 'positive'" :disabled="copying" @click="selectCategory('positive')">好评</button>
         <button type="button" :class="{ secondary: category !== 'negative' }" :aria-pressed="category === 'negative'" :disabled="copying" @click="selectCategory('negative')">差评</button>
