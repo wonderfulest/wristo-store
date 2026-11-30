@@ -1176,7 +1176,7 @@ const messages: Record<SupportedLocale, Messages> = {
     'nav.games': '游戏',
     'nav.search': '搜索',
     'nav.categories': '分类',
-    'nav.code': '兑换码',
+    'nav.code': '激活',
     'nav.studio': 'Studio',
     'nav.faq': '帮助',
     'nav.top': '热门',
