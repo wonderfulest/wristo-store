@@ -19,12 +19,13 @@
           <a :href="localizedPath('/contact')">{{ t('footer.contact') }}</a>
         </nav>
         <section class="footer-community" aria-labelledby="footer-community-title">
-          <h2 id="footer-community-title">{{ t('footer.community.title') }}</h2>
+          <h2 id="footer-community-title">{{ t('footer.community.join') }}</h2>
           <p class="footer-community-name">Wristo | Garmin Fans</p>
           <p class="footer-community-description">{{ t('footer.community.description') }}</p>
           <a class="footer-community-qr" href="/images/community/wristo-garmin-fans-whatsapp.png" target="_blank" rel="noopener noreferrer" :aria-label="t('footer.community.viewQr')">
             <img src="/images/community/wristo-garmin-fans-whatsapp.png" :alt="t('footer.community.qrAlt')" width="480" height="686" loading="lazy" />
           </a>
+          <p class="footer-community-description">{{ t('footer.community.scan') }}</p>
         </section>
         <div class="footer-contact">
           <h2>{{ t('footer.contact') }}</h2>
