@@ -59,13 +59,28 @@ export async function trackPaddleEvent(event: any): Promise<void> {
   const delivery = new Promise<void>(resolve => { finish = resolve })
   pending.set(key, delivery)
   const timer = setTimeout(finish, 800)
+  const trackAds = isPurchase && ['wristo.io', 'www.wristo.io'].includes(window.location?.hostname)
+  let callbacksRemaining = trackAds ? 2 : 1
+  const onDelivered = () => { if (--callbacksRemaining === 0) finish() }
   try {
     gtag('event', isPurchase ? 'purchase' : 'begin_checkout', {
       ...params,
+      send_to: 'G-J92MYN3NVY',
       transport_type: 'beacon',
-      event_callback: finish,
+      event_callback: onDelivered,
       event_timeout: 800,
     })
+    if (trackAds) {
+      gtag('event', 'conversion', {
+        send_to: 'AW-18501541110/Iv5iCNKc_8IdEPa5nPZE',
+        value: params.value,
+        currency: params.currency,
+        transaction_id: id,
+        transport_type: 'beacon',
+        event_callback: onDelivered,
+        event_timeout: 800,
+      })
+    }
     sent.add(key)
     if (isPurchase) {
       try {

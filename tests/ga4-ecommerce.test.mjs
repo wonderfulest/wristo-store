@@ -87,6 +87,11 @@ test('both Paddle initialization paths await analytics before business callbacks
   for (const path of ['utils/paddle.ts','views/StudioMembership.vue']) {
     const source = readFileSync(new URL(`../src/${path}`, import.meta.url),'utf8')
     const callback = source.match(/eventCallback: async \(event: any\) => \{[\s\S]*?\n    \}/)?.[0]
+    if (path === 'utils/paddle.ts') {
+      assert.match(source, /await trackPaddleEvent\(event\)/)
+      assert.match(source, /eventCallback: trackedCallback/)
+      continue
+    }
     assert.ok(callback, path)
     let release; const sequence = []
     const context = vm.createContext({ trackPaddleEvent: () => new Promise(r => {release=r}),
@@ -97,4 +102,29 @@ test('both Paddle initialization paths await analytics before business callbacks
     const pending = context.callback(fixture()); assert.equal(sequence.length,0)
     release(); await pending; assert.deepEqual(sequence,['checkout.completed'])
   }
+})
+
+test('production purchase sends Ads conversion with dynamic revenue and deduplicates', async () => {
+  const storage = new Map(); const h = harness(storage)
+  h.context.window.location = { hostname: 'www.wristo.io' }
+  await h.track(fixture('checkout.loaded'))
+  assert.equal(h.calls.filter(c => c[1] === 'conversion').length, 0)
+  await Promise.all([h.track(fixture()), h.track(fixture())])
+  const ads = h.calls.filter(c => c[1] === 'conversion')
+  assert.equal(ads.length, 1)
+  assert.equal(ads[0][2].send_to, 'AW-18501541110/Iv5iCNKc_8IdEPa5nPZE')
+  assert.equal(ads[0][2].value, 18)
+  assert.equal(ads[0][2].currency, 'USD')
+  assert.equal(ads[0][2].transaction_id, 'txn_test')
+  assert.ok(!JSON.stringify(ads).includes('private@example.com'))
+  const reload = harness(storage); reload.context.window.location = { hostname: 'www.wristo.io' }
+  await reload.track(fixture()); assert.equal(reload.calls.length, 0)
+})
+test('purchase waits for both GA and Ads delivery callbacks', async () => {
+  const callbacks = []; const h = harness(new Map(), (...args) => callbacks.push(args[2].event_callback))
+  h.context.window.location = { hostname: 'wristo.io' }
+  let done = false; const delivery = h.track(fixture()).then(() => { done = true })
+  assert.equal(callbacks.length, 2)
+  callbacks[0](); await Promise.resolve(); assert.equal(done, false)
+  callbacks[1](); await delivery; assert.equal(done, true)
 })

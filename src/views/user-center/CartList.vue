@@ -175,7 +175,11 @@ let rebuildingInlineCheckout = false
 let rebuildTimer: ReturnType<typeof setTimeout> | null = null
 
 const checkoutEmail = computed(() => userStore.token ? normalizeEmail(userStore.userInfo?.email || '') : '')
-const hasBundleEntitlement = computed(() => hasActiveBundle(userStore.userInfo))
+const bundleEntitlementEmail = ref('')
+const hasBundleEntitlement = computed(() => hasActiveBundle(userStore.userInfo) || (
+  Boolean(bundleEntitlementEmail.value) &&
+  bundleEntitlementEmail.value === (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value))
+))
 const cartSubtotal = computed(() => cartStore.items.reduce((total, item) => total + Number(item.price || 0), 0))
 const discountEligibleCount = computed(() => cartStore.items.filter((item) => Number(item.price || 0) > 0).length)
 const cartDiscountRate = computed(() => {
@@ -312,8 +316,6 @@ const openInlineCheckout = async () => {
   rebuildingInlineCheckout = true
 
   try {
-    const confirmation = checkoutEmail.value ? undefined : await receipt.value?.confirm()
-    if (!checkoutEmail.value && !confirmation) return
     await refreshCartItems()
     const items = cartCheckoutItems()
     if (!items.length) {
@@ -322,9 +324,22 @@ const openInlineCheckout = async () => {
       await checkout(items, email)
       return
     }
+    const checkedSignature = cartCheckoutSignature.value
     checking.value = true
     try {
       const checkResult = await checkCartPurchases({ items, email })
+      if (email !== (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value)) ||
+          checkedSignature !== cartCheckoutSignature.value) return
+      const bundleCovered = items.every((item) => checkResult.items?.some(
+        (result) => result.appId === item.appId && result.purchased && result.purchaseType === 'bundle'
+      ))
+      if (bundleCovered) {
+        closeCheckout()
+        inlineCheckoutVisible.value = false
+        purchaseConflicts.value = {}
+        bundleEntitlementEmail.value = email
+        return
+      }
       purchaseConflicts.value = Object.fromEntries(
         (checkResult.items || [])
           .filter((item) => item.purchased)
@@ -341,6 +356,10 @@ const openInlineCheckout = async () => {
     }
 
     if (email !== (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value))) return
+    const confirmation = checkoutEmail.value ? undefined : await receipt.value?.confirm()
+    if (!checkoutEmail.value && !confirmation) return
+    if (email !== (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value)) ||
+        checkedSignature !== cartCheckoutSignature.value) return
     closeCheckout()
     inlineCheckoutVisible.value = paddleCheckoutDisplayMode === 'inline'
     inlineCheckoutKey.value += 1
@@ -360,6 +379,11 @@ const handleCheckout = async () => {
   }
   await openInlineCheckout()
 }
+
+watch([checkoutEmail, checkoutEmailInput, cartCheckoutSignature], () => {
+  bundleEntitlementEmail.value = ''
+  purchaseConflicts.value = {}
+}, { flush: 'sync' })
 
 watch(cartCheckoutSignature, (signature, previousSignature) => {
   if (!inlineCheckoutVisible.value || signature === previousSignature) return
