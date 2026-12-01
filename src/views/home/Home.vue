@@ -6,6 +6,8 @@
     <HomeIntro />
     <HomeProductGrid
       :products="newProducts"
+      :sort="sort"
+      @update:sort="changeSort"
       :loading="loading"
       :error="loadError"
       :loading-more="loadingMore"
@@ -22,7 +24,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { getNewProducts } from '@/api/product'
+import { getHotProducts, getNewProducts } from '@/api/product'
 import type { ProductBaseVO } from '@/types'
 import PremiumSuiteCard from '@/components/PremiumSuiteCard.vue'
 import HomeVideoDialog from '@/views/home/components/HomeVideoDialog.vue'
@@ -30,6 +32,12 @@ import HomeIntro from '@/views/home/components/HomeIntro.vue'
 import HomeHighlights from '@/views/home/components/HomeHighlights.vue'
 import HomePromotions from '@/views/home/components/HomePromotions.vue'
 import HomeProductGrid from '@/views/home/components/HomeProductGrid.vue'
+
+type CatalogSort = 'latest' | 'popular'
+const sort = ref<CatalogSort>('latest')
+let requestVersion = 0
+const fetchProducts = (limit: number) =>
+  sort.value === 'popular' ? getHotProducts(limit) : getNewProducts(limit)
 
 const pageSize = 24
 const newProducts = ref<ProductBaseVO[]>([])
@@ -41,31 +49,51 @@ const hasMore = ref(true)
 const infiniteScrollEnabled = ref(false)
 
 const loadInitialProducts = async () => {
+  const version = ++requestVersion
+  loading.value = true
+  loadError.value = false
   try {
-    newProducts.value = await getNewProducts(pageSize)
+    const products = await fetchProducts(pageSize)
+    if (version !== requestVersion) return
+    newProducts.value = products
     hasMore.value = newProducts.value.length === pageSize
   } catch {
+    if (version !== requestVersion) return
     loadError.value = true
   } finally {
-    loading.value = false
+    if (version === requestVersion) loading.value = false
   }
 }
 
 const loadMore = async () => {
-  if (loadingMore.value || !hasMore.value) return
+  if (loading.value || loadingMore.value || !hasMore.value) return
 
+  const version = requestVersion
   loadingMore.value = true
   loadMoreError.value = false
   const requestedLimit = newProducts.value.length + pageSize
   try {
-    const products = await getNewProducts(requestedLimit)
+    const products = await fetchProducts(requestedLimit)
+    if (version !== requestVersion) return
     newProducts.value = Array.from(new Map(products.map((product) => [product.appId, product])).values())
     hasMore.value = products.length === requestedLimit
   } catch {
+    if (version !== requestVersion) return
     loadMoreError.value = true
   } finally {
-    loadingMore.value = false
+    if (version === requestVersion) loadingMore.value = false
   }
+}
+
+const changeSort = (value: CatalogSort) => {
+  if (sort.value === value) return
+  sort.value = value
+  newProducts.value = []
+  loadingMore.value = false
+  loadMoreError.value = false
+  hasMore.value = true
+  infiniteScrollEnabled.value = false
+  void loadInitialProducts()
 }
 
 const enableInfiniteScroll = () => {
