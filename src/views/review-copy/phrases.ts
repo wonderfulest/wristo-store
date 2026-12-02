@@ -1,6 +1,6 @@
 export const reviewPhrases: readonly string[] = [
   "Very happy with this watch face...Classy, stylish and easy to read!",
-  "Great value! $9.90 unlocks 10,000+ watch faces, and the Wristo app makes it easy to find a new favorite.",
+  "Great value! $9.90 unlocks 10,000+ Watch Faces, and the Wristo app makes it easy to find a new favorite.",
   "Es hermoso. Me encantan los colores tan sutiles.",
   "It is beautiful! Has many options to enter in your data fields. Very beautifully and thoughtfully designed.",
   "Davvero bello!",
@@ -37,8 +37,8 @@ export const reviewPhrases: readonly string[] = [
   "Love the selection! The app makes browsing so convenient.",
   "One purchase, so many options. Great for switching things up.",
   "Simple app, plenty of designs, and good value.",
-  "$9.90 for 10,000+ watch faces is a great deal!",
-  "10,000+ watch faces for just $9.90? Totally worth it!",
+  "$9.90 for 10,000+ Watch Faces is a great deal!",
+  "10,000+ Watch Faces for just $9.90? Totally worth it!",
   "Plenty of styles to choose from whenever I want a fresh look.",
   // Vintage Daisy
   "Love the vintage vibe.",
@@ -138,7 +138,7 @@ export const negativeReviewPhrases: readonly string[] = [
 
 export const reviewTranslations: Readonly<Record<string, string>> = {
   "Very happy with this watch face...Classy, stylish and easy to read!": "非常满意这款表盘……典雅、时尚，而且清晰易读！",
-  "Great value! $9.90 unlocks 10,000+ watch faces, and the Wristo app makes it easy to find a new favorite.": "超值！9.90 美元就能解锁 10,000 多款表盘，用 Wristo 应用很容易找到新的心头好。",
+  "Great value! $9.90 unlocks 10,000+ Watch Faces, and the Wristo app makes it easy to find a new favorite.": "超值！9.90 美元就能解锁 10,000+ 款表盘，用 Wristo 应用很容易找到新的心头好。",
   "Es hermoso. Me encantan los colores tan sutiles.": "真漂亮，我很喜欢这些柔和的颜色。",
   "It is beautiful! Has many options to enter in your data fields. Very beautifully and thoughtfully designed.": "太漂亮了！数据字段有很多设置选项，设计精美又用心。",
   "Davvero bello!": "真的很漂亮！",
@@ -175,8 +175,8 @@ export const reviewTranslations: Readonly<Record<string, string>> = {
   "Love the selection! The app makes browsing so convenient.": "很喜欢这么丰富的选择！用应用浏览特别方便。",
   "One purchase, so many options. Great for switching things up.": "买一次就有这么多选择，很适合经常换换风格。",
   "Simple app, plenty of designs, and good value.": "应用简单易用，设计丰富，物有所值。",
-  "$9.90 for 10,000+ watch faces is a great deal!": "9.90 美元就有 10,000 多款表盘，太划算了！",
-  "10,000+ watch faces for just $9.90? Totally worth it!": "只要 9.90 美元就有 10,000 多款表盘？太值了！",
+  "$9.90 for 10,000+ Watch Faces is a great deal!": "9.90 美元就有 10,000+ 款表盘，太划算了！",
+  "10,000+ Watch Faces for just $9.90? Totally worth it!": "只要 9.90 美元就有 10,000+ 款表盘？太值了！",
   "Plenty of styles to choose from whenever I want a fresh look.": "想换个新样子时，总有很多风格可以选。",
   "Love the vintage vibe.": "很喜欢这种复古的感觉。",
   "Those little daisies 😍": "这些小雏菊 😍",

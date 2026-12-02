@@ -195,7 +195,7 @@ const allSlides: HeroSlide[] = [
     metricThreeLabelKey: 'home.heroMetricGarminLabel',
     compactActions: true,
     hideMetrics: true,
-    imageSrc: '/home-hero-watchfaces-access-en.png',
+    imageSrc: '/home-hero-watchfaces-access-10000-en.png',
     isPosterImage: true,
     hideArtCaption: true,
     artTopIcon: 'solar:palette-round-linear',
