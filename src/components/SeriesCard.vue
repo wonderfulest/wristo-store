@@ -1,13 +1,12 @@
 <template>
   <button class="series-card" type="button" @click="emit('select', series)">
     <span class="series-card__art">
-      <img v-if="series.image" :src="series.image" :alt="series.name" loading="lazy" />
+      <img v-if="categoryCover(series)" :src="categoryCover(series) || undefined" :alt="series.name" loading="lazy" />
       <span v-else class="series-card__fallback" aria-hidden="true">{{ series.name.charAt(0) }}</span>
       <span class="series-card__number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
     </span>
     <span class="series-card__body">
       <strong>{{ series.name }}</strong>
-      <span v-if="series.publicTagline" class="series-card__tagline">{{ series.publicTagline }}</span>
       <span v-if="series.appCount != null" class="series-card__count">{{ formatSeriesAppCount(series.appCount) }}</span>
     </span>
     <span class="series-card__arrow" aria-hidden="true">&#8599;</span>
@@ -17,10 +16,10 @@
 <script setup lang="ts">
 import type { Series } from '@/types'
 import { useI18n } from '@/i18n'
-import { useCountDisplay } from '@/composables/useCountDisplay'
+import { categoryCover } from '@/utils/categoryCover'
 
 defineProps<{
-  series: Series & { publicTagline?: string }
+  series: Series
   index: number
 }>()
 
@@ -29,12 +28,10 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatDisplayAppCount } = useCountDisplay()
 const formatSeriesAppCount = (count: number) => {
-  const label = formatDisplayAppCount(count)
   return t(
-    label === '1' ? 'series.appCount.one' : 'series.appCount.other',
-    { count: label },
+    count === 1 ? 'series.appCount.one' : 'series.appCount.other',
+    { count },
   )
 }
 </script>

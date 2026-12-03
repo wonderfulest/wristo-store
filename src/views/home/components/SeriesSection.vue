@@ -32,7 +32,7 @@ import ProductGridSkeleton from '@/components/storefront/ProductGridSkeleton.vue
 const { t } = useI18n()
 
 defineProps<{
-  seriesList: Array<Series & { publicTagline?: string }>
+  seriesList: Series[]
   loading?: boolean
   error?: boolean
 }>()

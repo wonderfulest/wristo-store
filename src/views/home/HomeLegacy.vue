@@ -45,7 +45,7 @@ const handleSubmitSearch = async (term: string) => {
 
 onMounted(async () => {
   const [series, hot, newest] = await Promise.allSettled([
-    productStore.getHotSeries(10),
+    productStore.getSeries(),
     productStore.getHotProducts(),
     productStore.getNewProducts(60),
   ])

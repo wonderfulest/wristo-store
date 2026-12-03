@@ -40,9 +40,8 @@ export function assertRenderedPage(route, html, origin) {
   }
 }
 
-export function publicCategoryRoutes(categories, definitions) {
-  const canonicalSlugs = new Set(definitions.map(definition => definition.slug))
+export function publicCategoryRoutes(categories) {
   return categories
-    .filter(category => Number(category.isActive ?? 1) === 1 && canonicalSlugs.has(category.slug))
+    .filter(category => Number(category.isActive ?? 1) === 1 && category.slug)
     .map(category => `/categories/${encodeURIComponent(category.slug)}`)
 }

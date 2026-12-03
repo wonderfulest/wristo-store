@@ -4,12 +4,6 @@ import { isCartEnabled } from '@/config/features'
 
 const langPattern = SUPPORTED_LOCALES.join('|')
 
-const redirectRetiredWholeCategory = (to: RouteLocationGeneric) => {
-  const routeLang = Array.isArray(to.params.lang) ? to.params.lang[0] : to.params.lang
-  const lang = typeof routeLang === 'string' ? routeLang : ''
-  return lang ? `/${lang}` : '/'
-}
-
 const redirectLegacyProductDetail = (to: RouteLocationGeneric) => {
   const routeLang = Array.isArray(to.params.lang) ? to.params.lang[0] : to.params.lang
   const routeId = Array.isArray(to.params.id) ? to.params.id[0] : to.params.id
@@ -220,11 +214,6 @@ const baseRoutes: RouteRecordRaw[] = [
     path: '/privacy-policy',
     name: 'PrivacyPolicy',
     component: () => import('@/views/PrivacyPolicy.vue')
-  },
-  {
-    path: '/categories/whole',
-    name: 'WholeCategoryRedirect',
-    redirect: redirectRetiredWholeCategory,
   },
   {
     path: '/categories/:slug',

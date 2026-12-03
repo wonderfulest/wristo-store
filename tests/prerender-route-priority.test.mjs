@@ -26,11 +26,11 @@ test('a successful build cannot silently ship an empty shell or private snapshot
   assert.doesNotThrow(() => assertRenderedPage('/', '<main><h1>Garmin watch faces</h1></main>'))
 })
 
-test('sitemap discovers only categories the public UI can actually render', () => {
+test('sitemap includes whole and every active category in API order', () => {
   assert.deepEqual(publicCategoryRoutes([
     { slug: 'whole', isActive: 1 }, { slug: 'animal', isActive: 1 },
     { slug: 'cartoon', isActive: 1 }, { slug: 'digital', isActive: 0 },
-  ], [{ slug: 'cartoon' }, { slug: 'digital' }]), ['/categories/cartoon'])
+  ]), ['/categories/whole', '/categories/animal', '/categories/cartoon'])
 })
 
 test('prerender refuses localhost, redirected or mismatched canonicals', () => {

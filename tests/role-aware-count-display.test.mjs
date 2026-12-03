@@ -68,9 +68,8 @@ test('all existing metrics surfaces consume the shared count policy', async () =
   }
 })
 
-test('series bundle and subscription app counts use the shared count policy', async () => {
+test('bundle and subscription app counts use the shared count policy', async () => {
   const paths = [
-    '../src/components/SeriesCard.vue',
     '../src/components/PurchaseCard.vue',
     '../src/components/subscription/SubscriptionCard.vue',
   ]
@@ -99,15 +98,17 @@ test('bundle detail formats only its visible product count through the shared po
   assert.match(source, /v-for="product\s+in\s+bundle\.products"/)
 })
 
-test('category results format the visible filtered count through the shared policy', async () => {
-  const source = await read('../src/views/products/Categories.vue')
+test('category surfaces show exact API counts independently of pagination', async () => {
+  const detail = await read('../src/views/products/Categories.vue')
+  const header = await read('../src/components/Header.vue')
+  const card = await read('../src/components/SeriesCard.vue')
 
-  assert.match(source, /useCountDisplay\s*\(/)
-  assert.match(
-    source,
-    /category\.results',\s*\{\s*count:\s*formatDisplayAppCount\(filteredProducts\.length\)\s*\}/,
-  )
-  assert.doesNotMatch(source, /category\.results',\s*\{\s*count:\s*filteredProducts\.length\s*\}/)
+  assert.match(detail, /category\.results',\s*\{\s*count:\s*series\.appCount/)
+  assert.match(header, /formatCategoryAppCount\(series\.appCount\)/)
+  assert.match(card, /formatSeriesAppCount\(series\.appCount\)/)
+  for (const source of [detail, header, card]) {
+    assert.doesNotMatch(source, /formatDisplayAppCount/)
+  }
 })
 
 test('search results format only the visible total through the shared policy', async () => {

@@ -50,16 +50,16 @@
             <el-dropdown-menu class="category-dropdown-menu">
               <div class="category-dropdown-head">
                 <span>Explore categories</span>
-                <strong>{{ visibleSeriesList.length }} collections</strong>
+                <strong>{{ seriesList.length }} collections</strong>
               </div>
               <el-dropdown-item
-                v-for="series in visibleSeriesList"
+                v-for="series in seriesList"
                 :key="series.id"
                 :command="series.slug"
                 class="category-dropdown-item"
               >
                 <span class="category-dropdown-thumb-wrap">
-                  <img v-if="series.image" :src="series.image" :alt="series.name" class="category-dropdown-thumb" />
+                  <img v-if="categoryCover(series)" :src="categoryCover(series) || undefined" :alt="series.name" class="category-dropdown-thumb" />
                   <span v-else class="category-dropdown-fallback" aria-hidden="true">{{ series.name.slice(0, 1).toUpperCase() }}</span>
                 </span>
                 <span class="category-dropdown-copy">
@@ -270,14 +270,14 @@
             </button>
             <div class="mobile-dropdown-content" :class="{ open: isCategoriesOpen }">
               <router-link 
-                v-for="series in visibleSeriesList"
+                v-for="series in seriesList"
                 :key="series.id"
                 :to="localizedPath(`/categories/${series.slug}`)"
                 class="mobile-dropdown-link"
                 @click="closeMobileMenu"
               >
                 <span class="mobile-category-thumb-wrap">
-                  <img v-if="series.image" :src="series.image" :alt="series.name" class="mobile-category-thumb" />
+                  <img v-if="categoryCover(series)" :src="categoryCover(series) || undefined" :alt="series.name" class="mobile-category-thumb" />
                   <span v-else class="mobile-category-fallback" aria-hidden="true">{{ series.name.slice(0, 1).toUpperCase() }}</span>
                 </span>
                 <span class="mobile-category-copy">
@@ -409,7 +409,7 @@ import { useProductStore } from '@/store/product';
 import { useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { ArrowDown, User, Document, ShoppingCart, SwitchButton } from '@element-plus/icons-vue';
-import type { Series } from '@/types/product';
+import { categoryCover } from '@/utils/categoryCover';
 import { useUserStore } from '@/store/user';
 import { useCartStore } from '@/store/cart';
 import type { GarminDeviceVO } from '@/types';
@@ -426,13 +426,13 @@ import { useCountDisplay } from '@/composables/useCountDisplay';
 import { hasBundleStoreEntryAccess, hasPremiumEntitlement } from '@/utils/entitlements';
 
 const productStore = useProductStore();
-const seriesList = ref<Series[]>([]);
+const seriesList = computed(() => productStore.seriesList);
 const router = useRouter();
 const userStore = useUserStore();
 const cartStore = useCartStore();
 const localeStore = useLocaleStore();
 const { t } = useI18n();
-const { isAdmin, formatDisplayAppCount } = useCountDisplay();
+const { isAdmin } = useCountDisplay();
 const isLoggedIn = ref(false);
 const userAvatar = ref('https://cdn.wristo.io/test/avatar/561aae25-41bd-47ab-974e-7231f5a850e8.png');
 
@@ -449,25 +449,9 @@ const faqPath = computed(() => {
 
 const localizedPath = (path: string) => addLocaleToPath(path, localeStore.currentLocale)
 
-const loadSeries = async () => {
-  seriesList.value = await productStore.getSeries();
-};
-
-const visibleSeriesList = computed(() => {
-  return [...seriesList.value]
-    .filter((series) => Number(series.isActive ?? 1) === 1)
-    .sort((a, b) => {
-      const sortDiff = Number(b.sort || 0) - Number(a.sort || 0)
-      if (sortDiff !== 0) return sortDiff
-      return a.name.localeCompare(b.name)
-    })
-});
-
 const formatCategoryAppCount = (count?: number | null) => {
   if (count == null) return 'View apps'
-  const label = formatDisplayAppCount(count)
-  if (label == null) return 'View apps'
-  return `${label} ${label === '1' ? 'app' : 'apps'}`
+  return `${count} ${count === 1 ? 'app' : 'apps'}`
 }
 
 const handleSelectSeries = (slug: string) => {
@@ -577,7 +561,7 @@ const handleMobileLogin = () => {
 };
 
 onMounted(() => {
-  loadSeries();
+  void productStore.getSeries().catch(() => {})
   updateUserInfo();
   localeStore.syncDocumentLang();
 });

@@ -33,7 +33,7 @@
       <button
         type="button"
         class="category-editor-btn primary"
-        :disabled="saving"
+        :disabled="saving || loading || !categoriesLoaded"
         @click="saveCategories"
       >
         {{ saving ? '保存中' : '保存' }}
@@ -62,6 +62,7 @@ const emit = defineEmits<{
 const categories = ref<Series[]>([])
 const selectedIds = ref<number[]>([])
 const loading = ref(false)
+const categoriesLoaded = ref(false)
 const saving = ref(false)
 
 const visible = computed({
@@ -70,26 +71,32 @@ const visible = computed({
 })
 
 const syncSelectedIds = () => {
-  selectedIds.value = (props.selectedCategories || []).map((category) => Number(category.id))
+  const assignableIds = new Set(categories.value.map((category) => Number(category.id)))
+  selectedIds.value = (props.selectedCategories || [])
+    .map((category) => Number(category.id))
+    .filter((id) => assignableIds.has(id))
 }
 
 const loadCategories = async () => {
-  if (categories.value.length > 0) return
+  categoriesLoaded.value = false
   loading.value = true
   try {
-    categories.value = await getSeries()
+    categories.value = (await getSeries()).filter((category) => category.slug !== 'whole')
+    categoriesLoaded.value = true
+  } catch {
+    categories.value = []
   } finally {
     loading.value = false
   }
 }
 
 const handleOpen = async () => {
-  syncSelectedIds()
   await loadCategories()
+  syncSelectedIds()
 }
 
 const saveCategories = async () => {
-  if (!props.appId) return
+  if (!props.appId || !categoriesLoaded.value) return
   saving.value = true
   try {
     await updateProductCategories(Number(props.appId), selectedIds.value)

@@ -1,7 +1,7 @@
 <template>
   <footer class="footer">
     <div class="storefront-container footer-container">
-      <div class="footer-main">
+      <div class="footer-main" :class="{ 'footer-main--without-community': isCodePage }">
         <div class="footer-brand-column">
           <a class="footer-brand" :href="localizedPath('/')" aria-label="Wristo">
             <img src="https://cdn.wristo.io/brands/wristo-logo/svg/wristo-mark.svg" alt="" width="36" height="36" />
@@ -18,7 +18,7 @@
           <a :href="localizedPath('/privacy-policy')">{{ t('footer.privacy') }}</a>
           <a :href="localizedPath('/contact')">{{ t('footer.contact') }}</a>
         </nav>
-        <section class="footer-community" aria-labelledby="footer-community-title">
+        <section v-if="!isCodePage" class="footer-community" aria-labelledby="footer-community-title">
           <h2 id="footer-community-title">{{ t('footer.community.join') }}</h2>
           <p class="footer-community-name">Wristo | Garmin Fans</p>
           <p class="footer-community-description">{{ t('footer.community.description') }}</p>
@@ -42,11 +42,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import AppDownloadLinks from '@/components/AppDownloadLinks.vue'
 import { useCompanionAppsStore } from '@/store/companionApps'
 import { useI18n } from '@/i18n'
-import { addLocaleToPath, useLocaleStore } from '@/store/locale'
+import { addLocaleToPath, stripLocaleFromPath, useLocaleStore } from '@/store/locale'
+const route = useRoute()
+const isCodePage = computed(() => stripLocaleFromPath(route.path).replace(/\/$/, '') === '/code')
 const localeStore = useLocaleStore()
 const { t } = useI18n()
 const downloads = useCompanionAppsStore()
@@ -59,6 +62,7 @@ const localizedPath = (path: string) => addLocaleToPath(path, localeStore.curren
 .footer { background: #f4f5f1; color: var(--color-muted, #5e706d); border-top: 1px solid var(--color-line); padding: 44px 0 max(24px, env(safe-area-inset-bottom)); text-align: left; }
 .footer-container { max-width: 1280px; }
 .footer-main { display: grid; grid-template-columns: minmax(280px, 1.35fr) minmax(120px, .65fr) minmax(190px, 1fr) minmax(200px, 1.1fr); gap: 32px; padding-bottom: 32px; }
+.footer-main--without-community { grid-template-columns: minmax(280px, 1.35fr) minmax(120px, .65fr) minmax(200px, 1.1fr); }
 .footer-main > * { min-width: 0; }
 .footer h2 { margin: 0 0 16px; color: var(--color-ink); font-size: 13px; line-height: 24px; font-weight: 600; }
 .footer a { color: inherit; text-decoration: none; transition: color 160ms ease; }

@@ -16,11 +16,11 @@
 
       <div class="category-hero-content">
         <div class="category-heading">
-          <img v-if="series.image" :src="series.image" :alt="series.name" class="category-image" />
+          <img v-if="seriesImage" :src="seriesImage" :alt="series.name" class="category-image" />
           <div class="category-title-group">
             <p class="category-kicker">{{ t('category.collection') }}</p>
             <h1 class="category-title">{{ series.name }}</h1>
-            <p class="category-results">{{ t('category.results', { count: formatDisplayAppCount(filteredProducts.length) }) }}</p>
+            <p v-if="series.appCount != null" class="category-results">{{ t('category.results', { count: series.appCount }) }}</p>
           </div>
         </div>
 
@@ -175,12 +175,12 @@
         :key="product.appId"
         :product="product"
         :admin-metrics="adminMetricsMap.get(product.appId) || null"
-        :current-category-id="series?.id || null"
+        :current-category-id="series?.slug === 'whole' ? null : series?.id || null"
         show-admin-edit
         hide-free-badge
         class="product-item"
         @admin-changed="handleAdminChanged"
-        @removed-from-current-category="handleRemovedFromCurrentCategory"
+        @removed-from-current-category="handleAdminChanged"
       />
     </div>
     
@@ -246,7 +246,8 @@ import { Icon } from '@iconify/vue'
 import { absoluteUrl, applySeo } from '@/seo'
 import { useI18n } from '@/i18n'
 import { addLocaleToPath, useLocaleStore } from '@/store/locale'
-import { useCountDisplay } from '@/composables/useCountDisplay'
+import { categoryCover } from '@/utils/categoryCover'
+import { BizErrorCode } from '@/constant/errorCode'
 import {
   beginCategoryPageRequest,
   commitCategoryPageFailure,
@@ -260,7 +261,6 @@ const productStore = useProductStore()
 const userStore = useUserStore()
 const localeStore = useLocaleStore()
 const { t } = useI18n()
-const { formatDisplayAppCount } = useCountDisplay()
 const series = ref<Series | null>(null)
 const products = ref<ProductBaseVO[]>([])
 const adminMetricsMap = ref<Map<number, ProductStoreMetricsVO | null>>(new Map())
@@ -310,6 +310,8 @@ const orderByToQuery = (orderBy: CategoryProductOrderBy) => {
 }
 
 const selectedOrderBy = computed(() => normalizeOrderBy(route.query.sort))
+
+const seriesImage = computed(() => series.value ? categoryCover(series.value) || undefined : undefined)
 
 const categoryBannerUrl = computed(() => {
   return series.value?.banner?.url || null
@@ -532,7 +534,12 @@ const createCategory = async () => {
   }
 }
 
+let categoryRequestId = 0
+
 const fetchSeriesAndProducts = async (reset = true) => {
+  const id = ++categoryRequestId
+  const slug = String(route.params.slug)
+  const isCurrent = () => id === categoryRequestId && slug === route.params.slug
   loadError.value = false
   loadMoreError.value = false
   if (reset) {
@@ -549,14 +556,21 @@ const fetchSeriesAndProducts = async (reset = true) => {
   loading.value = true
 
   try {
-    const slug = route.params.slug as string
     // 获取所有系列，找到当前系列
-    const allSeries = await productStore.getSeries()
-    series.value = allSeries.find((s: Series) => s.slug === slug) || null
+    if (reset) {
+      const allSeries = await productStore.getSeries()
+      if (!isCurrent()) return
+      series.value = allSeries.find((category) => category.slug === slug) || null
+      if (!series.value && slug !== 'whole') {
+        await router.replace(addLocaleToPath('/categories/whole', localeStore.currentLocale))
+        return
+      }
+    }
     
     // 获取该系列下的商品
-    if (series.value) {
+    if (series.value || slug === 'whole') {
       if (reset) await loadCategoryAuthors(slug)
+      if (!isCurrent()) return
       const response: PageResult<ProductBaseVO> = await getProductsByCategory(
         slug, 
         request.page,
@@ -565,12 +579,14 @@ const fetchSeriesAndProducts = async (reset = true) => {
         selectedAuthorId.value
       )
       
+      if (!isCurrent()) return
       if (reset) {
         products.value = response.list || []
       } else {
         products.value = [...products.value, ...(response.list || [])]
       }
       await fetchAdminMetrics()
+      if (!isCurrent()) return
 
       applyCategorySeo()
       
@@ -581,6 +597,11 @@ const fetchSeriesAndProducts = async (reset = true) => {
       hasMore.value = false
     }
   } catch (error) {
+    if (!isCurrent()) return
+    if (slug !== 'whole' && typeof error === 'object' && error !== null && 'code' in error && error.code === BizErrorCode.NOT_FOUND) {
+      await router.replace(addLocaleToPath('/categories/whole', localeStore.currentLocale))
+      return
+    }
     console.error('Failed to fetch products:', error)
     if (reset) {
       loadError.value = true
@@ -592,7 +613,7 @@ const fetchSeriesAndProducts = async (reset = true) => {
       applyPageState(commitCategoryPageFailure(pageState, request))
     }
   } finally {
-    loading.value = false
+    if (id === categoryRequestId) loading.value = false
   }
 }
 
@@ -603,22 +624,6 @@ const goHome = () => {
 const handleAdminChanged = async () => {
   await fetchSeriesAndProducts(true)
   await loadAdminCategories()
-}
-
-const handleRemovedFromCurrentCategory = (appId: number) => {
-  products.value = products.value.filter((product) => Number(product.appId) !== appId)
-  const nextMetrics = new Map(adminMetricsMap.value)
-  nextMetrics.delete(appId)
-  adminMetricsMap.value = nextMetrics
-  if (series.value?.id) {
-    adminCategories.value = adminCategories.value.map((category) => {
-      if (category.id !== series.value?.id) return category
-      return {
-        ...category,
-        appCount: Math.max(Number(category.appCount ?? 0) - 1, 0),
-      }
-    })
-  }
 }
 
 const loadMore = async () => {
@@ -711,7 +716,7 @@ const applyCategorySeo = () => {
     title: `${series.value.name} Garmin Watch Faces | Wristo`,
     description: `Browse ${series.value.name} Garmin watch faces and Connect IQ apps on Wristo.`,
     path,
-    image: categoryBannerUrl.value || series.value.image,
+    image: categoryBannerUrl.value || seriesImage.value,
     jsonLd: [
       {
         '@context': 'https://schema.org',

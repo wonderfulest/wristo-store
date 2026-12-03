@@ -110,8 +110,7 @@ async function discoverRoutes() {
     loadFaqGuideRoutes(),
   ])
 
-  const definitions = JSON.parse(await readFile(path.join(rootDir, 'src/utils/publicSeriesDefinitions.json'), 'utf8'))
-  routes.push(...publicCategoryRoutes(asList(categories), definitions))
+  routes.push(...publicCategoryRoutes(asList(categories)))
 
   for (const product of [...asList(hotProducts), ...asList(newProducts), ...asList(searchedProducts)]) {
     const appId = product?.appId
@@ -458,7 +457,6 @@ function normalizeRoutePath(value) {
 
 function isNoindexRoute(route) {
   return [
-    '/categories/whole',
     '/auth',
     '/checkout',
     '/checkout-subscription',

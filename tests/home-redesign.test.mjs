@@ -118,14 +118,12 @@ test('the new home removes categories and unlocks infinite newest-product browsi
   assert.match(grid, /new IntersectionObserver/)
 })
 
-test('the retired whole category redirects home and is excluded from public category navigation', async () => {
+test('whole uses the same browsing route as other categories', async () => {
   const routes = await read('../src/router/routes.ts')
-  const publicSeries = await read('../src/utils/publicSeries.ts')
+  const header = await read('../src/components/Header.vue')
 
-  const redirectIndex = routes.indexOf("path: '/categories/whole'")
-  const dynamicIndex = routes.indexOf("path: '/categories/:slug'")
-  assert.ok(redirectIndex >= 0 && redirectIndex < dynamicIndex)
-  assert.match(routes, /path:\s*'\/categories\/whole'[\s\S]*?redirect:\s*redirectRetiredWholeCategory/)
-  assert.match(routes, /const redirectRetiredWholeCategory[\s\S]*?params\.lang[\s\S]*?`\/\$\{lang\}`\s*:\s*'\/'/)
-  assert.doesNotMatch(publicSeries, /slug:\s*'whole'/)
+  assert.match(routes, /path:\s*'\/categories\/:slug'/)
+  assert.doesNotMatch(routes, /path:\s*'\/categories\/whole'/)
+  assert.match(header, /v-for="series in seriesList"/)
+  assert.doesNotMatch(header, /visibleSeriesList/)
 })

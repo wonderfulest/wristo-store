@@ -1,46 +1,9 @@
 import { defineStore } from 'pinia'
 import { searchProducts, getNewProducts, getSeries, 
-  getHotProducts, getProductDetail, getRelatedProducts, getProductRecommendations, getHotSeries,
+  getHotProducts, getProductDetail, getRelatedProducts, getProductRecommendations,
   searchProductsV2,
 } from '@/api/product'
 import type { ProductBaseVO, ProductVO, Series, PageResult } from '@/types'
-import { toPublicSeriesList } from '@/utils/publicSeries'
-
-const withSeriesImage = (list: Series[]) => {
-  return (list || []).map((s) => ({
-    ...s,
-    image: s.representativeProduct?.rawImageUrl
-      || s.representativeProduct?.heroFile?.url
-      || s.representativeProduct?.garminImageUrl
-      || s.image
-      || s.hero?.url
-      || s.banner?.url
-      || null,
-  }))
-}
-
-const getRepresentativeProductKey = (series: Series) => {
-  const appId = series.representativeProduct?.appId
-  return appId != null ? `app:${appId}` : null
-}
-
-const uniqueByRepresentativeProduct = (list: Series[]) => {
-  const usedProductKeys = new Set<string>()
-  const uniqueList: Series[] = []
-
-  for (const series of list || []) {
-    const productKey = getRepresentativeProductKey(series)
-    if (productKey) {
-      if (usedProductKeys.has(productKey)) {
-        continue
-      }
-      usedProductKeys.add(productKey)
-    }
-    uniqueList.push(series)
-  }
-
-  return uniqueList
-}
 
 interface State {
   loading: boolean
@@ -49,7 +12,6 @@ interface State {
   newProducts: ProductBaseVO[]
   seriesList: Series[]
   hotProducts: ProductBaseVO[]
-  hotSeries: Series[]
 }
 
 export const useProductStore = defineStore('product', {
@@ -59,8 +21,7 @@ export const useProductStore = defineStore('product', {
     searchResults: [],
     newProducts: [],
     seriesList: [],
-    hotProducts: [],
-    hotSeries: []
+    hotProducts: []
   }),
 
   actions: {
@@ -110,28 +71,9 @@ export const useProductStore = defineStore('product', {
       }
     },
 
-    async getHotSeries(limit = 8) {
-      try {
-        const response: Series[] = await getHotSeries(Math.max(limit * 4, 40))
-        this.hotSeries = uniqueByRepresentativeProduct(
-          toPublicSeriesList(withSeriesImage(response || []), { limit })
-        )
-        return this.hotSeries
-      } catch (error) {
-        console.error('获取热门系列失败:', error)
-        return []
-      }
-    },
-
     async getSeries() {
-      try {
-        const response: Series[] = await getSeries()
-        this.seriesList = toPublicSeriesList(withSeriesImage(response || []), { includeSeasonal: true })
-        return this.seriesList
-      } catch (error) {
-        console.error('获取系列失败:', error)
-        return []
-      }
+      this.seriesList = await getSeries() || []
+      return this.seriesList
     },
 
     async getHotProducts(limit = 24) {

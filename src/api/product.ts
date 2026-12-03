@@ -76,17 +76,6 @@ export const getNewProducts = (limit = 30, weight?: number): Promise<ProductBase
   })
 }
 
-// 获取系列列表
-export const getHotSeries = (limit = 8): Promise<Series[]> => {
-  return instance.get('/public/categories/hot', {
-    params: {
-      limit,
-      populate: 'image'
-    }
-  })
-}
-
-// 获取系列列表
 export const getSeries = (): Promise<Series[]> => {
   return instance.get('/public/categories/all', {
     params: { populate: 'image' }
