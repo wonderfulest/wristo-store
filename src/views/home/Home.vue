@@ -34,7 +34,7 @@ import HomePromotions from '@/views/home/components/HomePromotions.vue'
 import HomeProductGrid from '@/views/home/components/HomeProductGrid.vue'
 
 type CatalogSort = 'latest' | 'popular'
-const sort = ref<CatalogSort>('latest')
+const sort = ref<CatalogSort>('popular')
 let requestVersion = 0
 const fetchProducts = (limit: number) =>
   sort.value === 'popular' ? getHotProducts(limit) : getNewProducts(limit)
