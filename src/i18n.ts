@@ -213,7 +213,7 @@ const en = {
   'cart.goToCart': 'Go to Cart',
   'product.moreInformation': 'More Information',
   'recommendations.keepExploring': 'Keep exploring',
-  'recommendations.similarTitle': 'Similar Watch Faces',
+  'recommendations.designerTitle': 'More by this designer',
   'recommendations.retry': 'Try again',
   'cart.headerAria': 'Open cart',
   'cart.floatingAria': 'Open cart checkout',
@@ -1017,6 +1017,8 @@ const messages: Record<SupportedLocale, Messages> = {
   en,
   zh: {
     ...en,
+    'recommendations.designerTitle': '此设计师的其他作品',
+    'recommendations.retry': '重试',
     'home.promoPremiumTitle': '一次购买，\n终身畅享。',
     'home.highlights.source': '来自用户的评价',
     'home.highlights.pick': '选个风格，看看表盘',

@@ -222,7 +222,7 @@
         </div>
       </div>
     </div>
-    <SimilarProductsFeed v-if="product?.appId" :app-id="product.appId" />
+    <DesignerProductsFeed v-if="product?.appId && product.ownerId" :app-id="product.appId" :owner-id="product.ownerId" />
     <MobileProductActionBar
       :visible="Boolean(product?.appId)"
       :show-price="false"
@@ -278,7 +278,7 @@ import ProductAdminPanel from '@/components/ProductAdminPanel.vue'
 import DeviceSelector from '@/components/DeviceSelector.vue'
 import ProductImageGallery from '@/components/ProductImageGallery.vue'
 import MobileProductActionBar from '@/components/storefront/MobileProductActionBar.vue'
-import SimilarProductsFeed from '@/components/storefront/SimilarProductsFeed.vue'
+import DesignerProductsFeed from '@/components/storefront/DesignerProductsFeed.vue'
 import {
   useLatestRouteProductLoad,
   type LatestProductLoadGuard,

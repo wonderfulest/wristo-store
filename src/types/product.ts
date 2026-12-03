@@ -94,6 +94,7 @@ export interface ProductTagVO {
 }
 
 export interface ProductVO {
+  ownerId?: number | null
   appLanguage?: string | null
   bannerImageUrl?: string | null
   tags?: ProductTagVO[] | null
