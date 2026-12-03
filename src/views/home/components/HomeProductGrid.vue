@@ -1,20 +1,23 @@
 <template>
   <section class="catalog-products" :aria-label="t('home.catalogTabs')">
     <div class="storefront-container">
-      <div class="catalog-products__tabs" role="tablist" :aria-label="t('home.catalogTabs')">
-        <button
-          v-for="option in sortOptions"
-          :id="`catalog-tab-${option}`"
-          :key="option"
-          type="button"
-          role="tab"
-          class="catalog-products__tab"
-          :aria-selected="sort === option"
-          aria-controls="catalog-products-panel"
-          :tabindex="sort === option ? 0 : -1"
-          @click="emit('update:sort', option)"
-          @keydown="onTabKeydown($event, option)"
-        >{{ t(option === 'latest' ? 'home.catalogLatest' : 'home.catalogPopular') }}</button>
+      <div class="catalog-products__toolbar">
+        <div class="catalog-products__tabs" role="tablist" :aria-label="t('home.catalogTabs')">
+          <button
+            v-for="option in sortOptions"
+            :id="`catalog-tab-${option}`"
+            :key="option"
+            type="button"
+            role="tab"
+            class="catalog-products__tab"
+            :aria-selected="sort === option"
+            aria-controls="catalog-products-panel"
+            :tabindex="sort === option ? 0 : -1"
+            @click="emit('update:sort', option)"
+            @keydown="onTabKeydown($event, option)"
+          >{{ t(option === 'latest' ? 'home.catalogLatest' : 'home.catalogPopular') }}</button>
+        </div>
+        <HomeVideoDialog />
       </div>
       <div id="catalog-products-panel" role="tabpanel" :aria-labelledby="`catalog-tab-${sort}`" :aria-busy="loading" tabindex="0">
         <ProductGridSkeleton v-if="loading" :count="8" class="catalog-products__grid" />
@@ -64,6 +67,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { ProductBaseVO } from '@/types'
 import { useI18n } from '@/i18n'
 import ProductCard from '@/components/ProductCard.vue'
+import HomeVideoDialog from './HomeVideoDialog.vue'
 import ProductGridSkeleton from '@/components/storefront/ProductGridSkeleton.vue'
 
 const props = defineProps<{
@@ -113,6 +117,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <style scoped>
 .catalog-products { padding: clamp(28px, 5vw, 64px) 0; background: #f7f8f5; }
+.catalog-products__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .catalog-products__tabs { display: flex; gap: 28px; }
 .catalog-products__tab { position: relative; padding: 0 0 12px; border: 0; background: transparent; color: var(--color-muted); font-family: var(--font-display); font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.15; cursor: pointer; }
 .catalog-products__tab[aria-selected="true"] { color: var(--color-ink); }
@@ -130,4 +135,8 @@ onBeforeUnmount(() => observer?.disconnect())
 @media (max-width: 1024px) { .catalog-products__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .catalog-products__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .catalog-products__grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .catalog-products__toolbar { gap: 8px; }
+  .catalog-products__tabs { gap: 16px; flex-shrink: 0; }
+}
 </style>

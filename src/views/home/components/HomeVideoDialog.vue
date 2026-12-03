@@ -1,5 +1,5 @@
 <template>
-  <div class="home-video-entry storefront-container">
+  <div class="home-video-entry">
     <button type="button" aria-haspopup="dialog" @click="visible = true">
       <span aria-hidden="true">▶</span> {{ t('homeVideo.watch') }}
     </button>
@@ -69,9 +69,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.home-video-entry { margin: 12px auto 0; display: flex; justify-content: flex-end; }
-.home-video-entry button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid #dce3d4; border-radius: 999px; background: #fff; color: #294c3b; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.home-video-entry button:hover { background: #e9eddf; }
+.home-video-entry { display: flex; justify-content: flex-end; min-width: 0; }
+.home-video-entry button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0 8px 8px; border: 0; border-radius: 6px; background: transparent; color: #294c3b; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.home-video-entry button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .home-video-entry button:focus-visible { outline: 2px solid #294c3b; outline-offset: 3px; }
 .home-video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #111; }
 .home-video-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; text-align: left; }
