@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import type { ProductBaseVO } from '@/types'
 import { getMerchantAppsPage } from '@/api/merchant'
@@ -15,22 +15,19 @@ const { t } = useI18n()
 const items = ref<ProductBaseVO[]>([])
 const loading = ref(false)
 const failed = ref(false)
-const pageNum = ref(1)
-const hasMore = ref(true)
-const sentinel = ref<HTMLElement | null>(null)
-let observer: IntersectionObserver | null = null
+const previewLimit = 6
 let revision = 0
 
 const load = async () => {
-  if (loading.value || !hasMore.value) return
+  if (loading.value) return
   const request = revision
   loading.value = true
   failed.value = false
   try {
     const page = await getMerchantAppsPage({
       userId: props.ownerId,
-      pageNum: pageNum.value,
-      pageSize: 12,
+      pageNum: 1,
+      pageSize: previewLimit + 1,
     })
     if (request !== revision) return
     const next = page.list || []
@@ -41,23 +38,12 @@ const load = async () => {
         existing.add(item.appId)
       }
     }
-    hasMore.value = pageNum.value < page.pages
-    pageNum.value += 1
+    items.value = items.value.slice(0, previewLimit)
   } catch {
     if (request === revision) failed.value = true
   } finally {
     if (request === revision) loading.value = false
   }
-}
-
-const observe = async () => {
-  await nextTick()
-  observer?.disconnect()
-  if (!sentinel.value || typeof IntersectionObserver === 'undefined') return
-  observer = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) void load()
-  }, { rootMargin: '500px' })
-  observer.observe(sentinel.value)
 }
 
 const openProduct = async (item: ProductBaseVO) => {
@@ -69,19 +55,17 @@ watch(() => [props.appId, props.ownerId], async () => {
   revision += 1
   loading.value = false
   items.value = []
-  pageNum.value = 1
-  hasMore.value = true
   await load()
-  await observe()
 }, { immediate: true })
 
-onBeforeUnmount(() => { revision += 1; observer?.disconnect() })
+onBeforeUnmount(() => { revision += 1 })
 </script>
 
 <template>
   <section v-if="loading || failed || items.length" class="designer-products" aria-labelledby="designer-products-title">
     <header>
       <h2 id="designer-products-title">{{ t('recommendations.designerTitle') }}</h2>
+      <RouterLink :to="addLocaleToPath(`/brands/${props.ownerId}`, localeStore.currentLocale)" class="designer-products-more">{{ t('recommendations.viewMore') }}</RouterLink>
     </header>
     <div class="designer-products-grid">
       <article v-for="item in items" :key="item.appId" class="designer-product-card">
@@ -92,7 +76,6 @@ onBeforeUnmount(() => { revision += 1; observer?.disconnect() })
       </article>
     </div>
     <button v-if="failed" type="button" class="designer-products-retry" @click="load">{{ t('recommendations.retry') }}</button>
-    <div ref="sentinel" class="designer-products-sentinel" aria-hidden="true"></div>
   </section>
 </template>
 
@@ -108,6 +91,7 @@ onBeforeUnmount(() => { revision += 1; observer?.disconnect() })
 .designer-product-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .designer-product-copy span { color: var(--color-stage-muted); font-weight: 750; }
 .designer-products-retry { min-height: 44px; margin-top: 16px; }
-.designer-products-sentinel { height: 1px; }
+.designer-products header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.designer-products-more { flex-shrink: 0; color: var(--color-brand-strong); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 760px) { .designer-products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
 </style>

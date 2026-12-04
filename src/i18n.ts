@@ -214,6 +214,7 @@ const en = {
   'product.moreInformation': 'More Information',
   'recommendations.keepExploring': 'Keep exploring',
   'recommendations.designerTitle': 'More by this designer',
+  'recommendations.viewMore': 'View more',
   'recommendations.retry': 'Try again',
   'cart.headerAria': 'Open cart',
   'cart.floatingAria': 'Open cart checkout',
@@ -1018,6 +1019,7 @@ const messages: Record<SupportedLocale, Messages> = {
   zh: {
     ...en,
     'recommendations.designerTitle': '此设计师的其他作品',
+    'recommendations.viewMore': '查看更多',
     'recommendations.retry': '重试',
     'home.promoPremiumTitle': '一次购买，\n终身畅享。',
     'home.highlights.source': '来自用户的评价',
