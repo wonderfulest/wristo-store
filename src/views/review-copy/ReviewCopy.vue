@@ -21,21 +21,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { reviewPhrases, negativeReviewPhrases, reviewTranslations } from './phrases'
 
 type ReviewCategory = 'positive' | 'negative'
-const category = ref<ReviewCategory>('positive')
-const phrase = ref(reviewPhrases[Math.floor(Math.random() * reviewPhrases.length)])
+const category = ref<ReviewCategory>('negative')
+const activePhrases = computed(() => category.value === 'positive' ? reviewPhrases : negativeReviewPhrases)
+const phrase = ref(activePhrases.value[Math.floor(Math.random() * activePhrases.value.length)])
 const textarea = ref<HTMLTextAreaElement>()
 const copying = ref(false)
 const status = ref('')
 
 function pickPhrase(target: ReviewCategory) {
-  const pool = target === 'positive' ? reviewPhrases : negativeReviewPhrases
+  category.value = target
+  const pool = activePhrases.value
   const alternatives = pool.filter(text => text !== phrase.value)
   const candidates = alternatives.length ? alternatives : pool
-  category.value = target
   phrase.value = candidates[Math.floor(Math.random() * candidates.length)]
 }
 
