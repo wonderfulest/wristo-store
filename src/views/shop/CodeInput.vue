@@ -94,7 +94,7 @@
       </form>
     </div>
     <SmartwatchCodeHelpModal v-model="showCodeHelpModal" />
-    <!-- App 下载推广暂时关闭；恢复时重新挂载 CodeAppDownloadModal。 -->
+    <CodeAppDownloadModal />
   </div>
 </template>
 
@@ -108,6 +108,7 @@ import { useUserStore } from '@/store/user'
 import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import { useI18n } from '@/i18n'
 import SmartwatchCodeHelpModal from '@/components/SmartwatchCodeHelpModal.vue'
+import CodeAppDownloadModal from '@/components/CodeAppDownloadModal.vue'
 import type { PurchaseData } from '@/types/purchase'
 import type { CheckPurchaseResponse } from '@/types/purchase-check'
 import { ArrowRight, CircleCheckFilled, Lock, WarningFilled } from '@element-plus/icons-vue'
