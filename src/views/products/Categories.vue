@@ -623,6 +623,14 @@ const selectOrder = async (orderBy: CategoryProductOrderBy) => {
   })
 }
 
+const selectFilter = async (filter: CategoryFilterValue) => {
+  if (filter === selectedFilter.value) return
+  await router.replace({
+    path: route.path,
+    query: { ...route.query, filter: filter === 'all' ? undefined : filter },
+  })
+}
+
 const selectAuthor = async (event: Event) => {
   const value = Number((event.target as HTMLSelectElement).value)
   await router.replace({
