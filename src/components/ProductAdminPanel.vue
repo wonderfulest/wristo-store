@@ -62,6 +62,8 @@
       v-model="categoryEditorVisible"
       :app-id="product?.appId ? Number(product.appId) : null"
       :selected-categories="metrics?.categories || []"
+      :app-name="localized(product || {}).name"
+      :image-url="getProductImageUrl(product)"
       @saved="emitChanged"
     />
   </section>
@@ -69,6 +71,10 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { getProductImageUrl } from '@/utils/productImage'
+import { useProductLocalization } from '@/composables/useProductLocalization'
+
+const localized = useProductLocalization()
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminCategoryEditorDialog from '@/components/AdminCategoryEditorDialog.vue'
 import {
