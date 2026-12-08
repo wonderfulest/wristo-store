@@ -426,7 +426,7 @@ import { useCountDisplay } from '@/composables/useCountDisplay';
 import { hasBundleStoreEntryAccess, hasPremiumEntitlement } from '@/utils/entitlements';
 
 const productStore = useProductStore();
-const seriesList = computed(() => productStore.seriesList);
+const seriesList = computed(() => productStore.visibleSeriesList);
 const router = useRouter();
 const userStore = useUserStore();
 const cartStore = useCartStore();

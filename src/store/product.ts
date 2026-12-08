@@ -24,6 +24,10 @@ export const useProductStore = defineStore('product', {
     hotProducts: []
   }),
 
+  getters: {
+    visibleSeriesList: (state): Series[] => state.seriesList.filter((series) => series.slug !== 'whole'),
+  },
+
   actions: {
     async searchProducts(keyword: string) {
       try {

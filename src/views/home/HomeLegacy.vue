@@ -49,7 +49,7 @@ onMounted(async () => {
     productStore.getHotProducts(),
     productStore.getNewProducts(60),
   ])
-  if (series.status === 'fulfilled') seriesList.value = series.value
+  if (series.status === 'fulfilled') seriesList.value = productStore.visibleSeriesList
   else sectionErrors.value.series = true
   if (hot.status === 'fulfilled') hotProducts.value = hot.value
   else sectionErrors.value.hot = true
