@@ -111,7 +111,8 @@ onBeforeUnmount(stop)
 .promotion__cta:hover { background: #003e38; }
 .promotion__cta:focus-visible { outline: 3px solid #a77a30; outline-offset: 4px; }
 .promotion--christmas { display: flex; align-items: center; justify-content: center; background: #092c20; }
-.promotion--christmas img { display: block; width: 100%; height: auto; }
+/* The source artwork includes a pale frame; crop it inside the carousel. */
+.promotion--christmas img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
 .promotion--christmas:focus-visible { outline: 3px solid #a77a30; outline-offset: -4px; }
 .promotion--premium { background: #f4edde; }
 .promotion__art { position: absolute; inset: 0 0 0 45%; background: #17140f; }
@@ -145,6 +146,11 @@ onBeforeUnmount(stop)
 @media (max-width: 600px) {
   .home-promotions { margin-top: 16px; border-radius: 22px; }
   .promotion, .promotion--app { display: flex; flex-direction: column; min-height: 490px; }
+  /* Let the active slide determine mobile height instead of the tallest slide. */
+  .home-promotions__slide { display: none; }
+  .home-promotions__slide.is-active { display: block; }
+  .promotion--christmas { min-height: 0; height: auto; }
+  .promotion--christmas img { position: static; height: auto; object-fit: contain; transform: none; }
   .promotion__copy { padding: 26px 24px 0; align-self: stretch; }
   .promotion h1 { font-size: 34px; margin-top: 16px; }
   .promotion h2 { font-size: 29px; margin-top: 16px; }
