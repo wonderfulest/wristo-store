@@ -207,6 +207,8 @@ import { useProductStore } from '@/store/product'
 import { useUserStore } from '@/store/user'
 import type { ProductBaseVO } from '@/types'
 import { openStudio } from '@/utils/studio'
+import { getUnlockSearchQuery } from '@/utils/unlockSearch'
+import { isSearchQuery } from '@/utils/searchQuery'
 import { hasBundleStoreEntryAccess } from '@/utils/entitlements'
 import { addLocaleToPath } from '@/store/locale'
 import { useI18n } from '@/i18n'
@@ -269,7 +271,7 @@ const pages = ref(0)
 
 const maxPages = computed(() => Math.min(pages.value || 0, 10))
 const limitedTotal = computed(() => Math.min(total.value, pageSize.value * 10))
-const hasSearchQuery = computed(() => searchTerm.value.trim().length >= 2)
+const hasSearchQuery = computed(() => isSearchQuery(searchTerm.value))
 const normalizedSearchTerm = computed(() => searchTerm.value.trim().toLowerCase())
 const formattedTotal = computed(() => formatDisplayAppCount(total.value || searchResults.value.length || 0))
 const resultKicker = computed(() => hasSearchQuery.value ? t('search.resultsKicker') : t('search.featuredKicker'))
@@ -289,14 +291,14 @@ const queryFromRoute = computed(() => {
 
 const shouldShowEmpty = computed(() => {
   const q = searchTerm.value.trim()
-  return !loading.value && q.length >= 2 && searchResults.value.length === 0
+  return !loading.value && isSearchQuery(q) && searchResults.value.length === 0
 })
 
 const runSearch = async (term: string) => {
   const q = term.trim()
   loadError.value = false
   loadMoreError.value = false
-  if (q.length < 2) {
+  if (!isSearchQuery(q)) {
     loading.value = true
     try {
       const list = await productStore.getHotProducts(pageSize.value)
@@ -337,8 +339,9 @@ const retrySearch = async () => {
 
 const syncFromRoute = async () => {
   const q = queryFromRoute.value.trim()
-  if (/^\d{6}$/.test(q)) {
-    await router.replace({ path: localizedPath('/code'), query: { code: q } })
+  const unlockQuery = getUnlockSearchQuery(q)
+  if (unlockQuery) {
+    await router.replace({ path: localizedPath('/code'), query: unlockQuery })
     return
   }
   pageNum.value = 1
@@ -360,8 +363,9 @@ const handleSearch = async (term: string) => {
     await clearSearch()
     return
   }
-  if (/^\d{6}$/.test(q)) {
-    await router.replace({ path: localizedPath('/code'), query: { code: q } })
+  const unlockQuery = getUnlockSearchQuery(q)
+  if (unlockQuery) {
+    await router.replace({ path: localizedPath('/code'), query: unlockQuery })
     return
   }
   pageNum.value = 1
@@ -370,8 +374,9 @@ const handleSearch = async (term: string) => {
 
 const handleSubmit = async (term: string) => {
   const q = term.trim()
-  if (/^\d{6}$/.test(q)) {
-    await router.push({ path: localizedPath('/code'), query: { code: q } })
+  const unlockQuery = getUnlockSearchQuery(q)
+  if (unlockQuery) {
+    await router.push({ path: localizedPath('/code'), query: unlockQuery })
     return
   }
   pageNum.value = 1
@@ -433,7 +438,7 @@ const loadNextPage = async () => {
   if (!canLoadMore.value) return
 
   const q = searchTerm.value.trim()
-  if (q.length < 2) return
+  if (!isSearchQuery(q)) return
 
   const nextPage = Math.min(pageNum.value + 1, 10)
   isFetchingMore.value = true

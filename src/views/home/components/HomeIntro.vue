@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { getUnlockSearchQuery } from '@/utils/unlockSearch'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { addLocaleToPath, useLocaleStore } from '@/store/locale'
@@ -28,6 +29,10 @@ const searchTerm = ref('')
 
 const submitSearch = (term: string) => {
   const q = term.trim()
+  const unlockQuery = getUnlockSearchQuery(q)
+  if (unlockQuery) {
+    return router.push({ path: addLocaleToPath('/code', localeStore.currentLocale), query: unlockQuery })
+  }
   const path = addLocaleToPath('/search', localeStore.currentLocale)
   return router.push(q ? { path, query: { q } } : { path })
 }

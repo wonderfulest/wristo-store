@@ -87,6 +87,7 @@
       <!-- Current Device Display -->
       <DeviceDisplay 
         :selected-device="selectedDevice" 
+        prompt-when-empty
         class="current-device-display" 
         @select-device="handleDeviceSelect"
         @device-selected="onDeviceSelected"

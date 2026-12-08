@@ -46,6 +46,7 @@ interface Props {
   isMobile?: boolean
   showWhenEmpty?: boolean
   nameMaxWidth?: number
+  promptWhenEmpty?: boolean
 }
 
 interface Emits {
@@ -57,7 +58,8 @@ const props = withDefaults(defineProps<Props>(), {
   selectedDevice: null,
   isMobile: false,
   showWhenEmpty: true,
-  nameMaxWidth: 120
+  nameMaxWidth: 120,
+  promptWhenEmpty: false
 })
 
 const emit = defineEmits<Emits>()
@@ -77,6 +79,10 @@ const localSelectedDevice = ref<GarminDeviceVO | null>(null)
 // Load device from localStorage on mount
 onMounted(() => {
   loadDeviceFromStorage()
+  // Only the header's primary instance prompts; its dialog also works on mobile.
+  if (props.promptWhenEmpty && !currentDevice.value) {
+    showSelector.value = true
+  }
 })
 
 // Load device from localStorage

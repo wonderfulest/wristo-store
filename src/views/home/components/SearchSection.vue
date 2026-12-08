@@ -10,7 +10,15 @@
           :input-style="{ textAlign: inputAlign }"
           @input="handleSearch"
           @focus="handleFocus"
-          @keyup.enter="handleSubmit"
+          @keydown="handleKeydown"
+          @blur="closeSuggestions"
+          @compositionstart="handleCompositionStart"
+          @compositionend="handleCompositionEnd"
+          container-role="combobox"
+          aria-autocomplete="list"
+          :aria-expanded="suggestionsOpen && suggestions.length > 0"
+          :aria-controls="suggestionListId"
+          :aria-activedescendant="activeSuggestion >= 0 ? `${suggestionListId}-${activeSuggestion}` : undefined"
           clearable
           :border="false"
           :aria-label="placeholder"
@@ -19,7 +27,7 @@
           v-if="showSubmit"
           class="search-submit-btn"
           type="button"
-          :disabled="searchTerm.trim().length < 2"
+          :disabled="!isSearchQuery(searchTerm)"
           :aria-label="submitLabel"
           @click="handleSubmit"
         >
@@ -32,6 +40,15 @@
         >
           {{ displayCount }}
         </span>
+        <ul v-if="suggestionsOpen && suggestions.length" :id="suggestionListId" class="search-suggestions" role="listbox" :aria-label="placeholder">
+          <li v-for="(suggestion, index) in suggestions" :id="`${suggestionListId}-${index}`"
+              :key="suggestion" role="option" :aria-selected="index === activeSuggestion"
+              :class="{ active: index === activeSuggestion }" @mousedown.prevent
+              @click="selectSuggestion(suggestion)">
+            <Icon icon="solar:magnifer-linear" width="20" aria-hidden="true" />
+            <span>{{ suggestion }}</span><span aria-hidden="true">↖</span>
+          </li>
+        </ul>
       </div>
       <p v-if="helper" class="search-helper">{{ helper }}</p>
     </div>
@@ -39,9 +56,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, useId } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useI18n } from '@/i18n'
+import { fetchSearchSuggestions } from '@/api/product'
+import { isSearchQuery } from '@/utils/searchQuery'
+import { getUnlockSearchQuery } from '@/utils/unlockSearch'
 
 const props = withDefaults(
   defineProps<{
@@ -70,6 +90,72 @@ const emit = defineEmits(['search', 'submit']);
 const { t } = useI18n()
 
 let debounceTimer: number | undefined
+let suggestionTimer: number | undefined
+let suggestionRequest = 0
+const suggestionListId = `search-suggestions-${useId()}`
+const suggestions = ref<string[]>([])
+const suggestionsOpen = ref(false)
+const activeSuggestion = ref(-1)
+const composing = ref(false)
+
+const closeSuggestions = () => {
+  suggestionRequest++
+  if (suggestionTimer) window.clearTimeout(suggestionTimer)
+  suggestionsOpen.value = false
+  activeSuggestion.value = -1
+}
+
+const scheduleSuggestions = () => {
+  closeSuggestions()
+  suggestions.value = []
+  const query = searchTerm.value.trim()
+  if (!isSearchQuery(query) || /^\d+$/.test(query) || getUnlockSearchQuery(query)) return
+  const request = suggestionRequest
+  suggestionTimer = window.setTimeout(async () => {
+    try {
+      const items = await fetchSearchSuggestions(query)
+      if (request !== suggestionRequest) return
+      suggestions.value = items
+      suggestionsOpen.value = items.length > 0
+    } catch {
+      // Autocomplete is optional; submitting the original query remains available.
+      if (request === suggestionRequest) suggestions.value = []
+    }
+  }, 250)
+}
+
+const selectSuggestion = (value: string) => {
+  searchTerm.value = value
+  handleSubmit()
+}
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (composing.value || event.isComposing || event.keyCode === 229) return
+  if (event.key === 'Escape') {
+    closeSuggestions()
+  } else if (suggestionsOpen.value && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+    event.preventDefault()
+    const count = suggestions.value.length
+    activeSuggestion.value = activeSuggestion.value < 0
+      ? (event.key === 'ArrowDown' ? 0 : count - 1)
+      : (activeSuggestion.value + (event.key === 'ArrowDown' ? 1 : count - 1)) % count
+  } else if (event.key === 'Enter') {
+    event.preventDefault()
+    if (suggestionsOpen.value && activeSuggestion.value >= 0) {
+      selectSuggestion(suggestions.value[activeSuggestion.value])
+    } else handleSubmit()
+  }
+}
+
+const handleCompositionStart = () => {
+  composing.value = true
+  if (debounceTimer) window.clearTimeout(debounceTimer)
+  closeSuggestions()
+}
+const handleCompositionEnd = () => {
+  composing.value = false
+  handleSearch()
+}
 
 const displayCount = computed(() => {
   if (props.total == null) return ''
@@ -100,24 +186,29 @@ const emitSearchDebounced = (value: string) => {
 }
 
 const handleSearch = () => {
+  if (composing.value) return
+  scheduleSuggestions()
+  if (debounceTimer) window.clearTimeout(debounceTimer)
   const value = searchTerm.value.trim()
   if (value.length === 0) {
     if (debounceTimer) window.clearTimeout(debounceTimer)
     emitSearch('')
     return
   }
-  if (value.length < 2) return
+  if (!isSearchQuery(value)) return
   emitSearchDebounced(value)
 }
 
 const handleSubmit = () => {
   const value = searchTerm.value.trim()
-  if (value.length < 2) return
+  if (!isSearchQuery(value)) return
   if (debounceTimer) window.clearTimeout(debounceTimer)
+  closeSuggestions()
   emit('submit', value)
 }
 
 const handleFocus = () => {
+  scheduleSuggestions()
   if (!props.submitOnFocus) return
   if (debounceTimer) window.clearTimeout(debounceTimer)
   emit('submit', searchTerm.value.trim())
@@ -128,11 +219,14 @@ watch(
   (next) => {
     if (typeof next !== 'string') return
     if (next === searchTerm.value) return
+    closeSuggestions()
+    if (debounceTimer) window.clearTimeout(debounceTimer)
     searchTerm.value = next
   }
 )
 
 onBeforeUnmount(() => {
+  closeSuggestions()
   if (debounceTimer) window.clearTimeout(debounceTimer)
 })
 </script>
@@ -147,6 +241,7 @@ onBeforeUnmount(() => {
 }
 
 .search-bar-outer {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -158,6 +253,7 @@ onBeforeUnmount(() => {
 }
 
 .search-bar-inner {
+  position: relative;
   box-sizing: border-box;
   background: var(--color-surface);
   border-radius: 999px;
@@ -348,5 +444,34 @@ onBeforeUnmount(() => {
   background: var(--color-brand);
   border: none;
   box-shadow: 0 2px 8px 0 rgba(52,124,255,0.08);
+}
+.search-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  box-sizing: border-box;
+  z-index: 30;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 8px;
+  list-style: none;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+.search-suggestions li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.search-suggestions li span:first-of-type { flex: 1; }
+.search-suggestions li:hover, .search-suggestions li.active { background: var(--color-surface-soft); }
+@media (max-width: 768px) {
+  .search-suggestions li { padding: 12px; }
 }
 </style>
