@@ -17,7 +17,7 @@ type BadgeContext = {
 
 export const resolveProductBadges = (product: BadgeProduct, context: BadgeContext = {}): ProductBadge[] => {
   const badges: ProductBadge[] = []
-  if (Number(product.price ?? 0) <= 0) badges.push({ kind: 'free', labelKey: 'product.badge.free' })
+  if (product.price === 0) badges.push({ kind: 'free', labelKey: 'product.badge.free' })
   const createdAt = product.createdAt ? new Date(product.createdAt) : null
   const now = context.now ?? new Date()
   if (createdAt && !Number.isNaN(createdAt.getTime())) {

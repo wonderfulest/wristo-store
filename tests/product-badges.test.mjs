@@ -30,3 +30,9 @@ test('style badges require explicit category slugs and never inspect product nam
     { kind: 'style', labelKey: 'product.badge.amoled' },
   ])
 })
+
+test('unknown or invalid prices must never advertise a free product', () => {
+  for (const price of [undefined, null, '', ' ', false, -1, NaN, Infinity, 'invalid']) {
+    assert.deepEqual(mod.resolveProductBadges({ price }), [], `price: ${String(price)}`)
+  }
+})

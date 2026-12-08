@@ -5,7 +5,13 @@
     <div class="home-promotions__slides">
       <div id="home-promotion-christmas" :class="{ 'is-active': active === 'christmas' }" :inert="active !== 'christmas'" :aria-hidden="active !== 'christmas'" class="home-promotions__slide">
         <a class="promotion promotion--christmas" href="https://www.wristo.io/categories/christmas" aria-label="Explore Wristo Christmas watch faces">
-          <img src="/home-christmas-collection.png" alt="Merry Christmas — celebrate the season with Wristo festive watch faces" width="2172" height="724" fetchpriority="high" />
+          <div class="christmas-mobile-copy">
+            <span>CHRISTMAS AT WRISTO</span>
+            <h2>{{ locale.currentLocale === 'zh' ? '圣诞精选' : 'Merry Christmas' }}</h2>
+            <p>{{ locale.currentLocale === 'zh' ? '驯鹿、雪人与圣诞树，点亮节日时光。' : 'A little wonder. A season full of joy.' }}</p>
+          </div>
+          <div class="christmas-art"><img src="/home-christmas-collection.png" alt="Merry Christmas — celebrate the season with Wristo festive watch faces" width="2172" height="724" fetchpriority="high" /></div>
+          <span class="christmas-mobile-cta">{{ locale.currentLocale === 'zh' ? '浏览圣诞表盘' : 'Explore festive watch faces' }} <span aria-hidden="true">↗</span></span>
         </a>
       </div>
       <div id="home-promotion-premium" v-if="showPremium" :class="{ 'is-active': active === 'premium' }" :inert="active !== 'premium'" :aria-hidden="active !== 'premium'" class="home-promotions__slide">
@@ -111,6 +117,8 @@ onBeforeUnmount(stop)
 .promotion__cta:hover { background: #003e38; }
 .promotion__cta:focus-visible { outline: 3px solid #a77a30; outline-offset: 4px; }
 .promotion--christmas { display: flex; align-items: center; justify-content: center; background: #092c20; }
+.christmas-art { display: contents; }
+.christmas-mobile-copy, .christmas-mobile-cta { display: none; }
 /* The source artwork includes a pale frame; crop it inside the carousel. */
 .promotion--christmas img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
 .promotion--christmas:focus-visible { outline: 3px solid #a77a30; outline-offset: -4px; }
@@ -149,8 +157,14 @@ onBeforeUnmount(stop)
   /* Let the active slide determine mobile height instead of the tallest slide. */
   .home-promotions__slide { display: none; }
   .home-promotions__slide.is-active { display: block; }
-  .promotion--christmas { min-height: 0; height: auto; }
-  .promotion--christmas img { position: static; height: auto; object-fit: contain; transform: none; }
+  .promotion--christmas { min-height: 0; height: auto; gap: 0; padding-bottom: 20px; text-decoration: none; background: #092c20; }
+  .christmas-mobile-copy { display: block; padding: 24px 20px 12px; text-align: center; }
+  .christmas-mobile-copy > span { color: #e7c88b; font-size: 10px; font-weight: 650; letter-spacing: .2em; }
+  .christmas-mobile-copy h2 { margin: 10px 0 8px; color: #fff4d9; font-family: var(--font-display); font-size: clamp(28px, 8vw, 36px); line-height: 1.15; letter-spacing: -.025em; }
+  .christmas-mobile-copy p { margin: 0; color: #e4dcc6; font-size: 13px; line-height: 1.5; }
+  .christmas-art { position: relative; display: block; width: 100%; height: clamp(210px, 62vw, 300px); overflow: hidden; }
+  .promotion--christmas img { object-position: 80% center; transform: scale(1.08); }
+  .christmas-mobile-cta { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 44px; margin: 16px 20px 0; padding: 0 18px; border: 1px solid #d7b66e; border-radius: 8px; color: #fff4d9; font-size: 14px; font-weight: 650; }
   .promotion__copy { padding: 26px 24px 0; align-self: stretch; }
   .promotion h1 { font-size: 34px; margin-top: 16px; }
   .promotion h2 { font-size: 29px; margin-top: 16px; }
