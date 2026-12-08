@@ -24,21 +24,7 @@
           </div>
         </div>
 
-        <div class="category-discovery-panel" :aria-label="t('category.filtersAria')">
-          <div class="category-filter-row" :aria-label="t('category.filtersAria')">
-            <button
-              v-for="option in filterOptions"
-              :key="option.value"
-              type="button"
-              class="category-filter-chip"
-              :class="{ active: selectedFilter === option.value }"
-              :aria-pressed="selectedFilter === option.value"
-              @click="selectFilter(option.value)"
-            >
-              {{ option.label }}
-            </button>
-          </div>
-
+        <div class="category-discovery-panel">
           <div class="category-toolbar" :aria-label="t('category.sortAria')">
             <label v-if="isAdmin" class="category-author-filter">
               <span>{{ t('category.author') }}</span>
@@ -291,11 +277,6 @@ const sortOptions = computed<{ label: string; value: CategoryProductOrderBy }[]>
   { label: t('category.sortNewest'), value: 'createdAt:desc' },
 ])
 type CategoryFilterValue = 'all' | 'free' | 'popular'
-const filterOptions = computed<{ label: string; value: CategoryFilterValue }[]>(() => [
-  { label: t('category.filterAll'), value: 'all' },
-  { label: t('category.filterFree'), value: 'free' },
-  { label: t('category.filterPopular'), value: 'popular' },
-])
 
 const normalizeOrderBy = (value: unknown): CategoryProductOrderBy => {
   if (value === 'newest' || value === 'createdAt:desc') return 'createdAt:desc'
@@ -326,7 +307,7 @@ const categoryAccent = computed(() => {
 
 const normalizeFilter = (value: unknown): CategoryFilterValue => {
   const raw = Array.isArray(value) ? value[0] : value
-  return filterOptions.value.some((option) => option.value === raw)
+  return ['all', 'free', 'popular'].includes(String(raw))
     ? raw as CategoryFilterValue
     : 'all'
 }
@@ -642,17 +623,6 @@ const selectOrder = async (orderBy: CategoryProductOrderBy) => {
   })
 }
 
-const selectFilter = async (filter: CategoryFilterValue) => {
-  if (filter === selectedFilter.value) return
-  await router.replace({
-    path: route.path,
-    query: {
-      ...route.query,
-      filter: filter === 'all' ? undefined : filter,
-    },
-  })
-}
-
 const selectAuthor = async (event: Event) => {
   const value = Number((event.target as HTMLSelectElement).value)
   await router.replace({
@@ -825,15 +795,15 @@ onBeforeUnmount(() => {
 .category-hero {
   position: relative;
   display: grid;
-  min-height: clamp(260px, 28vw, 340px);
-  margin-bottom: 28px;
+  min-height: 190px;
+  margin-bottom: 24px;
   overflow: hidden;
   border-radius: var(--radius-lg);
   border: 1px solid rgba(15, 23, 42, 0.08);
   background:
-    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--category-accent) 18%, transparent), transparent 28%),
+    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--category-accent) 8%, transparent), transparent 28%),
     linear-gradient(135deg, #ffffff 0%, #eef7f5 100%);
-  box-shadow: 0 18px 44px rgba(17, 24, 39, 0.1);
+  box-shadow: none;
 }
 
 .category-hero-image,
@@ -856,16 +826,17 @@ onBeforeUnmount(() => {
 }
 
 .category-hero:not(.has-banner) .category-hero-overlay {
-  background: linear-gradient(135deg, rgba(15, 107, 104, 0.1), rgba(255, 255, 255, 0.34));
+  background: transparent;
 }
 
 .category-hero-content {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: 24px;
   min-height: inherit;
   padding: clamp(22px, 3vw, 36px);
 }
@@ -874,7 +845,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 18px;
-  max-width: 720px;
+  min-width: 0;
+  flex: 1 1 280px;
 }
 
 .category-image {
@@ -884,7 +856,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
 }
 
 .category-title-group {
@@ -896,7 +868,7 @@ onBeforeUnmount(() => {
   color: rgba(255, 255, 255, 0.82);
   font-size: 0.78rem;
   font-weight: 900;
-  letter-spacing: 0;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -918,9 +890,10 @@ onBeforeUnmount(() => {
 .category-title {
   margin: 0;
   color: #fff;
-  font-size: clamp(2.1rem, 5vw, 4rem);
+  font-size: clamp(2rem, 4vw, 3.25rem);
   font-weight: 900;
-  line-height: 0.98;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
   text-wrap: balance;
   text-shadow: 0 12px 34px rgba(15, 23, 42, 0.28);
 }
@@ -931,16 +904,13 @@ onBeforeUnmount(() => {
 }
 
 .category-discovery-panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
-  backdrop-filter: blur(14px);
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.category-hero.has-banner .category-sort-label,
+.category-hero.has-banner .category-author-filter {
+  color: #fff;
 }
 
 .category-toolbar {
@@ -948,7 +918,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  flex: 0 0 auto;
+  flex-wrap: wrap;
   min-width: 0;
 }
 
@@ -1024,55 +994,6 @@ onBeforeUnmount(() => {
 }
 
 .category-sort-btn.active:focus-visible {
-  box-shadow: var(--focus-ring);
-}
-
-.category-filter-row {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  min-width: 0;
-  padding: 2px;
-  scrollbar-width: thin;
-}
-
-.category-filter-chip {
-  min-height: 44px;
-  flex: 0 0 auto;
-  padding: 0 14px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  border-radius: 999px;
-  background: #fff;
-  color: #475569;
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
-}
-
-.category-filter-chip:hover {
-  transform: translateY(-1px);
-  border-color: rgba(15, 107, 104, 0.26);
-  color: var(--color-brand-strong);
-  outline: none;
-}
-
-.category-filter-chip:focus-visible {
-  border-color: rgba(15, 107, 104, 0.26);
-  color: var(--color-brand-strong);
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.category-filter-chip.active {
-  background: var(--color-brand);
-  border-color: var(--color-brand);
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(15, 107, 104, 0.18);
-}
-
-.category-filter-chip.active:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
@@ -1460,7 +1381,7 @@ onBeforeUnmount(() => {
   }
 
   .category-hero {
-    min-height: 300px;
+    min-height: auto;
   }
 
   .category-hero-content {
@@ -1468,9 +1389,8 @@ onBeforeUnmount(() => {
   }
 
   .category-discovery-panel {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 10px;
+    width: 100%;
+    margin-left: 0;
   }
 
   .category-toolbar {
@@ -1510,7 +1430,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 480px) {
   .category-hero {
-    min-height: 340px;
+    min-height: auto;
     border-radius: 20px;
   }
 
@@ -1528,8 +1448,7 @@ onBeforeUnmount(() => {
   }
   
   .category-heading {
-    align-items: flex-start;
-    flex-direction: column;
+    align-items: center;
     gap: 14px;
   }
 
@@ -1546,6 +1465,8 @@ onBeforeUnmount(() => {
 
   .category-sort-btn {
     flex: 1;
+    padding: 0 8px;
+    font-size: 0.75rem;
   }
 
   .admin-category-create {
@@ -1559,7 +1480,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .product-item,
-  .category-filter-chip {
+  .category-sort-btn {
     transition: none;
   }
 }

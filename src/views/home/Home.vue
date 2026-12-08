@@ -1,18 +1,5 @@
 <template>
   <main class="catalog-home">
-    <a
-      class="christmas-banner storefront-container"
-      href="https://www.wristo.io/categories/christmas"
-      aria-label="Explore Wristo Christmas watch faces"
-    >
-      <img
-        src="/home-christmas-collection.png"
-        alt="Merry Christmas — celebrate the season with Wristo festive watch faces"
-        width="2172"
-        height="724"
-        fetchpriority="high"
-      />
-    </a>
     <HomePromotions />
     <HomeIntro />
     <HomeProductGrid
@@ -116,31 +103,6 @@ onMounted(loadInitialProducts)
 </script>
 
 <style scoped>
-.christmas-banner {
-  display: block;
-  margin: 24px auto 0;
-  border-radius: 26px;
-  overflow: hidden;
-}
-
-.christmas-banner img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.christmas-banner:focus-visible {
-  outline: 3px solid #a77a30;
-  outline-offset: 4px;
-}
-
-@media (max-width: 600px) {
-  .christmas-banner {
-    margin-top: 16px;
-    border-radius: 16px;
-  }
-}
-
 .catalog-home {
   --home-content-width: 1200px;
   --home-gutter: clamp(16px, 3.3vw, 48px);
