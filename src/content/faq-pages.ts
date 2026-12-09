@@ -168,7 +168,7 @@ const curatedFaqGuidePosts = [
       'How to browse, install, and activate watch faces after purchasing a Wristo bundle.',
       `<h2>Where are the other watch faces?</h2>
 <p>A Wristo bundle provides activation access. The included watch faces are not sent individually by email.</p>
-<p>You can <a href="https://www.wristo.io/categories/whole">browse all available watch faces</a> or <a href="https://www.wristo.io/search">search for a specific watch face</a> on Wristo.io.</p>
+<p>You can <a href="https://www.wristo.io/search">search for watch faces</a> on Wristo.io.</p>
 <h2>Which apps can I activate?</h2>
 <ul>
   <li>All apps listed on <a href="https://www.wristo.io/">Wristo.io</a>.</li>
@@ -189,7 +189,7 @@ const curatedFaqGuidePosts = [
       '购买 Wristo 套装后，如何查找、安装和激活其中的表盘。',
       `<h2>其他表盘在哪里？</h2>
 <p>Wristo 套装提供的是表盘激活权益，套装内的表盘不会逐个通过邮件发送。</p>
-<p>你可以在 Wristo.io <a href="https://www.wristo.io/categories/whole">查看所有可用表盘</a>，也可以<a href="https://www.wristo.io/search">搜索指定表盘</a>。</p>
+<p>你可以在 Wristo.io <a href="https://www.wristo.io/search">搜索表盘</a>。</p>
 <h2>哪些应用可以激活？</h2>
 <ul>
   <li><a href="https://www.wristo.io/">Wristo.io</a> 网站上的所有应用。</li>

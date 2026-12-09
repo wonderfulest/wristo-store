@@ -72,7 +72,7 @@ test('category loading supports retry, excludes hidden categories, and reuses su
   const state = new Function('ref', 'defineModel', 'useI18n', 'useLocaleStore', 'getSeries', dialogCode)(
     ref, () => ref(false), () => ({ t: key => key }), () => ({ currentLocale: 'en' }), async () => {
       if (++attempts === 1) throw new Error('offline')
-      return [{ id: 1, slug: 'minimal', isActive: 1 }, { id: 2, slug: 'hidden', isActive: 0 }, { id: 3, slug: '' }]
+      return [{ id: 1, slug: 'minimal', isActive: 1 }, { id: 2, slug: 'hidden', isActive: 0 }, { id: 3, slug: '' }, { id: 4, slug: 'whole', isActive: 1 }]
     },
   )
   await state.loadCategories()

@@ -235,7 +235,7 @@ import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import { categoryCover } from '@/utils/categoryCover'
 import { BizErrorCode } from '@/constant/errorCode'
 import {
-  CATEGORY_PRODUCT_LIMIT,
+  getCategoryProductLimit,
   beginCategoryPageRequest,
   commitCategoryPageFailure,
   commitCategoryPageSuccess,
@@ -558,17 +558,18 @@ const fetchSeriesAndProducts = async (reset = true) => {
       )
       
       if (!isCurrent()) return
+      const productLimit = getCategoryProductLimit(slug)
       if (reset) {
-        products.value = (response.list || []).slice(0, CATEGORY_PRODUCT_LIMIT)
+        products.value = (response.list || []).slice(0, productLimit)
       } else {
-        products.value = [...products.value, ...(response.list || [])].slice(0, CATEGORY_PRODUCT_LIMIT)
+        products.value = [...products.value, ...(response.list || [])].slice(0, productLimit)
       }
       await fetchAdminMetrics()
       if (!isCurrent()) return
 
       applyCategorySeo()
       
-      applyPageState(commitCategoryPageSuccess(pageState, request, response.list?.length || 0, pageSize))
+      applyPageState(commitCategoryPageSuccess(pageState, request, response.list?.length || 0, pageSize, productLimit))
     } else {
       products.value = []
       failedPage.value = null

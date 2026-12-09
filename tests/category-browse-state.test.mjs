@@ -8,6 +8,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText
 const {
+  getCategoryProductLimit,
   beginCategoryPageRequest,
   commitCategoryPageSuccess,
   commitCategoryPageFailure,
@@ -48,4 +49,14 @@ test('reset requests page one and commits backend end only after success', () =>
   assert.equal(commitCategoryPageSuccess(state, { page: 8 }, 24, 24).hasMore, true)
   assert.equal(commitCategoryPageSuccess(state, { page: 9 }, 24, 24).hasMore, false)
   assert.equal(commitCategoryPageSuccess(state, { page: 10 }, 20, 20).hasMore, false)
+})
+
+ test('whole keeps loading beyond 200 products until the final page', () => {
+  const state = { currentPage: 8, failedPage: null, hasMore: true }
+  const limit = getCategoryProductLimit('whole')
+  assert.equal(limit, Infinity)
+  assert.equal(getCategoryProductLimit('minimal'), 200)
+  assert.equal(commitCategoryPageSuccess(state, { page: 9 }, 24, 24, limit).hasMore, true)
+  assert.equal(commitCategoryPageSuccess(state, { page: 100 }, 24, 24, limit).hasMore, true)
+  assert.equal(commitCategoryPageSuccess(state, { page: 101 }, 7, 24, limit).hasMore, false)
 })

@@ -53,7 +53,7 @@ async function loadCategories() {
   loading.value = true
   failed.value = false
   try {
-    categories.value = (await getSeries()).filter(category => category.slug && category.isActive !== 0)
+    categories.value = (await getSeries()).filter(category => category.slug && category.slug !== 'whole' && category.isActive !== 0)
   } catch {
     failed.value = true
   } finally {

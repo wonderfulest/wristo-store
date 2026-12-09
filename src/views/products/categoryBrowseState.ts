@@ -1,5 +1,8 @@
 export const CATEGORY_PRODUCT_LIMIT = 200
 
+export const getCategoryProductLimit = (slug: string): number =>
+  slug === 'whole' ? Infinity : CATEGORY_PRODUCT_LIMIT
+
 export interface CategoryPageState {
   currentPage: number
   failedPage: number | null
@@ -19,10 +22,11 @@ export const commitCategoryPageSuccess = (
   request: CategoryPageRequest,
   itemCount: number,
   pageSize: number,
+  productLimit = CATEGORY_PRODUCT_LIMIT,
 ): CategoryPageState => ({
   currentPage: request.page,
   failedPage: null,
-  hasMore: itemCount === pageSize && request.page * pageSize < CATEGORY_PRODUCT_LIMIT,
+  hasMore: itemCount === pageSize && request.page * pageSize < productLimit,
 })
 
 export const commitCategoryPageFailure = (
