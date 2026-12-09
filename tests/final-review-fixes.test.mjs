@@ -194,7 +194,7 @@ test('series counts, category sorting and popularity labels are localized in Eng
   assert.doesNotMatch(seriesCard, /\{\{\s*series\.appCount\s*\}\}\s*apps/)
   assert.match(seriesCard, /formatSeriesAppCount\(series\.appCount\)/)
   assert.doesNotMatch(categories, /Most downloaded|Top rated/)
-  assert.match(categories, /t\('category\.sortMostDownloaded'\)/)
+  assert.match(categories, /t\('category\.sortPurchaseConversion'\)/)
   assert.match(categories, /t\('category\.sortTopRated'\)/)
   assert.doesNotMatch(productCard, /aria-label="Product popularity"/)
   assert.match(productCard, /:aria-label="t\('product\.popularityAria'\)"/)
@@ -202,7 +202,7 @@ test('series counts, category sorting and popularity labels are localized in Eng
   for (const key of [
     'series.appCount.one',
     'series.appCount.other',
-    'category.sortMostDownloaded',
+    'category.sortPurchaseConversion',
     'category.sortTopRated',
     'product.popularityAria',
   ]) {

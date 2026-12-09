@@ -273,7 +273,7 @@ const newCategory = ref({
   isActive: true,
 })
 const sortOptions = computed<{ label: string; value: CategoryProductOrderBy }[]>(() => [
-  { label: t('category.sortMostDownloaded'), value: 'download:desc' },
+  { label: t('category.sortPurchaseConversion'), value: 'download:desc' },
   { label: t('category.sortTopRated'), value: 'rating:desc,download:desc' },
   { label: t('category.sortNewest'), value: 'createdAt:desc' },
 ])
