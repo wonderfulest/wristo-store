@@ -104,7 +104,10 @@ const handleOpen = async () => {
   categories.value = []
   loading.value = true
   try {
-    categories.value = (await getAdminCategories()).filter(category => category.slug !== 'whole').map(category => ({ ...category, id: Number(category.id) }))
+    categories.value = (await getAdminCategories())
+      .filter(category => category.slug !== 'whole')
+      .map(category => ({ ...category, id: Number(category.id) }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
     categoriesLoaded.value = true
     syncSelectedIds()
   } catch {
