@@ -235,6 +235,7 @@ import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import { categoryCover } from '@/utils/categoryCover'
 import { BizErrorCode } from '@/constant/errorCode'
 import {
+  CATEGORY_PRODUCT_LIMIT,
   beginCategoryPageRequest,
   commitCategoryPageFailure,
   commitCategoryPageSuccess,
@@ -562,9 +563,9 @@ const fetchSeriesAndProducts = async (reset = true) => {
       
       if (!isCurrent()) return
       if (reset) {
-        products.value = response.list || []
+        products.value = (response.list || []).slice(0, CATEGORY_PRODUCT_LIMIT)
       } else {
-        products.value = [...products.value, ...(response.list || [])]
+        products.value = [...products.value, ...(response.list || [])].slice(0, CATEGORY_PRODUCT_LIMIT)
       }
       await fetchAdminMetrics()
       if (!isCurrent()) return

@@ -1,3 +1,5 @@
+export const CATEGORY_PRODUCT_LIMIT = 200
+
 export interface CategoryPageState {
   currentPage: number
   failedPage: number | null
@@ -20,7 +22,7 @@ export const commitCategoryPageSuccess = (
 ): CategoryPageState => ({
   currentPage: request.page,
   failedPage: null,
-  hasMore: itemCount === pageSize,
+  hasMore: itemCount === pageSize && request.page * pageSize < CATEGORY_PRODUCT_LIMIT,
 })
 
 export const commitCategoryPageFailure = (

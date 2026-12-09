@@ -42,3 +42,10 @@ test('reset requests page one and commits backend end only after success', () =>
     { currentPage: 1, failedPage: null, hasMore: false },
   )
 })
+
+ test('category pagination stops at 200 products, including a partial final page', () => {
+  const state = { currentPage: 7, failedPage: null, hasMore: true }
+  assert.equal(commitCategoryPageSuccess(state, { page: 8 }, 24, 24).hasMore, true)
+  assert.equal(commitCategoryPageSuccess(state, { page: 9 }, 24, 24).hasMore, false)
+  assert.equal(commitCategoryPageSuccess(state, { page: 10 }, 20, 20).hasMore, false)
+})

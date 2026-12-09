@@ -85,8 +85,8 @@
           v-model:current-page="pageNum"
           background
           :page-size="pageSize"
-          :page-count="maxPages"
-          :total="limitedTotal"
+          :page-count="pages"
+          :total="total"
           layout="prev, pager, next"
           @current-change="handlePageChange"
         />
@@ -110,10 +110,7 @@
         class="infinite-footer"
         role="status"
       >
-        <span v-if="reachedHardLimit">
-          {{ t('search.limitReached') }}
-        </span>
-        <span v-else-if="reachedBackendEnd">
+        <span v-if="reachedBackendEnd">
           {{ t('search.endReached') }}
         </span>
       </div>
@@ -264,13 +261,12 @@ const scenarios = computed(() => [
   }
 ])
 
+const SEARCH_RESULT_LIMIT = 200
 const pageNum = ref(1)
 const pageSize = ref(15)
 const total = ref(0)
 const pages = ref(0)
 
-const maxPages = computed(() => Math.min(pages.value || 0, 10))
-const limitedTotal = computed(() => Math.min(total.value, pageSize.value * 10))
 const hasSearchQuery = computed(() => isSearchQuery(searchTerm.value))
 const normalizedSearchTerm = computed(() => searchTerm.value.trim().toLowerCase())
 const formattedTotal = computed(() => formatDisplayAppCount(total.value || searchResults.value.length || 0))
@@ -281,7 +277,7 @@ const resultTitle = computed(() => {
   return t('search.resultsTitle').replace('{count}', formattedTotal.value).replace('{query}', searchTerm.value.trim())
 })
 const showDesktopPagination = computed(() => {
-  return !isMobile.value && hasSearchQuery.value && maxPages.value > 1 && searchResults.value.length > 0
+  return !isMobile.value && hasSearchQuery.value && pages.value > 1 && searchResults.value.length > 0
 })
 
 const queryFromRoute = computed(() => {
@@ -318,12 +314,12 @@ const runSearch = async (term: string) => {
 
   loading.value = true
   try {
-    const nextPageNum = Math.min(Math.max(pageNum.value, 1), 10)
+    const nextPageNum = Math.min(Math.max(pageNum.value, 1), Math.ceil(SEARCH_RESULT_LIMIT / pageSize.value))
     const res = await productStore.searchProductsV2(q, nextPageNum, pageSize.value)
-    searchResults.value = res.list || []
-    total.value = res.total || 0
-    pages.value = res.pages || 0
-    pageNum.value = Math.min(res.pageNum || nextPageNum, 10)
+    searchResults.value = (res.list || []).slice(0, Math.max(0, SEARCH_RESULT_LIMIT - (nextPageNum - 1) * pageSize.value))
+    total.value = Math.min(res.total || 0, SEARCH_RESULT_LIMIT)
+    pages.value = Math.min(res.pages || 0, Math.ceil(SEARCH_RESULT_LIMIT / pageSize.value))
+    pageNum.value = res.pageNum || nextPageNum
   } catch (error) {
     console.error('Failed to search products:', error)
     loadError.value = true
@@ -416,22 +412,16 @@ const canLoadMore = computed(() => {
   if (!isMobile.value) return false
   if (loading.value || isFetchingMore.value) return false
   if (!hasSearchQuery.value) return false
-  if (pageNum.value >= maxPages.value) return false
+  if (pageNum.value >= pages.value) return false
   return true
 })
 
-const reachedHardLimit = computed(() => {
-  // Backend has more than 10 pages but we stop at 10
-  return pages.value > 10 && pageNum.value >= 10
-})
-
 const reachedBackendEnd = computed(() => {
-  // All backend pages have been loaded (<= 10 pages total)
-  return pages.value > 0 && pageNum.value >= pages.value && !reachedHardLimit.value
+  return pages.value > 0 && pageNum.value >= pages.value
 })
 
 const showMobileEndState = computed(() => {
-  return isMobile.value && searchResults.value.length > 0 && !canLoadMore.value && (reachedHardLimit.value || reachedBackendEnd.value)
+  return isMobile.value && searchResults.value.length > 0 && !canLoadMore.value && reachedBackendEnd.value
 })
 
 const loadNextPage = async () => {
@@ -440,18 +430,18 @@ const loadNextPage = async () => {
   const q = searchTerm.value.trim()
   if (!isSearchQuery(q)) return
 
-  const nextPage = Math.min(pageNum.value + 1, 10)
+  const nextPage = pageNum.value + 1
   isFetchingMore.value = true
   loadMoreError.value = false
   try {
     const res = await productStore.searchProductsV2(q, nextPage, pageSize.value)
     const list = res.list || []
     if (list.length > 0) {
-      searchResults.value = [...searchResults.value, ...list]
+      searchResults.value = [...searchResults.value, ...list].slice(0, SEARCH_RESULT_LIMIT)
     }
-    total.value = res.total || total.value
-    pages.value = res.pages || pages.value
-    pageNum.value = Math.min(res.pageNum || nextPage, 10)
+    total.value = Math.min(res.total || total.value, SEARCH_RESULT_LIMIT)
+    pages.value = Math.min(res.pages || pages.value, Math.ceil(SEARCH_RESULT_LIMIT / pageSize.value))
+    pageNum.value = res.pageNum || nextPage
   } catch (error) {
     console.error('Failed to load more search results:', error)
     loadMoreError.value = true
@@ -462,7 +452,7 @@ const loadNextPage = async () => {
 
 const handlePageChange = async (page: number) => {
   if (!hasSearchQuery.value) return
-  pageNum.value = Math.min(Math.max(page, 1), 10)
+  pageNum.value = Math.min(Math.max(page, 1), pages.value || 1)
   await runSearch(searchTerm.value)
   if (typeof window !== 'undefined') {
     window.scrollTo({ top: 0, behavior: 'smooth' })
