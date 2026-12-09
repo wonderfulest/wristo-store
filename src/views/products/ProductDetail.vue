@@ -42,7 +42,7 @@
             <div class="product-activated-desc">{{ t('product.activatedDesc') }}</div>
           </div>
         </div>
-        <div v-else class="product-price">${{ product?.price?.toFixed(2) }}</div>
+        <div v-else class="product-price">{{ productPriceLabel }}</div>
         <ul v-if="visibleTags.length" class="product-tags" :aria-label="localeStore.currentLocale.startsWith('zh') ? '标签' : 'Tags'">
           <li v-for="tag in visibleTags" :key="tag.id">
             <router-link class="product-tag" :to="addLocaleToPath(`/explore/tag/${encodeURIComponent(tag.slug)}/popular`, localeStore.currentLocale)">
@@ -320,10 +320,15 @@ const mobileActionState = computed(() => resolveMobileProductActionState({
   cartEnabled: isCartEnabled,
   isInCart: isInCart.value,
 }))
+const productPriceLabel = computed(() =>
+  product.value?.price === 0
+    ? t('product.badge.free')
+    : `$${product.value?.price?.toFixed(2) ?? '0.00'}`,
+)
 const mobilePriceLabel = computed(() =>
   hasPremiumAccess.value
     ? t('product.activated')
-    : `$${product.value?.price?.toFixed(2) ?? '0.00'}`,
+    : productPriceLabel.value,
 )
 const mobilePrimaryLabel = computed(() =>
   mobileActionState.value.primaryAction === 'download'
