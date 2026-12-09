@@ -223,3 +223,5 @@ export const removeProductCategory = (appId: number, categoryId: number): Promis
 // Curated query suggestions; does not create a search-history record.
 export const fetchSearchSuggestions = (keyword: string): Promise<string[]> =>
   instance.get('/public/products/search/suggestions', { params: { keyword } })
+
+export const getAdminCategories = (): Promise<Series[]> => instance.get('/admin/categories/all')

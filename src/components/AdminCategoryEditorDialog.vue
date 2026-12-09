@@ -37,8 +37,8 @@
         <div v-else-if="!categoriesLoaded" role="alert">分类加载失败。<button type="button" class="category-editor-link" @click="handleOpen">重新加载</button></div>
         <div v-else class="category-editor-grid">
           <label v-for="category in filteredCategories" :key="category.id" class="category-editor-option" :class="{ selected: selectedIds.includes(category.id) }">
-            <input v-model="selectedIds" type="checkbox" :value="category.id" :disabled="saving" />
-            <span>{{ category.name }}</span>
+            <input v-model="selectedIds" type="checkbox" :value="category.id" :disabled="saving || (!selectedIds.includes(category.id) && selectedIds.length >= 3)" />
+            <span>{{ category.name }}{{ category.isActive === 0 ? "（网站隐藏）" : "" }}</span>
           </label>
           <p v-if="!filteredCategories.length" class="category-editor-hint">{{ search ? '没有匹配的分类' : '暂无可选分类' }}</p>
         </div>
@@ -46,10 +46,10 @@
     </div>
     <template #footer>
       <div class="category-editor-footer">
-        <div class="category-editor-summary"><strong>已选择 {{ selectedIds.length }} 个分类</strong><span class="category-editor-hint">保存后更新此应用的分类</span></div>
+        <div class="category-editor-summary"><strong>已选择 {{ selectedIds.length }} 个分类</strong><span class="category-editor-hint">最多选择 3 个分类，独立保存，不影响标签</span></div>
         <div class="category-editor-actions">
           <button type="button" class="category-editor-btn" :disabled="saving" @click="visible = false">取消</button>
-          <button type="button" class="category-editor-btn primary" :disabled="saving || loading || !categoriesLoaded || !appId" @click="saveCategories">{{ saving ? '保存中…' : '保存分类' }}</button>
+          <button type="button" class="category-editor-btn primary" :disabled="saving || loading || !categoriesLoaded || !appId || selectedIds.length > 3" @click="saveCategories">{{ saving ? '保存中…' : '保存分类' }}</button>
         </div>
       </div>
     </template>
@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getSeries, updateProductCategories } from '@/api/product'
+import { getAdminCategories, updateProductCategories } from '@/api/product'
 import type { CategoryVO, Series } from '@/types'
 
 const props = defineProps<{
@@ -104,7 +104,7 @@ const handleOpen = async () => {
   categories.value = []
   loading.value = true
   try {
-    categories.value = (await getSeries()).filter(category => category.slug !== 'whole').map(category => ({ ...category, id: Number(category.id) }))
+    categories.value = (await getAdminCategories()).filter(category => category.slug !== 'whole').map(category => ({ ...category, id: Number(category.id) }))
     categoriesLoaded.value = true
     syncSelectedIds()
   } catch {
@@ -115,6 +115,10 @@ const handleOpen = async () => {
 }
 const saveCategories = async () => {
   if (!props.appId || !categoriesLoaded.value || saving.value || loading.value) return
+  if (selectedIds.value.length > 3) {
+    ElMessage.error('最多选择 3 个分类')
+    return
+  }
   saving.value = true
   try {
     await updateProductCategories(Number(props.appId), [...selectedIds.value])
