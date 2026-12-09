@@ -7,7 +7,7 @@
       <h1>#{{ tagName }}</h1>
       <p class="tag-description">{{ t('tags.description') }}</p>
       <div class="tag-toolbar">
-        <span aria-live="polite">{{ loading ? t('search.loading') : notFound || error ? '' : t('tags.count').replace('{count}', total.toLocaleString(locale)) }}</span>
+        <span aria-live="polite">{{ loading ? t('search.loading') : notFound || error ? '' : t('tags.count').replace('{count}', formatDisplayAppCount(total)) }}</span>
         <nav class="sort-tabs" :aria-label="t('tags.sort')">
           <router-link v-for="option in sortOptions" :key="option" :to="tagPath(option)" :aria-current="sort === option ? 'page' : undefined" :class="{ active: sort === option }">
             {{ t(`tags.${option}`) }}
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCountDisplay } from '@/composables/useCountDisplay'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getProductsByTag, type TagSort } from '@/api/product'
@@ -58,6 +59,7 @@ import { useI18n } from '@/i18n'
 import { addLocaleToPath } from '@/store/locale'
 import SearchResultsSection from '@/views/home/components/SearchResultsSection.vue'
 
+const { formatDisplayAppCount } = useCountDisplay()
 const route = useRoute()
 const { locale, t } = useI18n()
 const sortOptions: TagSort[] = ['popular', 'latest']

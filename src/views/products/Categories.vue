@@ -20,7 +20,7 @@
           <div class="category-title-group">
             <p class="category-kicker">{{ t('category.collection') }}</p>
             <h1 class="category-title">{{ series.name }}</h1>
-            <p v-if="series.appCount != null" class="category-results">{{ t('category.results', { count: series.appCount }) }}</p>
+            <p v-if="series.appCount != null" class="category-results">{{ t('category.results', { count: formatDisplayAppCount(series.appCount) }) }}</p>
           </div>
         </div>
 
@@ -223,7 +223,7 @@ import {
   updateAdminCategoryStatus,
   uploadAdminCategoryImage,
 } from '@/api/product'
-import { useUserStore } from '@/store/user'
+import { useCountDisplay } from '@/composables/useCountDisplay'
 import { ElMessage } from 'element-plus'
 import type { PageResult, ProductBaseVO, ProductStoreMetricsVO, Series } from '@/types'
 import ProductCard from '@/components/ProductCard.vue'
@@ -245,7 +245,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const productStore = useProductStore()
-const userStore = useUserStore()
+const { isAdmin, formatDisplayAppCount } = useCountDisplay()
 const localeStore = useLocaleStore()
 const { t } = useI18n()
 const series = ref<Series | null>(null)
@@ -338,10 +338,6 @@ const filteredProducts = computed(() => {
   return products.value.filter((product) => productMatchesFilter(product, selectedFilter.value))
 })
 
-const isAdmin = computed(() => {
-  const roles = userStore.userInfo?.roles || []
-  return roles.some((role) => role.roleCode === 'ROLE_ADMIN')
-})
 
 const selectedAuthorId = computed(() => {
   if (!isAdmin.value) return undefined

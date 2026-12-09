@@ -25,8 +25,10 @@
           <strong>{{ t('home.catalogErrorTitle') }}</strong>
           <span>{{ t('home.sectionUnavailable') }}</span>
         </div>
-        <div v-else-if="products.length" class="catalog-products__grid">
-          <ProductCard v-for="product in products" :key="product.appId" :product="product" />
+        <div v-else-if="products.length" ref="productGrid" class="catalog-products__grid">
+          <div v-for="(product, index) in products" :key="product.appId" :data-browse-position="index + 1">
+            <ProductCard :product="product" />
+          </div>
         </div>
         <div v-else class="catalog-products__state" role="status">
           <strong>{{ t('home.catalogEmptyTitle') }}</strong>
@@ -59,6 +61,7 @@
         </div>
       </div>
     </div>
+    <HomeCategoryDialog v-model="categoryDialogVisible" />
   </section>
 </template>
 
@@ -68,6 +71,7 @@ import type { ProductBaseVO } from '@/types'
 import { useI18n } from '@/i18n'
 import ProductCard from '@/components/ProductCard.vue'
 import HomeVideoDialog from './HomeVideoDialog.vue'
+import HomeCategoryDialog from './HomeCategoryDialog.vue'
 import ProductGridSkeleton from '@/components/storefront/ProductGridSkeleton.vue'
 
 const props = defineProps<{
@@ -95,23 +99,51 @@ const onTabKeydown = (event: KeyboardEvent, current: typeof sortOptions[number])
   emit('update:sort', target)
   document.getElementById(`catalog-tab-${target}`)?.focus()
 }
+const productGrid = ref<HTMLElement | null>(null)
+const categoryDialogVisible = ref(false)
+let nextCategoryPosition = 120
+let categoryObserver: IntersectionObserver | null = null
+
+const observeCategoryPosition = async () => {
+  categoryObserver?.disconnect()
+  categoryObserver = null
+  if (categoryDialogVisible.value || props.loading) return
+  await nextTick()
+  const target = productGrid.value?.querySelector(`[data-browse-position="${nextCategoryPosition}"]`)
+  if (!target) return
+  categoryObserver = new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting) || categoryDialogVisible.value) return
+    nextCategoryPosition += 120
+    categoryDialogVisible.value = true
+    categoryObserver?.disconnect()
+  }, { threshold: 0.01 })
+  categoryObserver.observe(target)
+}
+
+watch(() => props.sort, () => {
+  nextCategoryPosition = 120
+  categoryDialogVisible.value = false
+})
+watch(() => [props.products, props.loading, categoryDialogVisible.value], observeCategoryPosition, { flush: 'post', immediate: true })
+onBeforeUnmount(() => categoryObserver?.disconnect())
+
 const loadMoreSentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
 const observeSentinel = async () => {
   observer?.disconnect()
   observer = null
-  if (!props.infiniteScrollEnabled || !props.hasMore) return
+  if (!props.infiniteScrollEnabled || !props.hasMore || categoryDialogVisible.value) return
 
   await nextTick()
   if (!loadMoreSentinel.value) return
   observer = new IntersectionObserver(([entry]) => {
-    if (entry?.isIntersecting && !props.loadingMore && !props.loadMoreError) emit('reach-end')
+    if (entry?.isIntersecting && !props.loadingMore && !props.loadMoreError && !categoryDialogVisible.value) emit('reach-end')
   }, { rootMargin: '320px 0px' })
   observer.observe(loadMoreSentinel.value)
 }
 
-watch(() => [props.infiniteScrollEnabled, props.hasMore, props.loadingMore, props.loadMoreError], observeSentinel, { flush: 'post' })
+watch(() => [props.infiniteScrollEnabled, props.hasMore, props.loadingMore, props.loadMoreError, categoryDialogVisible.value], observeSentinel, { flush: 'post' })
 onBeforeUnmount(() => observer?.disconnect())
 </script>
 

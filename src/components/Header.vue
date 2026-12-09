@@ -433,7 +433,7 @@ const userStore = useUserStore();
 const cartStore = useCartStore();
 const localeStore = useLocaleStore();
 const { t } = useI18n();
-const { isAdmin } = useCountDisplay();
+const { isAdmin, formatDisplayAppCount } = useCountDisplay();
 const isLoggedIn = ref(false);
 const userAvatar = ref('https://cdn.wristo.io/test/avatar/561aae25-41bd-47ab-974e-7231f5a850e8.png');
 
@@ -452,7 +452,7 @@ const localizedPath = (path: string) => addLocaleToPath(path, localeStore.curren
 
 const formatCategoryAppCount = (count?: number | null) => {
   if (count == null) return 'View apps'
-  return `${count} ${count === 1 ? 'app' : 'apps'}`
+  return `${formatDisplayAppCount(count)} ${isAdmin.value && count === 1 ? 'app' : 'apps'}`
 }
 
 const handleSelectSeries = (slug: string) => {

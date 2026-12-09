@@ -40,7 +40,7 @@ export const formatApproxAppCount = (value?: number | null) => {
 export const formatRoleAwareAppCount = (
   value: number | null | undefined,
   isAdmin: boolean,
-) => isAdmin ? formatExactCount(value) : (formatApproxAppCount(value) ?? '0')
+) => value == null ? '' : isAdmin ? formatExactCount(value) : (formatApproxAppCount(value) ?? '')
 
 export const formatRoleAwareDownloadCount = (
   value: number | null | undefined,

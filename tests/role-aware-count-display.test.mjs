@@ -14,11 +14,15 @@ test('role-aware count formatters expose exact values only to admins', async () 
     `data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`
   )
 
+  for (const [count, expected] of [[0, '0'], [1, '<10'], [9, '<10'], [10, '10+'], [99, '90+'], [100, '100+'], [999, '900+'], [1000, '1K+'], [1244, '1K+']]) {
+    assert.equal(formatters.formatRoleAwareAppCount(count, false), expected)
+  }
+  assert.equal(formatters.formatRoleAwareAppCount(undefined, true), '')
   assert.equal(formatters.formatRoleAwareAppCount(42, true), '42')
   assert.equal(formatters.formatRoleAwareAppCount(42, false), '40+')
   assert.equal(formatters.formatRoleAwareDownloadCount(1234, true), '1,234')
   assert.equal(formatters.formatRoleAwareDownloadCount(1234, false), '1K+')
-  assert.equal(formatters.formatRoleAwareAppCount(null, false), '0')
+  assert.equal(formatters.formatRoleAwareAppCount(null, false), '')
 })
 
 test('only ROLE_ADMIN receives exact role-aware counts', async () => {
@@ -98,16 +102,16 @@ test('bundle detail formats only its visible product count through the shared po
   assert.match(source, /v-for="product\s+in\s+bundle\.products"/)
 })
 
-test('category surfaces show exact API counts independently of pagination', async () => {
+test('category surfaces apply role-aware counts independently of pagination', async () => {
   const detail = await read('../src/views/products/Categories.vue')
   const header = await read('../src/components/Header.vue')
   const card = await read('../src/components/SeriesCard.vue')
 
-  assert.match(detail, /category\.results',\s*\{\s*count:\s*series\.appCount/)
+  assert.match(detail, /category\.results',\s*\{\s*count:\s*formatDisplayAppCount\(series\.appCount\)/)
   assert.match(header, /formatCategoryAppCount\(series\.appCount\)/)
   assert.match(card, /formatSeriesAppCount\(series\.appCount\)/)
   for (const source of [detail, header, card]) {
-    assert.doesNotMatch(source, /formatDisplayAppCount/)
+    assert.match(source, /formatDisplayAppCount/)
   }
 })
 

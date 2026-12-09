@@ -15,6 +15,7 @@
 
 <script setup lang="ts">
 import type { Series } from '@/types'
+import { useCountDisplay } from '@/composables/useCountDisplay'
 import { useI18n } from '@/i18n'
 import { categoryCover } from '@/utils/categoryCover'
 
@@ -28,10 +29,11 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { isAdmin, formatDisplayAppCount } = useCountDisplay()
 const formatSeriesAppCount = (count: number) => {
   return t(
-    count === 1 ? 'series.appCount.one' : 'series.appCount.other',
-    { count },
+    isAdmin.value && count === 1 ? 'series.appCount.one' : 'series.appCount.other',
+    { count: formatDisplayAppCount(count) },
   )
 }
 </script>
