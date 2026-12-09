@@ -31,7 +31,7 @@
     </div>  
     <div class="value-strip">
       <span>{{ type === 'bundle' ? t('purchaseCard.lifetimeBundleAccess') : t('purchaseCard.lifetimeSingleAccess') }}</span>
-      <span>{{ type === 'bundle' && appCount ? `${formatDisplayAppCount(appCount)} ${t('purchaseCard.appsIncluded')}` : t('purchaseCard.oneTimePayment') }}</span>
+      <span>{{ type === 'bundle' && appCount ? t('purchaseCard.facesIncluded') : t('purchaseCard.oneTimePayment') }}</span>
     </div>
     <!-- 图片 -->
     <div class="card-image">
@@ -70,7 +70,7 @@
       </div>
       <div v-if="type === 'bundle' && appCount" class="product-count">
         <span class="product-count-main">
-          {{ t('purchaseCard.unlock') }} {{ formatDisplayAppCount(appCount) }} {{ t('purchaseCard.apps') }}
+          {{ t('purchaseCard.unlockFaces') }}
         </span>
         <span class="product-count-sub">
           ({{ t('purchaseCard.value') }} <span class="product-count-original">{{ currencySymbol }}{{ appTotalPrice?.toFixed(2) }}</span>)
@@ -93,10 +93,8 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from '@/i18n'
-import { useCountDisplay } from '@/composables/useCountDisplay'
 
 const { t } = useI18n()
-const { formatDisplayAppCount } = useCountDisplay()
 
 const getCurrencySymbol = (code?: string) => {
   const normalized = String(code || 'USD').toUpperCase()

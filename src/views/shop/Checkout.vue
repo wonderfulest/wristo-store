@@ -127,7 +127,6 @@ import { initializePaddle } from '@/utils/paddle'
 import { getBundleById } from '@/api/bundle'
 import { loadFreshBundleQuote } from '@/utils/bundlePricing'
 import { useI18n } from '@/i18n'
-import { useCountDisplay } from '@/composables/useCountDisplay'
 import { activationFeedback } from '@/utils/activationFeedback'
 import { addLocaleToPath } from '@/store/locale'
 import { ArrowRight, CircleCheckFilled, CreditCard, Lock } from '@element-plus/icons-vue'
@@ -138,7 +137,6 @@ declare global {
   }
 }
 
-const { formatDisplayAppCount } = useCountDisplay()
 
 const router = useRouter()
 const store = useShopOptionsStore()
@@ -181,7 +179,7 @@ const checkoutBundleTitle = computed(() => {
 const checkoutBundleDescription = computed(() => {
   if (!isBundle.value) return ''
   const bundle = product.value as Bundle
-  return isWristoPremiumBundle.value ? t('purchase.premiumBundleDesc', { count: formatDisplayAppCount(bundle.appCount) }) : bundle.bundleDesc
+  return isWristoPremiumBundle.value ? t('purchase.premiumBundleDesc') : bundle.bundleDesc
 })
 
 const getPriceIdForCheckout = computed(() => {

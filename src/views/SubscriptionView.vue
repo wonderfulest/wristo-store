@@ -262,7 +262,7 @@ onUnmounted(() => {
 const features = [
   {
     icon: Timer,
-    title: '10,000+ Watch Faces',
+    title: '10000+ watch faces',
     description: 'Unlock access to our entire collection of premium watch faces.'
   },
   {
@@ -296,7 +296,7 @@ const features = [
 const faqs = computed(() => [
   {
     question: 'What\'s included in the premium access?',
-    answer: `Get lifetime access to 10,000+ Watch Faces, all future updates, and exclusive features for ${premiumPayment.value}.`
+    answer: `Get lifetime access to 10000+ watch faces, all future updates, and exclusive features for ${premiumPayment.value}.`
   },
   {
     question: 'Is this a one-time payment or a subscription?',

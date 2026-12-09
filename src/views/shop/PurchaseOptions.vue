@@ -2,7 +2,7 @@
   <main class="purchase-options commerce-page">
     <!-- <Logo /> -->
     <h1 class="title">{{ t('purchase.title') }}</h1>
-    <p v-if="bundles[0]?.appCount" class="desc">{{ t('purchase.desc', { count: formatDisplayAppCount(bundles[0].appCount) }) }}</p>
+    <p v-if="bundles[0]?.appCount" class="desc">{{ t('purchase.desc') }}</p>
 
     <div
       v-if="activeDiscountCode"
@@ -95,11 +95,9 @@ import type { SubscriptionPlan } from '@/api/subscription'
 import { checkDiscount, getBundleProductsForPurchase, getBundlesForPurchase } from '@/api/purchase'
 import { getProductDetail } from '@/api/product'
 import { useI18n } from '@/i18n'
-import { useCountDisplay } from '@/composables/useCountDisplay'
 import { getProductImageUrl } from '@/utils/productImage'
 import { hasPremiumEntitlement } from '@/utils/entitlements'
 
-const { formatDisplayAppCount } = useCountDisplay()
 
 const router = useRouter()
 const route = useRoute()
@@ -246,7 +244,7 @@ const localizedBundleTitle = (bundleItem: Bundle) => {
 }
 
 const localizedBundleDescription = (bundleItem: Bundle) => {
-  return isWristoPremiumBundle(bundleItem) ? t('purchase.premiumBundleDesc', { count: formatDisplayAppCount(bundleItem.appCount) }) : bundleItem.bundleDesc
+  return isWristoPremiumBundle(bundleItem) ? t('purchase.premiumBundleDesc') : bundleItem.bundleDesc
 }
 
 const buyBundleText = (bundleItem: Bundle) => {
