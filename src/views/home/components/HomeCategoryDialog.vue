@@ -68,8 +68,8 @@ async function loadCategories() {
 .category-prompt-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); color: var(--color-ink); text-decoration: none; text-align: center; }
 .category-prompt-card:hover { border-color: #294c3b; background: #eef2e9; }
 .category-prompt-card:focus-visible { outline: 2px solid #294c3b; outline-offset: 2px; }
-.category-prompt-card img { width: 100%; height: 100px; object-fit: contain; }
-.category-prompt-placeholder { display: grid; place-items: center; width: 100%; height: 100px; background: #e4e9df; border-radius: 8px; font-size: 36px; }
+.category-prompt-card img { width: 100px; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.category-prompt-placeholder { display: grid; place-items: center; width: 100px; max-width: 100%; aspect-ratio: 1; background: #e4e9df; border-radius: 50%; font-size: 36px; }
 @media (max-width: 600px) { .category-prompt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 
