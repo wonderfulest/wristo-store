@@ -16,7 +16,7 @@
       <div><strong>{{ formatNumber(metrics?.download) }}</strong><span>下载</span></div>
       <div><strong>{{ formatNumber(metrics?.purchase) }}</strong><span>购买</span></div>
       <div><strong>{{ formatScore(metrics?.score) }}</strong><span>评分</span></div>
-      <div><strong>{{ metrics?.storeWeight ?? DEFAULT_DISPLAY_WEIGHT }}</strong><span>权重</span></div>
+      <div><strong>{{ displayWeight }}</strong><span>权重</span></div>
     </div>
 
     <div class="product-admin-panel__meta">
@@ -105,6 +105,10 @@ const emit = defineEmits<{
   (event: 'changed', appId: number): void
   (event: 'removedFromCurrentCategory', appId: number): void
 }>()
+
+const savedWeight = ref<number | null>(null)
+const displayWeight = computed(() => savedWeight.value ?? props.metrics?.storeWeight ?? DEFAULT_DISPLAY_WEIGHT)
+watch(() => [props.product?.appId, props.metrics], () => { savedWeight.value = null })
 
 const savedCategories = ref<CategoryVO[] | null>(null)
 const displayCategories = computed(() => savedCategories.value ?? props.metrics?.categories ?? [])
@@ -196,7 +200,7 @@ const toggleVisibility = async () => {
   }
   await updateProductStoreDisplay(Number(props.product.appId), {
     storeVisibility: hidden ? 'VISIBLE' : 'HIDDEN',
-    weight: props.metrics.storeWeight ?? DEFAULT_DISPLAY_WEIGHT,
+    weight: displayWeight.value,
     reason,
   })
   ElMessage.success(hidden ? '应用已恢复展示' : '应用已设为仅搜索可见')
@@ -208,7 +212,7 @@ const editStoreWeight = async () => {
   const result = await ElMessageBox.prompt('请输入 0-99 的整数，数值越大越靠前', '展示权重', {
     confirmButtonText: '保存',
     cancelButtonText: '取消',
-    inputValue: String(props.metrics.storeWeight ?? DEFAULT_DISPLAY_WEIGHT),
+    inputValue: String(displayWeight.value),
     inputPattern: DISPLAY_WEIGHT_PATTERN,
     inputErrorMessage: '请输入 0-99 的整数',
   })
@@ -217,8 +221,10 @@ const editStoreWeight = async () => {
     weight: Number(result.value),
     reason: props.metrics.storeVisibilityReason || '',
   })
+  // Update in place; the new ordering takes effect when the user refreshes.
+  savedWeight.value = Number(result.value)
+  invalidateAdminStoreMetric(Number(props.product.appId))
   ElMessage.success('权重已更新')
-  emitChanged()
 }
 
 const toggleSampleStatus = async () => {

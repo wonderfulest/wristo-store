@@ -1,7 +1,7 @@
 <template>
   <footer class="footer">
     <div class="storefront-container footer-container">
-      <div class="footer-main" :class="{ 'footer-main--without-community': isCodePage }">
+      <div class="footer-main" :class="{ 'footer-main--without-community': !showCommunity }">
         <div class="footer-brand-column">
           <a class="footer-brand" :href="localizedPath('/')" aria-label="Wristo">
             <img src="https://cdn.wristo.io/brands/wristo-logo/svg/wristo-mark.svg" alt="" width="36" height="36" />
@@ -18,7 +18,7 @@
           <a :href="localizedPath('/privacy-policy')">{{ t('footer.privacy') }}</a>
           <a :href="localizedPath('/contact')">{{ t('footer.contact') }}</a>
         </nav>
-        <section v-if="!isCodePage" class="footer-community" aria-labelledby="footer-community-title">
+        <section v-if="showCommunity" class="footer-community" aria-labelledby="footer-community-title">
           <h2 id="footer-community-title">{{ t('footer.community.join') }}</h2>
           <p class="footer-community-name">Wristo | Garmin Fans</p>
           <p class="footer-community-description">{{ t('footer.community.description') }}</p>
@@ -50,6 +50,9 @@ import { useI18n } from '@/i18n'
 import { addLocaleToPath, stripLocaleFromPath, useLocaleStore } from '@/store/locale'
 const route = useRoute()
 const isCodePage = computed(() => stripLocaleFromPath(route.path).replace(/\/$/, '') === '/code')
+// Temporarily hide the WhatsApp section while keeping its content for later.
+const communityEnabled = false
+const showCommunity = computed(() => communityEnabled && !isCodePage.value)
 const localeStore = useLocaleStore()
 const { t } = useI18n()
 const downloads = useCompanionAppsStore()
