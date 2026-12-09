@@ -25,9 +25,9 @@
       <span v-if="metrics?.storeVisibilityReason">原因：{{ metrics.storeVisibilityReason }}</span>
     </div>
 
-    <div v-if="metrics?.categories?.length" class="product-admin-panel__categories">
+    <div v-if="displayCategories.length" class="product-admin-panel__categories">
       <span
-        v-for="category in metrics.categories"
+        v-for="category in displayCategories"
         :key="category.id"
         :class="{ current: category.id === currentCategoryId }"
       >
@@ -61,16 +61,16 @@
     <AdminCategoryEditorDialog
       v-model="categoryEditorVisible"
       :app-id="product?.appId ? Number(product.appId) : null"
-      :selected-categories="metrics?.categories || []"
+      :selected-categories="displayCategories"
       :app-name="localized(product || {}).name"
       :image-url="getProductImageUrl(product)"
-      @saved="emitChanged"
+      @saved="handleCategoriesSaved"
     />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { getProductImageUrl } from '@/utils/productImage'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 
@@ -83,7 +83,8 @@ import {
   updateProductStoreDisplay,
 } from '@/api/product'
 import { openStudioDesign } from '@/utils/studio'
-import type { ProductStoreMetricsVO } from '@/types'
+import { invalidateAdminStoreMetric } from '@/utils/adminStoreMetricsBatch'
+import type { CategoryVO, ProductStoreMetricsVO } from '@/types'
 
 const DEFAULT_DISPLAY_WEIGHT = 20
 const DISPLAY_WEIGHT_PATTERN = /^(?:[0-9]|[1-9][0-9])$/
@@ -105,6 +106,15 @@ const emit = defineEmits<{
   (event: 'removedFromCurrentCategory', appId: number): void
 }>()
 
+const savedCategories = ref<CategoryVO[] | null>(null)
+const displayCategories = computed(() => savedCategories.value ?? props.metrics?.categories ?? [])
+watch(() => [props.product?.appId, props.metrics], () => { savedCategories.value = null })
+const handleCategoriesSaved = (categories: CategoryVO[]) => {
+  // Keep the current list and scroll position until the user refreshes the page.
+  const wholeCategories = displayCategories.value.filter(category => category.slug === 'whole')
+  savedCategories.value = [...wholeCategories, ...categories]
+  if (props.product?.appId) invalidateAdminStoreMetric(Number(props.product.appId))
+}
 const categoryEditorVisible = ref(false)
 const downloadingImages = ref(false)
 const downloadProgress = ref('准备下载…')

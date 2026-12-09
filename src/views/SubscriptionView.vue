@@ -139,6 +139,7 @@ import SubscriptionPlans from '@/components/SubscriptionPlans.vue';
 // API
 import type { SubscriptionPlan } from '@/api/subscription';
 import { getSubscriptionDetails } from '@/api/subscription';
+import { getBundleById } from '@/api/bundle';
 import { hasPremiumEntitlement } from '@/utils/entitlements';
 import { useUserStore } from '@/store/user';
 import { useShopOptionsStore } from '@/store/shopOptions';
@@ -150,6 +151,10 @@ const userStore = useUserStore();
 // State
 // const showCheckoutModal = ref(false);
 const activeFaqs = ref(['0']);
+const premiumPrice = ref<number | null>(null);
+const premiumPayment = computed(() => premiumPrice.value === null
+  ? 'a one-time payment'
+  : `a one-time payment of $${premiumPrice.value.toFixed(2)}`);
 const isMobile = ref(window.innerWidth < 768);
 const selectedPlan = ref<SubscriptionPlan | null>(null);
 
@@ -237,6 +242,10 @@ const checkIfMobile = () => {
 // Check for mobile on mount and add/remove event listener
 onMounted(() => {
   loadSubscriptionDetails();
+  getBundleById(107642).then(bundle => {
+    const price = Number(bundle.price);
+    if (bundle.price != null && Number.isFinite(price) && price > 0) premiumPrice.value = price;
+  }).catch(() => { /* Keep price-neutral copy when the catalog is unavailable. */ });
   window.addEventListener('resize', checkIfMobile);
   
   // Check for subscription parameter in URL
@@ -284,14 +293,14 @@ const features = [
 ];
 
 // FAQ data
-const faqs = [
+const faqs = computed(() => [
   {
     question: 'What\'s included in the premium access?',
-    answer: 'Get lifetime access to 10,000+ Watch Faces, all future updates, and exclusive features for a one-time payment of $9.99.'
+    answer: `Get lifetime access to 10,000+ Watch Faces, all future updates, and exclusive features for ${premiumPayment.value}.`
   },
   {
     question: 'Is this a one-time payment or a subscription?',
-    answer: 'This is a one-time payment of $9.99 for lifetime access. No subscriptions, no recurring charges.'
+    answer: `This is ${premiumPayment.value} for lifetime access. No subscriptions, no recurring charges.`
   },
   {
     question: 'Can I get a refund?',
@@ -305,7 +314,7 @@ const faqs = [
     question: 'What payment methods do you accept?',
     answer: 'We accept all major credit cards, PayPal, Apple Pay, and Google Pay.'
   }
-];
+]);
 
 // Handle plan selection
 const handlePlanSelected = (plan: SubscriptionPlan) => {

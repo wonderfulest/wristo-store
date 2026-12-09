@@ -71,7 +71,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   (event: 'update:modelValue', value: boolean): void
-  (event: 'saved'): void
+  (event: 'saved', categories: CategoryVO[]): void
 }>()
 const categories = ref<Series[]>([])
 const selectedIds = ref<number[]>([])
@@ -119,7 +119,7 @@ const saveCategories = async () => {
   try {
     await updateProductCategories(Number(props.appId), [...selectedIds.value])
     visible.value = false
-    emit('saved')
+    emit('saved', selectedCategoriesList.value.map(category => ({ id: category.id, name: category.name, slug: category.slug })))
     ElMessage.success('分类已更新')
   } catch {
     ElMessage.error({ message: '分类保存失败，请重试', zIndex: 12000 })
