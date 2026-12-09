@@ -76,7 +76,7 @@
                     type="button"
                     class="purchase-btn commerce-primary-action"
                     @click="() => handlePayment()"
-                    :disabled="loading"
+                    :disabled="loading || quoteRefreshing"
                     :aria-busy="loading"
                 >
                     <span v-if="loading" class="loading-spinner"></span>
@@ -117,13 +117,15 @@ import { checkPurchase } from '@/api/pay'
 import type { CheckPurchaseRequest, CheckPurchaseResponse } from '@/types/purchase-check'
 import { PurchaseOrigin } from '@/constant/purchaseOrigin'
 import CheckoutEmailConfirmation from '@/components/CheckoutEmailConfirmation.vue'
-import { requireCheckoutAdmission, checkBundleByEmail, purchaseCallback } from '@/api/purchase'
+import { requireCheckoutAdmission, checkBundleByEmail, purchaseCallback, checkDiscount } from '@/api/purchase'
 import type { PurchaseCallbackRequest, PurchaseRecordVO } from '@/types/purchase-check'
 import { useUserStore } from '@/store/user'
 import { requirePremiumPurchaseEligibility } from '@/api/subscription'
 import { hasPremiumEntitlement } from '@/utils/entitlements'
 import { getProductImageUrl } from '@/utils/productImage'
 import { initializePaddle } from '@/utils/paddle'
+import { getBundleById } from '@/api/bundle'
+import { loadFreshBundleQuote } from '@/utils/bundlePricing'
 import { useI18n } from '@/i18n'
 import { activationFeedback } from '@/utils/activationFeedback'
 import { addLocaleToPath } from '@/store/locale'
@@ -188,7 +190,9 @@ const getPriceIdForCheckout = computed(() => {
 const discountInfo = computed(() => {
   const priceId = getPriceIdForCheckout.value
   if (!priceId) return null
-  return (store as any).discountsByPriceId?.[priceId] || null
+  const info = store.discountsByPriceId?.[priceId]
+  if (!info || Number(info.originalPrice) !== Number(product.value?.price)) return null
+  return info
 })
 
 const currencyCode = computed(() => {
@@ -284,13 +288,42 @@ onBeforeMount(() => {
     }
 })
 
+const quoteRefreshing = ref(false)
+let quoteRefreshPromise: Promise<void> | null = null
+let quoteRefreshTimer: ReturnType<typeof setInterval> | undefined
+const refreshBundleQuote = (): Promise<void> => {
+    if (!isBundle.value) return Promise.resolve()
+    if (quoteRefreshPromise) return quoteRefreshPromise
+    const selected = product.value as Bundle
+    const discountCode = store.discountsByPriceId[selected.paddlePriceId || '']?.discountCode || store.discountCode || ''
+    quoteRefreshing.value = true
+    quoteRefreshPromise = loadFreshBundleQuote(selected.bundleId, discountCode, getBundleById, checkDiscount)
+        .then(({ bundle, discount }) => {
+            if (!isBundle.value || (product.value as Bundle).bundleId !== selected.bundleId) throw new Error('Selection changed')
+            store.setSelectedProduct(bundle)
+            store.setDiscountForPriceId(bundle.paddlePriceId!, discount)
+        }).finally(() => { quoteRefreshing.value = false; quoteRefreshPromise = null })
+    return quoteRefreshPromise
+}
+const refreshVisibleQuote = () => {
+    if (document.visibilityState === 'visible' && !checkoutOpening.value) {
+        void refreshBundleQuote().catch(() => { /* Payment retries the refresh and fails closed. */ })
+    }
+}
 onMounted(() => {
+    refreshVisibleQuote()
+    window.addEventListener('focus', refreshVisibleQuote)
+    document.addEventListener('visibilitychange', refreshVisibleQuote)
+    quoteRefreshTimer = setInterval(refreshVisibleQuote, 60000)
     if (!email.value && accountEmail.value) {
         email.value = accountEmail.value
     }
 })
 
 onBeforeUnmount(() => {
+    window.removeEventListener('focus', refreshVisibleQuote)
+    document.removeEventListener('visibilitychange', refreshVisibleQuote)
+    clearInterval(quoteRefreshTimer)
     if (typeof window !== "undefined" && window.Paddle?.Checkout?.close) {
         window.Paddle.Checkout.close()
     }
@@ -483,6 +516,7 @@ const handlePayment = async (isRetry = false) => {
         loading.value = true
     }
 
+    await refreshBundleQuote()
     await loadPaddle()
     
     if (typeof window !== "undefined" && window.Paddle) {
@@ -498,7 +532,7 @@ const handlePayment = async (isRetry = false) => {
             customData: {
                 isSubscription: false,
                 emailConfirmation: confirmation.status,
-                source: (discountInfo.value?.valid || (store as any).discountCode)
+                source: discountInfo.value?.valid
                     ? PurchaseOrigin.PROMOTION
                     : (isBundleTokenFlow.value ? PurchaseOrigin.STORE : PurchaseOrigin.CODE),
                 code: request?.value?.purchaseCode,

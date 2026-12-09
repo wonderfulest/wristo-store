@@ -81,7 +81,9 @@
 <script setup lang="ts">
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
-import { onMounted, ref, computed, nextTick, watch } from 'vue'
+import { onMounted, onBeforeUnmount, ref, computed, nextTick, watch } from 'vue'
+import { computeDiscountedPrice } from '@/utils/bundlePricing'
+import { getBundleById } from '@/api/bundle'
 import { useRouter, useRoute } from 'vue-router'
 import { useShopOptionsStore } from '@/store/shopOptions'
 import { useCartStore } from '@/store/cart'
@@ -204,7 +206,11 @@ const getPriceIdForBundle = (b?: Bundle | null) => {
 
 const getDiscountInfoByPriceId = (priceId: string) => {
   if (!priceId) return null
-  return store.discountsByPriceId?.[priceId] || null
+  const info = store.discountsByPriceId?.[priceId]
+  const item = bundles.value.find(b => getPriceIdForBundle(b) === priceId)
+    || (getPriceIdForProduct(product.value) === priceId ? product.value : null)
+  if (!info || !item || Number(info.originalPrice) !== Number(item.price)) return null
+  return info
 }
 
 const animatedPriceIds = ref<Set<string>>(new Set())
@@ -247,49 +253,6 @@ const buyBundleText = (bundleItem: Bundle) => {
 const buyProductText = computed(() => {
   return `${t('purchase.buyFor')} ${formatPrice(productCurrentPrice.value, productCurrencyCode.value)}`
 })
-
-const normalizePercentageValue = (value?: number) => {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return null
-  if (n <= 0) return null
-  if (n > 100) return null
-  return n
-}
-
-const normalizeFlatAmount = (value?: number, basePrice?: number) => {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return null
-  if (n <= 0) return null
-
-  const base = Number(basePrice)
-  if (Number.isFinite(base) && base > 0 && n > base * 1.5) {
-    return n / 100
-  }
-  return n
-}
-
-const computeDiscountedPrice = (basePrice: number, discount?: { type?: string; value?: number }) => {
-  const base = Number.isFinite(Number(basePrice)) ? Number(basePrice) : 0
-  const type = String(discount?.type || '').toLowerCase()
-
-  if (!discount || !type) return { finalPrice: base, applied: false }
-
-  if (type === 'percentage') {
-    const pct = normalizePercentageValue(discount.value)
-    if (!pct) return { finalPrice: base, applied: false }
-    const final = Math.max(0, base * (1 - pct / 100))
-    return { finalPrice: Number(final.toFixed(2)), applied: final < base }
-  }
-
-  if (type === 'flat') {
-    const flat = normalizeFlatAmount(discount.value, base)
-    if (!flat) return { finalPrice: base, applied: false }
-    const final = Math.max(0, base - flat)
-    return { finalPrice: Number(final.toFixed(2)), applied: final < base }
-  }
-
-  return { finalPrice: base, applied: false }
-}
 
 // 价格计算 - 产品
 const productOriginalPrice = computed(() => {
@@ -549,7 +512,17 @@ const loadBundlesForCurrentEntry = () => {
     return
   }
 
-  if (isCodePurchaseEntry.value && purchaseData.value) return
+  if (isCodePurchaseEntry.value && purchaseData.value) {
+    const current = bundles.value
+    Promise.all(current.map(b => getBundleById(b.bundleId))).then(fresh => {
+      for (const b of current) {
+        const updated = fresh.find(item => item.bundleId === b.bundleId)
+        if (updated) Object.assign(b, updated)
+      }
+      runDiscountChecks()
+    }).catch(() => { /* Checkout performs a required refresh before payment. */ })
+    return
+  }
 
   getBundlesForPurchase()
     .then((list) => {
@@ -595,8 +568,20 @@ const syncEntryContext = () => {
   scrollToBundleSubscriptionCard()
 }
 
+let priceRefreshTimer: ReturnType<typeof setInterval> | undefined
+const refreshVisibleBundles = () => {
+  if (document.visibilityState === 'visible') loadBundlesForCurrentEntry()
+}
 onMounted(() => {
   syncEntryContext()
+  window.addEventListener('focus', refreshVisibleBundles)
+  document.addEventListener('visibilitychange', refreshVisibleBundles)
+  priceRefreshTimer = setInterval(refreshVisibleBundles, 60000)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', refreshVisibleBundles)
+  document.removeEventListener('visibilitychange', refreshVisibleBundles)
+  clearInterval(priceRefreshTimer)
 })
 
 watch(
