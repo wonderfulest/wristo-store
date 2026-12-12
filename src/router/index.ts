@@ -30,6 +30,13 @@ const pageGuard = createPageGuard()
 
 // Route guards
 router.beforeEach((to, from, next) => {
+  if (/\/g\/b$/.test(to.path) && to.hash) {
+    sessionStorage.removeItem('game:ticket')
+    const match = /^#q=([A-Za-z0-9_-]{22})$/.exec(to.hash)
+    if (match) sessionStorage.setItem('game:ticket', match[1])
+    next({ path: to.path, hash: '', replace: true })
+    return
+  }
   // One-time QR credentials stay in this tab, never in analytics or SSO URLs.
   if (/\/games\/step-land\/link$/.test(to.path) && to.hash) {
     const ticket = new URLSearchParams(to.hash.slice(1)).get('q')

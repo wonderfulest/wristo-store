@@ -37,6 +37,7 @@ const baseRoutes: RouteRecordRaw[] = [
   { path: '/utilities/link', name: 'UtilityLink', component: () => import('@/views/utilities/UtilityLinkView.vue'), meta: { title: 'Link Your Watch App | Wristo', noindex: true } },
   { path: '/games/step-land/link', name: 'StepLandLink', component: () => import('@/views/games/step-land/StepLandLink.vue'), meta: { noindex: true, title: 'Link Step Land | Wristo' } },
   { path: '/games/step-land', name: 'StepLand', component: () => import('@/views/games/step-land/StepLandView.vue'), meta: { title: 'Step Land · 步落 | Wristo' } },
+  { path: '/g/b', name: 'GameScan', component: () => import('@/views/games/GameScan.vue'), meta: { noindex: true, title: 'Link Game | Wristo' } },
   { path: '/games/link', name: 'GameLink', component: () => import('@/views/games/GameLinkView.vue') },
   { path: '/games', name: 'Games', component: () => import('@/views/games/GamesView.vue') },
   { path: '/games/:gameKey', name: 'GameDetail', component: () => import('@/views/games/GamesView.vue') },

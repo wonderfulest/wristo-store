@@ -18,3 +18,5 @@ export async function getGameBoard(key: string, mode: string, _refresh = false):
 }
 export const linkGame = (code: string): Promise<{ bound: boolean; nickname: string }> =>
   api.post('/user/games/binding', { code })
+export const scanGame = (ticket: string): Promise<{ gameName: string; nickname: string }> =>
+  api.post('/user/games/binding/scan', { ticket })
