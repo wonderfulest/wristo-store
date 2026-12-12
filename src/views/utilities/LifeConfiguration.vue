@@ -109,13 +109,13 @@ onBeforeUnmount(() => { generation++; clearInterval(clockTimer) })
 </script>
 <template>
 <div class="life-config">
- <p v-if="appKey !== 'habit-tracker'">{{ copy('Choose Link account on your watch and enter its four-digit code within five minutes. Each watch installation has its own settings and history.', '在手表选择 Link account，五分钟内输入四位码。每个手表安装分别保存设置和历史。') }}</p>
+ <p v-if="appKey !== 'habit-tracker'">{{ copy('Choose Link account on your watch and scan the QR code. For older versions, enter the four-digit code here within five minutes. Each watch installation has its own settings and history.', '在手表选择 Link account，用手机扫码绑定。旧版请在五分钟内输入四位码。每个手表安装分别保存设置和历史。') }}</p>
  <p v-else>{{ copy('Your days keep counting. Each temptation resisted helps your plant grow.', '天数持续累计，每抵住一次诱惑，让植物成长一点。') }}</p>
  <button v-if="!user.userInfo" @click="redirectToSsoLogin('store')">{{ copy('Sign in to configure', '登录并设置') }}</button>
  <template v-else>
   <component :is="appKey === 'habit-tracker' ? 'details' : 'div'" :open="appKey === 'habit-tracker' && !items.length">
    <summary v-if="appKey === 'habit-tracker'">{{ copy('Link a watch', '绑定手表') }}</summary>
-   <p v-if="appKey === 'habit-tracker'">{{ copy('On the watch choose Link account, then enter its four-digit code. To restore progress, use the same account and sync the new watch. Upload from your old watch first.', '在手表选择 Link account，再输入四位码。换表使用同一账号绑定并同步即可恢复，请先上传旧表记录。') }}</p>
+   <p v-if="appKey === 'habit-tracker'">{{ copy('Choose Link account on your watch and scan the QR code. For older versions, enter the four-digit code here within five minutes. To restore progress, use the same account and sync the new watch. Upload from your old watch first.', '在手表选择 Link account，用手机扫码绑定。旧版请在五分钟内输入四位码。换表使用同一账号绑定并同步即可恢复，请先上传旧表记录。') }}</p>
   <form class="binding" @submit.prevent="bind"><label>{{ copy('Binding code', '绑定码') }}<input v-model="code" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="0000" :disabled="busy" required></label><button :disabled="busy || !/^\d{4}$/.test(code)">{{ copy('Link watch', '绑定手表') }}</button></form>
   </component>
   <p v-if="error" role="alert" class="error">{{ error }}</p><p v-if="message" role="status">{{ message }}</p>

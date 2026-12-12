@@ -14,7 +14,7 @@
     <!-- 名字和价格 -->
     <div class="card-header">
       <div class="card-header-row card-header-meta">
-        <span class="card-kicker">{{ type === 'bundle' ? t('purchaseCard.bestValueBundle') : t(isGame ? 'purchaseCard.singleGame' : 'purchaseCard.singleItem') }}</span>
+        <span class="card-kicker">{{ type === 'bundle' ? t('purchaseCard.bestValueBundle') : t(isUtility ? 'purchaseCard.singleUtility' : isGame ? 'purchaseCard.singleGame' : 'purchaseCard.singleItem') }}</span>
         <span
           v-if="originalPrice > currentPrice"
           :class="['original-price', 'original-price-float', { 'original-float-animate': animateDiscount }]"
@@ -118,6 +118,7 @@ interface BundleItem {
 
 interface Props {
   type: 'product' | 'bundle'
+  isUtility?: boolean
   isGame?: boolean
   title: string
   description: string

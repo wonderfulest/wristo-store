@@ -27,9 +27,9 @@ async function link() {
 </script>
 <template>
   <main class="game-scan">
-    <h1>{{ zh ? '绑定手表游戏' : 'Link watch game' }}</h1>
+    <h1>{{ zh ? '绑定手表游戏或工具' : 'Link a watch game or tool' }}</h1>
     <p v-if="linked" role="status">{{ zh ? '绑定成功' : 'Linked' }} · {{ linked }}</p>
-    <p v-else-if="!ticket">{{ zh ? '请扫描手表游戏中的二维码。' : 'Scan the QR code in your watch game.' }}</p>
+    <p v-else-if="!ticket">{{ zh ? '请扫描手表游戏或工具中的二维码。' : 'Scan the QR code in your watch game or tool.' }}</p>
     <button v-else-if="!user.userInfo" @click="redirectToSsoLogin('store')">{{ zh ? '登录 Wristo' : 'Sign in to Wristo' }}</button>
     <template v-else>
       <p>{{ zh ? '仅绑定你自己手表上显示的二维码。' : 'Only link a QR code displayed on your own watch.' }}</p>

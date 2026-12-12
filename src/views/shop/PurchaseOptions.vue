@@ -47,6 +47,7 @@
         v-if="product"
         class="purchase-option-product"
         type="product"
+        :is-utility="product.gameKey?.startsWith('utility:')"
         :is-game="!!product.gameKey"
         :title="localized(product).name"
         :description="localized(product).description"

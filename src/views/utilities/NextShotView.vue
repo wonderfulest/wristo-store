@@ -98,7 +98,7 @@ onBeforeUnmount(() => { generation++; historyGeneration++ })
     <div class="target-art" aria-hidden="true"><div class="target-ring ring-outer"></div><div class="target-ring ring-inner"></div><span class="flag">⚑</span><div class="distance-mark">60 <small>YD</small></div><span class="art-caption">YOUR NEXT SHOT</span></div>
   </header>
   <div class="principle"><span>01 / {{ copy('Choose a target', '设定目标') }}</span><span>02 / {{ copy('Record what you see', '记录观察') }}</span><span>03 / {{ copy('Practice, then retest', '练习与复测') }}</span></div>
-  <section class="link-section"><div><p class="eyebrow">{{ copy('YOUR WATCH', '你的手表') }}</p><h2>{{ copy('Bring your practice together.', '把练习记录连起来。') }}</h2><p>{{ copy('Open Link account in Next Shot on your watch. Enter its code within five minutes.', '在手表 Next Shot 中选择 Link account，五分钟内输入绑定码。') }}</p></div>
+  <section class="link-section"><div><p class="eyebrow">{{ copy('YOUR WATCH', '你的手表') }}</p><h2>{{ copy('Bring your practice together.', '把练习记录连起来。') }}</h2><p>{{ copy('Choose Link account on your watch and scan the QR code. For older versions, enter the four-digit code here within five minutes.', '在手表选择 Link account，用手机扫码绑定。旧版请在五分钟内输入四位码。') }}</p></div>
     <button v-if="!user.userInfo" class="primary" @click="redirectToSsoLogin('store')">{{ copy('Sign in to link your watch', '登录并绑定手表') }}</button>
     <form v-else @submit.prevent="bind" class="bind-form"><label for="shot-code">{{ copy('Four-digit code', '四位绑定码') }}</label><div><input id="shot-code" v-model="code" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="off" placeholder="0000" required :disabled="busy"><button :disabled="busy || !/^\d{4}$/.test(code)">{{ copy('Link', '绑定') }}</button></div></form>
   </section>

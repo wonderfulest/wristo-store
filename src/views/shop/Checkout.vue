@@ -26,6 +26,7 @@
                 <template v-else>
                     <PurchaseCard
                         type="product"
+                        :is-utility="(product as ProductVO).gameKey?.startsWith('utility:')"
                         :is-game="!!(product as ProductVO).gameKey"
                         :title="(product as ProductVO).name"
                         :description="(product as ProductVO).description"
