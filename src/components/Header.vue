@@ -87,7 +87,6 @@
       <!-- Current Device Display -->
       <DeviceDisplay 
         :selected-device="selectedDevice" 
-        prompt-when-empty
         class="current-device-display" 
         @select-device="handleDeviceSelect"
         @device-selected="onDeviceSelected"
@@ -146,7 +145,7 @@
                       <el-icon><User /></el-icon>
                     </span>
                     <span class="user-dropdown-copy">
-                      <strong>{{ t('nav.userInfo') }}</strong>
+                      <strong>{{ t('discover.center') }}</strong>
                       <small>{{ t('nav.userInfoDesc') }}</small>
                     </span>
                     <Icon icon="solar:arrow-right-up-line-duotone" width="18" height="18" aria-hidden="true" />
@@ -323,6 +322,14 @@
             <span>{{ t('nav.top') }}</span>
           </router-link>
           
+          <router-link :to="localizedPath('/explore')" class="mobile-nav-link" @click="closeMobileMenu">
+            <Icon icon="solar:tuning-2-linear" width="22" height="22" aria-hidden="true" />
+            <span>{{ t('discover.filters') }}</span>
+          </router-link>
+          <router-link v-if="!isLoggedIn" :to="localizedPath('/user/profile')" class="mobile-nav-link" @click="closeMobileMenu">
+            <el-icon><User /></el-icon>
+            <span>{{ t('discover.center') }}</span>
+          </router-link>
           <!-- Mobile Device Display -->
           <DeviceDisplay 
             :selected-device="selectedDevice" 
@@ -359,7 +366,7 @@
             <div class="mobile-user-actions">
               <button class="mobile-action-btn" @click="handleUserMenuCommand('info'); closeMobileMenu()">
                 <el-icon><User /></el-icon>
-                <span>{{ t('nav.userInfo') }}</span>
+                <span>{{ t('discover.center') }}</span>
               </button>
               <button class="mobile-action-btn" @click="handleUserMenuCommand('purchase-records'); closeMobileMenu()">
                 <el-icon><Document /></el-icon>
@@ -442,7 +449,7 @@ const isMobileMenuOpen = ref(false);
 const isCategoriesOpen = ref(false);
 
 // Device selection state
-const selectedDevice = ref<GarminDeviceVO | null>(null);
+import { selectedDevice } from '@/composables/selectedDevice'
 
 const faqPath = computed(() => {
   return buildFaqGuidePath(localeStore.currentLocale, undefined)

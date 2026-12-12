@@ -13,6 +13,7 @@
           <label class="input-label" for="purchase-email">{{ t('activation.emailLabel') }}</label>
           <input 
             id="purchase-email"
+            :readonly="loading"
             v-model="email" 
             type="email" 
             :placeholder="t('activation.emailPlaceholder')"
@@ -29,6 +30,8 @@
           <label class="input-label" for="activation-code">{{ t('activation.codeLabel') }}</label>
           <input 
             id="activation-code"
+            :readonly="loading"
+            @paste="pasteCode"
             ref="activationCodeInput"
             v-model="activationCode" 
             type="text" 
@@ -93,6 +96,7 @@
 </template>
 
 <script setup lang="ts">
+import { pasteWatchCode } from '@/utils/watchCode'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { activatePurchase } from '@/api/pay'
@@ -140,6 +144,17 @@ function goToInstallHelp() {
   router.push('/support/install-sync')
 }
 
+function pasteCode(event: ClipboardEvent) {
+  if (loading.value) return
+  pasteWatchCode(event, digits => {
+    clearMessages()
+    activationCode.value = digits
+  }, () => {
+    clearMessages()
+    error.value = t('activation.errorCodeInvalid')
+  })
+}
+
 function handleCodeInput() {
   activationCode.value = activationCode.value.replace(/\D/g, '').slice(0, 6)
   clearMessages()
@@ -158,6 +173,7 @@ onMounted(() => {
 })
 
 async function handleActivation() {
+  if (loading.value) return
   error.value = ''
   showManageActivations.value = false
   success.value = false

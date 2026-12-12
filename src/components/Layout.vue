@@ -1,13 +1,14 @@
 <template>
-  <div class="layout-root">
-    <Header />
+  <div class="layout-root" :class="{ discovery }">
+    <StoreNavigation v-if="discovery" />
+    <Header v-else />
     <main
       class="layout-main"
       :class="{ 'layout-main--content-sized': contentSizedMain }"
     >
       <slot />
     </main>
-    <FloatingActions
+    <FloatingActions v-if="!discovery"
       always-visible
       :show-page-actions="showFloatingActions"
     />
@@ -18,12 +19,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import StoreNavigation from './storefront/StoreNavigation.vue'
 import Header from './Header.vue'
 import Footer from './Footer.vue'
 import FloatingActions from '@/components/FloatingActions/FloatingActions.vue'
 
 const route = useRoute()
 
+const discovery = computed(() => ['Explore', 'UserProfile'].includes(String(route.name).replace(/Localized$/, '')))
 const showFloatingActions = computed(() => route.meta.showFloatingActions === true)
 const contentSizedMain = computed(() => route.meta.contentSizedMain === true)
 </script>
@@ -57,4 +60,6 @@ const contentSizedMain = computed(() => route.meta.contentSizedMain === true)
   flex: 0 0 auto;
 }
 
+.discovery { background:white; color:#181c1b; font-family:"Helvetica Neue",Arial,sans-serif; }
+@media(max-width:850px){.discovery{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
 </style> 

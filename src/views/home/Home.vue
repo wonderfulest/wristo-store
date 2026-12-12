@@ -3,6 +3,7 @@
     <HomePromotions />
     <HomeIntro />
     <HomeProductGrid
+      @retry-initial="loadInitialProducts"
       :products="newProducts"
       :sort="sort"
       @update:sort="changeSort"
@@ -21,8 +22,22 @@
   </main>
 </template>
 
+<script lang="ts">
+let lastCatalog: {
+  device?: number
+  position: number
+  sort: 'latest' | 'popular'
+  products: ProductBaseVO[]
+  more: boolean
+  infinite: boolean
+} | undefined
+</script>
+
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
+import { selectedDevice } from '@/composables/selectedDevice'
+import { useUserStore } from '@/store/user'
+import { onMounted, ref, watch } from 'vue'
 import { getHotProducts, getNewProducts } from '@/api/product'
 import type { ProductBaseVO } from '@/types'
 import PremiumSuiteCard from '@/components/PremiumSuiteCard.vue'
@@ -83,9 +98,7 @@ const loadMore = async () => {
   }
 }
 
-const changeSort = (value: CatalogSort) => {
-  if (sort.value === value) return
-  sort.value = value
+const resetCatalog = () => {
   newProducts.value = []
   loadingMore.value = false
   loadMoreError.value = false
@@ -94,12 +107,38 @@ const changeSort = (value: CatalogSort) => {
   void loadInitialProducts()
 }
 
+const changeSort = (value: CatalogSort) => {
+  if (sort.value === value) return
+  sort.value = value
+  resetCatalog()
+}
+
+const user = useUserStore()
+const deviceId = () => selectedDevice.value?.id ?? user.userInfo?.device?.id
+watch(deviceId, resetCatalog)
+
 const enableInfiniteScroll = () => {
   infiniteScrollEnabled.value = true
   void loadMore()
 }
 
-onMounted(loadInitialProducts)
+// Restore the list before the router applies the history entry's scroll offset.
+const position = history.state?.position
+if (lastCatalog && lastCatalog.position === position && lastCatalog.device === deviceId()) {
+  sort.value = lastCatalog.sort
+  newProducts.value = lastCatalog.products
+  hasMore.value = lastCatalog.more
+  infiniteScrollEnabled.value = lastCatalog.infinite
+  loading.value = false
+}
+onBeforeRouteLeave(() => {
+  if (typeof position !== 'number' || !newProducts.value.length) return
+  lastCatalog = {
+    position, device: deviceId(), sort: sort.value, products: newProducts.value,
+    more: hasMore.value, infinite: infiniteScrollEnabled.value,
+  }
+})
+onMounted(() => { if (loading.value) void loadInitialProducts() })
 </script>
 
 <style scoped>
@@ -177,7 +216,7 @@ onMounted(loadInitialProducts)
   outline-offset: 3px;
 }
 .catalog-home :deep(.discovery-entry) { padding-top: 24px; padding-bottom: 0; }
-.catalog-home :deep(.catalog-products) { padding-block: 48px; }
+.catalog-home :deep(.catalog-products) { padding-block: 20px; }
 
 .premium-suite-section {
   width: min(var(--home-content-width), calc(100% - var(--home-gutter) * 2));
@@ -191,10 +230,10 @@ onMounted(loadInitialProducts)
 
 @media (max-width: 600px) {
   .catalog-home { --home-gutter: 16px; }
-  .catalog-home :deep(.catalog-intro) { padding-top: 20px; }
-  .catalog-home :deep(.catalog-intro__search) { min-height: 100px; border-radius: 20px; }
-  .catalog-home :deep(.catalog-intro__search .search-bar-outer) { margin-block: 20px; padding-inline: 12px; }
-  .catalog-home :deep(.discovery-entry) { padding-top: 20px; }
-  .catalog-home :deep(.catalog-products) { padding-block: 32px; }
+  .catalog-home :deep(.catalog-intro) { padding-top: 12px; }
+  .catalog-home :deep(.catalog-intro__search) { min-height: 0; background:transparent; border:0; }
+  .catalog-home :deep(.catalog-intro__search .search-bar-outer) { margin:0; padding:0; }
+  .catalog-home :deep(.discovery-entry) { padding-top: 12px; }
+  .catalog-home :deep(.catalog-products) { padding-block: 8px; }
 }
 </style>

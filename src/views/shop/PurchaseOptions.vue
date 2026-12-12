@@ -2,7 +2,7 @@
   <main class="purchase-options commerce-page">
     <!-- <Logo /> -->
     <h1 class="title">{{ product?.gameKey ? localized(product).name : t('purchase.title') }}</h1>
-    <p v-if="bundles[0]?.appCount" class="desc">{{ t('purchase.desc') }}</p>
+    <p v-if="!product?.gameKey && bundles[0]?.appCount" class="desc">{{ t('purchase.desc') }}</p>
 
     <div
       v-if="activeDiscountCode"
@@ -47,6 +47,7 @@
         v-if="product"
         class="purchase-option-product"
         type="product"
+        :is-game="!!product.gameKey"
         :title="localized(product).name"
         :description="localized(product).description"
         :image-url="getProductImageUrl(product)"
@@ -146,7 +147,7 @@ const product = computed<ProductVO | null>(() => {
   return baseProduct as ProductVO
 })
 const bundles = computed(() => {
-  if (product.value?.gameKey || hasPremiumAccess.value) return []
+  if (hasPremiumAccess.value) return []
 
   const bundlesList = (isCodePurchaseEntry.value && purchaseData.value?.bundles && purchaseData.value.bundles.length > 0)
     ? purchaseData.value.bundles
@@ -508,12 +509,12 @@ const scrollToBundleSubscriptionCard = async () => {
 }
 
 const loadBundlesForCurrentEntry = () => {
-  if (product.value?.gameKey || hasPremiumAccess.value) {
+  if (hasPremiumAccess.value) {
     bundlesFromApi.value = []
     return
   }
 
-  if (isCodePurchaseEntry.value && purchaseData.value) {
+  if (isCodePurchaseEntry.value && purchaseData.value?.bundles?.length) {
     const current = bundles.value
     Promise.all(current.map(b => getBundleById(b.bundleId))).then(fresh => {
       for (const b of current) {

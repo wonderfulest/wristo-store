@@ -30,6 +30,12 @@ const pageGuard = createPageGuard()
 
 // Route guards
 router.beforeEach((to, from, next) => {
+  if (/\/upgrade$/.test(to.path) && to.hash) {
+    sessionStorage.removeItem('upgrade:token')
+    if (/^#[a-f0-9-]{36}$/.test(to.hash)) sessionStorage.setItem('upgrade:token', to.hash.slice(1))
+    next({ path: to.path, replace: true })
+    return
+  }
   if (/\/g\/b$/.test(to.path) && to.hash) {
     sessionStorage.removeItem('game:ticket')
     const match = /^#q=([A-Za-z0-9_-]{22})$/.exec(to.hash)

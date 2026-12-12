@@ -18,8 +18,8 @@ const { code } = await transform(script + '\nreturn { productGrid, categoryDialo
     observe(target) { this.target = target; this.connected = true }
     disconnect() { this.connected = false }
   }
-  const state = new Function('ref', 'watch', 'nextTick', 'onBeforeUnmount', 'defineProps', 'defineEmits', 'useI18n', 'IntersectionObserver', code)(
-    ref, watch, nextTick, fn => cleanups.push(fn), () => props, () => (...args) => emitted.push(args), () => ({ t: key => key }), Observer,
+  const state = new Function('ref', 'watch', 'nextTick', 'onBeforeUnmount', 'defineProps', 'defineEmits', 'useI18n', 'IntersectionObserver', 'useUserStore', code)(
+    ref, watch, nextTick, fn => cleanups.push(fn), () => props, () => (...args) => emitted.push(args), () => ({ t: key => key }), Observer, () => ({}),
   )
   state.productGrid.value = { querySelector(selector) {
     const position = Number(selector.match(/"(\d+)"/)[1])

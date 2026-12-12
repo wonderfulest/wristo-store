@@ -65,10 +65,10 @@ test('the new home removes company copy while preserving localized search and pr
 test('the new home grid has explicit desktop, tablet, and mobile layouts', async () => {
   const grid = await read('../src/views/home/components/HomeProductGrid.vue')
 
-  assert.match(grid, /grid-template-columns:\s*repeat\(4,/)
+  assert.match(grid, /grid-template-columns:\s*repeat\(5,/)
   assert.match(grid, /@media \(max-width:\s*1024px\)[\s\S]*repeat\(3,/)
   assert.match(grid, /@media \(max-width:\s*760px\)[\s\S]*repeat\(2,/)
-  assert.match(grid, /@media \(max-width:\s*480px\)[\s\S]*grid-template-columns:\s*1fr/)
+  assert.match(grid, /@media \(max-width:\s*480px\)[\s\S]*grid-template-columns:\s*repeat\(2,/)
 })
 
 test('new homepage copy has English defaults and Chinese localization', async () => {

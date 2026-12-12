@@ -2,7 +2,14 @@
   <div class="profile-page">
     <div class="profile-container">
 
-      <!-- Hero: Avatar + Name + Edit -->
+      <MyFaces @settings="openSettings" />
+      <details ref="settings" class="settings">
+        <summary>{{ t('shopUI.settings') }}</summary>
+        <div class="account-tools">
+          <LanguageSwitcher />
+          <button v-if="userStore.token" @click="userStore.logout()">{{ t('nav.logout') }}</button>
+        </div>
+      <template v-if="userStore.token && userInfo">
       <div class="profile-hero">
         <div class="avatar-wrapper" :class="{ editing: editMode }" @click="onAvatarDblClick">
           <img
@@ -150,25 +157,6 @@
         </div>
       </div>
 
-      <!-- Section: Device -->
-      <div class="section">
-        <div class="section-header">
-          <span class="section-title">Device</span>
-        </div>
-
-        <div class="section-card">
-          <div class="row device-row">
-            <div class="row-label">Smartwatch</div>
-            <div class="row-value">
-              <DeviceDisplay
-                :selected-device="userInfo?.device || null"
-                :name-max-width="200"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- Section: Studio -->
       <div v-if="canShowBundleEntries" class="section">
         <div class="section-header">
@@ -187,6 +175,8 @@
         </button>
       </div>
 
+      </template>
+      </details>
     </div>
   </div>
 </template>
@@ -197,7 +187,9 @@ import { useUserStore } from '@/store/user'
 import { uploadUserAvatar } from '@/api/files'
 import { getAuthMe, bindGoogle as bindGoogleApi, unbindGoogle as unbindGoogleApi } from '@/api/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import DeviceDisplay from '@/components/DeviceDisplay.vue'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import { useI18n } from '@/i18n'
+import MyFaces from './MyFaces.vue'
 import GarminConnectionCard from '@/components/GarminConnectionCard.vue'
 import { openStudio } from '@/utils/studio'
 import { hasBundleStoreEntryAccess } from '@/utils/entitlements'
@@ -208,6 +200,13 @@ const ssoBaseUrl = import.meta.env.VITE_WRISTO_SSO_LOGIN_URL?.replace(/\/login\/
 const defaultAvatar = 'https://cdn.wristo.io/brands/wristo-logo/png/wristo-social-profile-1080.png'
 
 const userStore = useUserStore()
+const { t } = useI18n()
+const settings = ref<HTMLDetailsElement>()
+function openSettings() {
+  if (!settings.value) return
+  settings.value.open = !settings.value.open
+  if (settings.value.open) settings.value.scrollIntoView({ block:'start' })
+}
 const userInfo = computed(() => userStore.userInfo)
 const canShowBundleEntries = computed(() => hasBundleStoreEntryAccess(userInfo.value))
 const appleBound = ref<boolean | null>(null)
@@ -231,8 +230,8 @@ const form = ref({
   phone: userInfo.value?.phone || '',
 })
 onMounted(() => {
-  // 页面刷新时，通过 /users/info 接口重新获取用户信息
-  userStore.getUserInfo()
+  if (!userStore.token) return
+  if (!userInfo.value) void userStore.getUserInfo()
   void loadAppleStatus()
 })
 const avatarInputRef = ref<HTMLInputElement | null>(null)
@@ -385,9 +384,10 @@ watch(() => userStore.userInfo, (val) => {
 .profile-page {
   width: 100%;
   min-height: 100vh;
-  background: #f2f2f7;
+  background: white;
   display: flex;
   justify-content: center;
+  box-sizing: border-box;
   padding: 0 16px 48px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -667,7 +667,7 @@ watch(() => userStore.userInfo, (val) => {
 }
 
 .status-pill.gray {
-  background: #f2f2f7;
+  background: white;
   color: #86868b;
 }
 
@@ -677,7 +677,7 @@ watch(() => userStore.userInfo, (val) => {
 }
 
 .apple-input :deep(.el-input__wrapper) {
-  background: #f2f2f7;
+  background: white;
   border-radius: 8px;
   box-shadow: none !important;
   padding: 4px 10px;
@@ -763,4 +763,10 @@ watch(() => userStore.userInfo, (val) => {
     margin-left: 16px;
   }
 }
+.profile-container { padding-top:0; gap:0; }
+.settings { margin:0 0 80px; }
+.settings summary { font-size:15px; font-weight:500; cursor:pointer; min-height:56px; padding-block:17px; }
+.settings .section { margin-block:30px; }
+.account-tools { display:flex; justify-content:space-between; gap:16px; margin-bottom:24px; }
+@media(max-width:720px){.profile-container{padding-inline:19px}}
 </style> 

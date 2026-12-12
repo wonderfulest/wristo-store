@@ -9,7 +9,7 @@
           <p class="page-subtitle">Review orders, receipts, and app unlock history in one place.</p>
         </div>
         <div class="header-actions" aria-label="Account actions">
-          <RouterLink class="profile-link" :to="{ name: 'ActivationRecords', params: { lang: $route.params.lang } }">
+          <RouterLink class="profile-link" :to="path('/user/activation-records')">
             <Icon icon="solar:watch-round-linear" width="18" aria-hidden="true" />
             Activation records
           </RouterLink>
@@ -189,6 +189,7 @@
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { ref, computed, onMounted } from 'vue'
+import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import { useRouter } from 'vue-router'
 import { getPurchaseRecords } from '@/api/pay'
 import type { PurchaseRecord } from '@/types'
@@ -199,29 +200,31 @@ import { openPaddleCustomerPortal } from '@/utils/paddlePortal'
 import GarminInstallationSteps from '@/components/GarminInstallationSteps.vue'
 
 const router = useRouter()
+const localeStore = useLocaleStore()
+const path = (value: string) => addLocaleToPath(value, localeStore.currentLocale)
 const userStore = useUserStore()
 const records = ref<PurchaseRecord[]>([])
 const isLoading = ref(true)
 const isLoggedIn = computed(() => !!userStore.userInfo)
 
 const navigateToBundle = (bundleId: number | string) => {
-  router.push(`/bundle/${String(bundleId)}`)
+  router.push(path(`/bundle/${String(bundleId)}`))
 }
 
 const navigateToProduct = (productId: number | string) => {
-  router.push(`/app/${String(productId)}`)
+  router.push(path(`/app/${String(productId)}`))
 }
 
 const navigateToProfile = () => {
-  router.push('/user/profile')
+  router.push(path('/user/profile'))
 }
 
 const navigateToExplore = () => {
-  router.push('/search')
+  router.push(path('/search'))
 }
 
 const navigateToActivation = () => {
-  router.push('/activate')
+  router.push(path('/activate'))
 }
 
 const navigateToInstallHelp = () => {

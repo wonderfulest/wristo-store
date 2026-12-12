@@ -1,3 +1,4 @@
+import { selectedDevice } from '@/composables/selectedDevice'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { BizErrorCode } from '@/constant/errorCode'
@@ -27,23 +28,9 @@ instance.interceptors.request.use(config => {
   }
   config.headers['X-Lang'] = localeStore.currentLocale
 
-  // Append device param ONLY for public products APIs
-  try {
-    const url = config.url || ''
-    const isPublicProducts = /\/public\/products(\/?|$)/.test(url)
-    if (isPublicProducts) {
-      const stored = localStorage.getItem('selectedDevice')
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        const deviceId = parsed?.id
-        if (deviceId) {
-          // Do not override explicitly provided params
-          config.params = { ...(config.params || {}), device: deviceId }
-        }
-      }
-    }
-  } catch (e) {
-    console.warn('读取本地设备选择失败:', e)
+  if (/^\/public\/products(\/|$)/.test(config.url || '')) {
+    const deviceId = selectedDevice.value?.id ?? userStore.userInfo?.device?.id
+    if (deviceId) config.params = { device: deviceId, ...config.params }
   }
   return config
 })

@@ -111,13 +111,14 @@ import {
 import { useShopOptionsStore } from '@/store/shopOptions'
 import { useUserStore } from '@/store/user'
 import { buildSsoLoginUrl, buildSsoSignupUrl } from '@/utils/ssoRedirect'
+import { addLocaleToPath } from '@/store/locale'
 import { useI18n } from '@/i18n'
 import GarminInstallationSteps from '@/components/GarminInstallationSteps.vue'
 
 const router = useRouter()
 const store = useShopOptionsStore()
 const userStore = useUserStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const order = computed(() => store.order)
 const referenceId = computed(() => order.value?.referenceId)
 const productName = computed(() => order.value?.productName)
@@ -154,17 +155,17 @@ const getCurrencySymbol = (currency: string) => {
 
 onMounted(() => {
   if (!order.value) {
-    router.push('/')
+    router.push(addLocaleToPath('/', locale.value))
   }
 })
 
 function goHome() {
   store.reset()
-  router.push('/')
+  router.push(addLocaleToPath('/', locale.value))
 }
 
 function goToActivation() {
-  router.push('/activate')
+  router.push(addLocaleToPath('/activate', locale.value))
 }
 
 function goToInstallHelp() {
@@ -172,7 +173,7 @@ function goToInstallHelp() {
 }
 
 function goToPurchases() {
-  router.push('/user/purchase-records')
+  router.push(addLocaleToPath('/user/purchase-records', locale.value))
 }
 
 function goToRegister() {

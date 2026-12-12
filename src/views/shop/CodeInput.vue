@@ -13,7 +13,11 @@
           <label class="input-label" for="watch-code">{{ t('code.label') }}</label>
           <input 
             id="watch-code"
-            v-model="code" 
+            autofocus
+            v-model="code"
+            :readonly="loading"
+            :aria-invalid="Boolean(error)"
+            @paste="pasteCode"
             type="text" 
             inputmode="numeric"
             pattern="[0-9]*"
@@ -61,26 +65,19 @@
           </div>
         </div>
         
-        <div v-if="error" class="message error-message">
+        <div v-if="error" class="message error-message" role="alert">
           <el-icon class="message-icon" aria-hidden="true"><WarningFilled /></el-icon>
           <div class="message-text">{{ error }}
             <RouterLink v-if="showManageActivations" :to="localizedPath('/user/activation-records')" class="manage-activations">{{ t('activations.manage') }} →</RouterLink>
           </div>
         </div>
         
-        <div v-if="success" class="message success-message">
+        <div v-if="success" class="message success-message" role="status">
           <el-icon class="message-icon" aria-hidden="true"><CircleCheckFilled /></el-icon>
           <div class="message-text">{{ success }}</div>
         </div>
         
         <div class="button-group">
-          <div class="btn-with-note">
-            <button type="button" class="btn outline" @click="handleAlreadyPurchased">
-              <el-icon aria-hidden="true"><Lock /></el-icon>
-              <span>{{ t('code.alreadyPurchased') }}</span>
-            </button>
-            <div class="helper-note">{{ t('code.alreadyPurchasedHelp') }}</div>
-          </div>
           <div class="btn-with-note">
             <button type="submit" class="btn primary" :disabled="loading" :aria-busy="loading">
               <span v-if="loading" class="loading-spinner"></span>
@@ -89,16 +86,24 @@
             </button>
             <div class="helper-note">{{ t('code.continueHelp') }}</div>
           </div>
+          <div class="btn-with-note">
+            <button type="button" class="btn outline" :disabled="loading" @click="handleAlreadyPurchased">
+              <el-icon aria-hidden="true"><Lock /></el-icon>
+              <span>{{ t('code.alreadyPurchased') }}</span>
+            </button>
+            <div class="helper-note">{{ t('code.alreadyPurchasedHelp') }}</div>
+          </div>
         </div>
         
       </form>
+      <CodeAppDownloadModal />
     </div>
     <SmartwatchCodeHelpModal v-model="showCodeHelpModal" />
-    <CodeAppDownloadModal />
   </div>
 </template>
 
 <script setup lang="ts">
+import { pasteWatchCode } from '@/utils/watchCode'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { purchaseByCode, checkPurchaseByToken, continuePurchase } from '@/api/pay'
@@ -149,6 +154,7 @@ const handleAutoUnlock = (purchaseResult: CheckPurchaseResponse) => {
 }
 
 const handleContinue = async () => {
+  if (loading.value) return
   if (code.value.length !== 6) {
     error.value = t('code.errorLength')
     return
@@ -227,14 +233,17 @@ const clearMessages = () => {
 const handleInput = () => {
   code.value = code.value.replace(/\D/g, '').slice(0, 6)
   clearMessages()
-  
-  // 当输入6位数字时自动提交
-  // if (code.value.length === 6) {
-  //   // 添加短暂延迟，让用户看到输入完成
-  //   setTimeout(() => {
-  //     handleContinue()
-  //   }, 300)
-  // }
+}
+
+function pasteCode(event: ClipboardEvent) {
+  if (loading.value) return
+  pasteWatchCode(event, digits => {
+    clearMessages()
+    code.value = digits
+  }, () => {
+    clearMessages()
+    error.value = t('code.errorLength')
+  })
 }
 
 const handleAlreadyPurchased = () => {
@@ -269,10 +278,8 @@ onMounted(async () => {
       return
     }
     code.value = six
-    // 等待下一个 tick 确保 v-model 更新，再自动继续
-    setTimeout(() => {
-      handleContinue()
-    }, 100)
+    loading.value = false
+    await handleContinue()
   } catch (err) {
     console.error('continuePurchase failed', err)
     error.value = t('code.errorContinuePurchase')

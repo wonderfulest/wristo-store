@@ -1,7 +1,7 @@
 <template>
   <article
     class="product-card"
-    :class="{ 'has-admin-edit': canEditInStudio }"
+    :class="{ 'has-admin-edit': canEditInStudio, showcase }"
     role="button"
     tabindex="0"
     :aria-label="productAriaLabel"
@@ -27,7 +27,7 @@
     >
       <Icon icon="solar:star-bold" width="16" height="16" aria-hidden="true" />
     </div>
-    <div v-if="productBadges.length" class="product-badges" :aria-label="t('product.labelsAria')">
+    <div v-if="!showcase && productBadges.length" class="product-badges" :aria-label="t('product.labelsAria')">
       <span
         v-for="badge in productBadges"
         :key="badge.labelKey"
@@ -38,6 +38,8 @@
       </span>
     </div>
     <div class="product-img-wrap">
+      <img v-if="showcase && productImageUrl" class="tint" :src="productImageUrl" alt="" loading="lazy" />
+      <SaveFace v-if="showcase && product?.appId" :product="product" />
       <img
         v-if="productImageUrl"
         :src="productImageUrl"
@@ -49,8 +51,13 @@
     <div class="product-info">
       <div class="product-main-row">
         <div class="product-name">{{ localized(product || {}).name }}</div>
+      </div>
+      <div v-if="product?.appId" class="face-tools">
+        <span v-if="canBuyNow">${{ Number(product.price).toFixed(2) }}</span>
+        <span v-if="showcase && product.price === 0">{{ t('product.badge.free') }}</span>
+        <SaveFace v-if="!showcase" :product="product" />
         <button
-          v-if="canBuyNow"
+          v-if="canBuyNow && !showcase"
           class="buy-now"
           type="button"
           :title="t('product.buyNow')"
@@ -88,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import SaveFace from './SaveFace.vue'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { computed, onMounted, ref, watch } from 'vue'
@@ -108,6 +116,7 @@ import type { ProductStoreMetricsVO } from '@/types'
 
 const props = defineProps<{
   product: any
+  showcase?: boolean
   adminMetrics?: ProductStoreMetricsVO | null
   currentCategoryId?: number | null
   showAdminEdit?: boolean
@@ -204,6 +213,14 @@ watch(() => [props.product?.appId, props.adminMetrics, isAdmin.value], () => {
 </script>
 
 <style scoped>
+.face-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; color:#275c49; font-size:14px; font-weight:650; }
+.face-tools .save-face { margin-left:auto; }
+.product-info { container-type:inline-size; }
+@container (max-width: 135px) {
+  .face-tools > span { width:100%; }
+  .face-tools .save-face { margin:0; }
+}
+
 .product-card {
   position: relative;
   box-sizing: border-box;
@@ -517,4 +534,16 @@ watch(() => [props.product?.appId, props.adminMetrics, isAdmin.value], () => {
   }
 
 }
+.product-card.showcase { border:0; background:none; padding:0; box-shadow:none; border-radius:0; }
+.showcase .product-img-wrap { position:relative; isolation:isolate; border:0; background:#f8f8f7; border-radius:17px; box-shadow:none; }
+.showcase .tint { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(26px) saturate(1.7); transform:scale(1.4); opacity:.1; }
+.showcase .product-img { position:relative; width:79%; height:79%; box-shadow:0 6px 10px -3px #16201533,0 1px 3px #0001; }
+.showcase .save-face { position:absolute; right:0; top:0; z-index:2; margin:0; color:#252c28; background:radial-gradient(circle, #fffffff5 14px, transparent 15px); }
+.showcase .save-face[aria-pressed=true], .showcase .save-face:hover { color:#00775f; }
+.showcase .save-face :deep(svg) { width:16px; height:16px; }
+.showcase .product-info { padding:10px 1px 0; gap:4px; }
+.showcase .product-name { font-size:17px; letter-spacing:-.3px; font-weight:600; color:#181c1b; }
+.showcase .face-tools { font-size:15px; color:#606763; font-weight:450; line-height:1.2; }
+.showcase .product-activated-badge { left:8px; top:8px; right:auto; }
+@media(max-width:850px){ .showcase .product-name { font-size:15px; } .showcase .face-tools { font-size:14px; } }
 </style> 

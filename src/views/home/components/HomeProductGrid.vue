@@ -1,6 +1,14 @@
 <template>
   <section class="catalog-products" :aria-label="t('home.catalogTabs')">
     <div class="storefront-container">
+      <div class="catalog-shortcuts">
+        <button type="button" @click="categoryDialogVisible = true">{{ t('nav.categories') }}</button>
+        <WatchLibrary />
+        <button class="device-shortcut" type="button" @click="chooseDevice = true">
+          {{ selectedDevice?.displayName || user.userInfo?.device?.displayName || t('device.select') }}
+        </button>
+      </div>
+      <DeviceSelector v-model="chooseDevice" />
       <div class="catalog-products__toolbar">
         <div class="catalog-products__tabs" role="tablist" :aria-label="t('home.catalogTabs')">
           <button
@@ -17,17 +25,21 @@
             @keydown="onTabKeydown($event, option)"
           >{{ t(option === 'latest' ? 'home.catalogLatest' : 'home.catalogPopular') }}</button>
         </div>
-        <HomeVideoDialog />
+        <div class="explore-links">
+          <RouterLink :to="{ path: addLocaleToPath('/explore', locale), query: { view: 'personal' } }">{{ t('discover.personal') }}</RouterLink>
+          <RouterLink :to="addLocaleToPath('/explore', locale)">{{ t('discover.filters') }}</RouterLink>
+        </div>
       </div>
       <div id="catalog-products-panel" role="tabpanel" :aria-labelledby="`catalog-tab-${sort}`" :aria-busy="loading" tabindex="0">
         <ProductGridSkeleton v-if="loading" :count="8" class="catalog-products__grid" />
         <div v-else-if="error" class="catalog-products__state" role="status">
           <strong>{{ t('home.catalogErrorTitle') }}</strong>
           <span>{{ t('home.sectionUnavailable') }}</span>
+          <button type="button" class="catalog-products__more-button" @click="emit('retry-initial')">{{ t('home.loadMoreRetry') }}</button>
         </div>
         <div v-else-if="products.length" ref="productGrid" class="catalog-products__grid">
           <div v-for="(product, index) in products" :key="product.appId" :data-browse-position="index + 1">
-            <ProductCard :product="product" />
+            <ProductCard showcase :product="product" />
           </div>
         </div>
         <div v-else class="catalog-products__state" role="status">
@@ -61,6 +73,7 @@
         </div>
       </div>
     </div>
+    <div class="storefront-container"><HomeVideoDialog /></div>
     <HomeCategoryDialog v-model="categoryDialogVisible" />
   </section>
 </template>
@@ -68,7 +81,12 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { ProductBaseVO } from '@/types'
+import { addLocaleToPath } from '@/store/locale'
 import { useI18n } from '@/i18n'
+import WatchLibrary from '@/components/WatchLibrary.vue'
+import DeviceSelector from '@/components/DeviceSelector.vue'
+import { selectedDevice } from '@/composables/selectedDevice'
+import { useUserStore } from '@/store/user'
 import ProductCard from '@/components/ProductCard.vue'
 import HomeVideoDialog from './HomeVideoDialog.vue'
 import HomeCategoryDialog from './HomeCategoryDialog.vue'
@@ -88,9 +106,12 @@ const emit = defineEmits<{
   (event: 'update:sort', value: 'latest' | 'popular'): void
   (event: 'load-more'): void
   (event: 'retry'): void
+  (event: 'retry-initial'): void
   (event: 'reach-end'): void
 }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const chooseDevice = ref(false)
+const user = useUserStore()
 const sortOptions = ['latest', 'popular'] as const
 const onTabKeydown = (event: KeyboardEvent, current: typeof sortOptions[number]) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -143,7 +164,7 @@ const observeSentinel = async () => {
   observer.observe(loadMoreSentinel.value)
 }
 
-watch(() => [props.infiniteScrollEnabled, props.hasMore, props.loadingMore, props.loadMoreError, categoryDialogVisible.value], observeSentinel, { flush: 'post' })
+watch(() => [props.infiniteScrollEnabled, props.hasMore, props.loadingMore, props.loadMoreError, categoryDialogVisible.value], observeSentinel, { flush: 'post', immediate: true })
 onBeforeUnmount(() => observer?.disconnect())
 </script>
 
@@ -155,7 +176,7 @@ onBeforeUnmount(() => observer?.disconnect())
 .catalog-products__tab[aria-selected="true"] { color: var(--color-ink); }
 .catalog-products__tab[aria-selected="true"]::after { content: ''; position: absolute; bottom: 0; left: 0; width: 28px; height: 3px; border-radius: 2px; background: currentColor; }
 .catalog-products__tab:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
-.catalog-products__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 18px; }
+.catalog-products__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 18px; }
 .catalog-products__state { display: grid; gap: 6px; margin-top: 30px; padding: 34px; border: 1px solid var(--color-line); color: var(--color-muted); background: var(--color-surface); }
 .catalog-products__state strong { color: var(--color-ink); font-size: 1.1rem; }
 .catalog-products__more { display: flex; min-height: 72px; align-items: center; justify-content: center; padding-top: 28px; }
@@ -164,11 +185,29 @@ onBeforeUnmount(() => observer?.disconnect())
 .catalog-products__more-button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .catalog-products__more-status { color: var(--color-muted); font-size: 0.92rem; }
 .catalog-products__sentinel { width: 100%; height: 1px; }
+@media (max-width: 1150px) { .catalog-products__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 1024px) { .catalog-products__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .catalog-products__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .catalog-products__grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .catalog-products__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; } }
 @media (max-width: 600px) {
   .catalog-products__toolbar { gap: 8px; }
   .catalog-products__tabs { gap: 16px; flex-shrink: 0; }
 }
+.catalog-shortcuts { display:flex; gap:14px; align-items:center; margin-bottom:12px; flex-wrap:wrap; white-space:nowrap; }
+.catalog-shortcuts > button { font-weight:600; color:#294c3b; min-height:44px; background:none; border:0; cursor:pointer; padding:0 4px; }
+.catalog-shortcuts > button:hover { text-decoration:underline; }
+.device-shortcut { margin-left:auto; }
+@media (max-width:600px) {
+  .catalog-shortcuts { gap:0 6px; margin-bottom:6px; justify-content:space-between; }
+  .catalog-shortcuts :deep(button) { font-size:13px; padding-inline:1px; }
+  .catalog-shortcuts .device-shortcut { margin:0; max-width:100%; white-space:normal; }
+  .catalog-shortcuts :deep(.shelves) { gap:8px; }
+  .catalog-products__tab { font-size:19px; padding-bottom:8px; }
+  .catalog-products__grid { margin-top:10px; }
+}
+.catalog-products__toolbar { flex-wrap:wrap; }
+.explore-links { display:flex; gap:8px; align-items:center; }
+.explore-links a { display:flex; align-items:center; min-height:44px; color:#264e3e; text-decoration:none; font-weight:650; font-size:14px; padding:0 8px; }
+.explore-links a:last-child { border:1px solid #ccdace; border-radius:14px; }
+.explore-links a:hover { background:#e8f0e8; border-radius:14px; }
 </style>

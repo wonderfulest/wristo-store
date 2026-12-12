@@ -4,7 +4,7 @@
     @mouseenter="hovered = true; stop()" @mouseleave="hovered = false; start()" @focusin="focused = true; stop()" @focusout="onFocusOut">
     <div class="home-promotions__slides">
       <div id="home-promotion-christmas" :class="{ 'is-active': active === 'christmas' }" :inert="active !== 'christmas'" :aria-hidden="active !== 'christmas'" class="home-promotions__slide">
-        <a class="promotion promotion--christmas" href="https://www.wristo.io/categories/christmas" aria-label="Explore Wristo Christmas watch faces">
+        <a class="promotion promotion--christmas" :href="addLocaleToPath('/categories/christmas', locale.currentLocale)" aria-label="Explore Wristo Christmas watch faces">
           <div class="christmas-mobile-copy">
             <span>CHRISTMAS AT WRISTO</span>
             <h2>{{ locale.currentLocale === 'zh' ? '圣诞精选' : 'Merry Christmas' }}</h2>
@@ -106,7 +106,7 @@ onBeforeUnmount(stop)
 .home-promotions__slides { display: grid; }
 .home-promotions__slide { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity 450ms ease; }
 .home-promotions__slide.is-active { visibility: visible; opacity: 1; z-index: 1; }
-.promotion { position: relative; min-height: 340px; height: 100%; box-sizing: border-box; overflow: hidden; display: grid; grid-template-columns: 50% 50%; }
+.promotion { position: relative; min-height: 300px; height: 100%; box-sizing: border-box; overflow: hidden; display: grid; grid-template-columns: 50% 50%; }
 .promotion__copy { position: relative; z-index: 2; padding: 32px 0 42px 40px; align-self: center; }
 .promotion__eyebrow { display: block; font-size: 12px; font-weight: 750; letter-spacing: .2em; color: #123e33; }
 .promotion__eyebrow::after { content: ''; display: block; width: 64px; height: 2px; margin-top: 12px; background: #a77a30; }
@@ -153,28 +153,19 @@ onBeforeUnmount(stop)
 }
 @media (max-width: 600px) {
   .home-promotions { margin-top: 16px; border-radius: 22px; }
-  .promotion, .promotion--app { display: flex; flex-direction: column; min-height: 490px; }
-  /* Let the active slide determine mobile height instead of the tallest slide. */
-  .home-promotions__slide { display: none; }
-  .home-promotions__slide.is-active { display: block; }
-  .promotion--christmas { min-height: 0; height: auto; gap: 0; padding-bottom: 20px; text-decoration: none; background: #092c20; }
-  .christmas-mobile-copy { display: block; padding: 24px 20px 12px; text-align: center; }
-  .christmas-mobile-copy > span { color: #e7c88b; font-size: 10px; font-weight: 650; letter-spacing: .2em; }
-  .christmas-mobile-copy h2 { margin: 10px 0 8px; color: #fff4d9; font-family: var(--font-display); font-size: clamp(28px, 8vw, 36px); line-height: 1.15; letter-spacing: -.025em; }
-  .christmas-mobile-copy p { margin: 0; color: #e4dcc6; font-size: 13px; line-height: 1.5; }
-  .christmas-art { position: relative; display: block; width: 100%; height: clamp(210px, 62vw, 300px); overflow: hidden; }
-  .promotion--christmas img { object-position: 80% center; transform: scale(1.08); }
-  .christmas-mobile-cta { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 44px; margin: 16px 20px 0; padding: 0 18px; border: 1px solid #d7b66e; border-radius: 8px; color: #fff4d9; font-size: 14px; font-weight: 650; }
-  .promotion__copy { padding: 26px 24px 0; align-self: stretch; }
-  .promotion h1 { font-size: 34px; margin-top: 16px; }
-  .promotion h2 { font-size: 29px; margin-top: 16px; }
-  .promotion p { font-size: 14px; margin: 12px 0 16px; }
-  .promotion p.promotion__price { font-size: 23px; margin-bottom: 16px; }
-  .promotion__art { position: relative; inset: auto; height: 210px; width: 100%; margin-top: 12px; }
-  .promotion__art img { object-fit: contain; }
-  .promotion__art::after { background: linear-gradient(#f4edde, transparent 24%); }
-  .promotion__phone-stage { flex: 1; min-height: 240px; }
-  .promotion__phone { width: 196px; left: calc(50% - 98px); top: 24px; }
+  .promotion, .promotion--app { min-height:190px; grid-template-columns: 58% 42%; }
+  .promotion--christmas { flex-direction:column; text-decoration:none; }
+  .christmas-art { position:relative; display:block; width:100%; height:146px; }
+  .promotion--christmas img { transform:scale(1.04); }
+  .christmas-mobile-cta { display:flex; align-items:center; gap:12px; min-height:44px; color:#fff4d9; font-size:14px; font-weight:650; }
+  .promotion__copy { padding:16px; }
+  .promotion__eyebrow { font-size:10px; letter-spacing:.1em; }
+  .promotion__eyebrow::after, .promotion--app p, .promotion__phone-stage { display:none; }
+  .promotion h1, .promotion h2 { font-size:clamp(18px,5vw,24px); margin:8px 0; }
+  .promotion p.promotion__price { font-size:14px; margin-bottom:8px; }
+  .promotion__cta { font-size:13px; padding:10px; gap:6px; }
+  .promotion__art { inset:0 0 0 58%; }
+  .promotion--app { display:flex; justify-content:center; }
   .promotion--app :deep(.app-download-links) { flex-wrap: nowrap; gap: 8px; }
   .promotion--app :deep(.app-download-link) { flex: 1; min-width: 0; gap: 6px; padding: 8px; }
   .promotion--app :deep(.app-download-link strong) { font-size: 14px; }

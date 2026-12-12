@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="visible"
-    title="Select Your Device"
+    :title="t('device.select')"
     width="min(880px, 95vw)"
     append-to-body
     :before-close="handleClose"
@@ -32,6 +32,10 @@
           :key="device.displayKey"
           class="device-item"
           :class="{ selected: selectedDeviceKey === device.displayKey }"
+          role="button" tabindex="0"
+          :aria-pressed="selectedDeviceKey === device.displayKey"
+          @keydown.enter.prevent="selectDevice(device)"
+          @keydown.space.prevent="selectDevice(device)"
           @click="selectDevice(device)"
         >
           <div class="device-avatar">
@@ -54,22 +58,24 @@
         <p>No devices available</p>
       </div>
 
-      <!-- Auto Confirm Banner -->
-      <div v-if="countdown !== null" class="auto-confirm-banner">
-        <span>Auto-selecting in {{ countdown }}s…</span>
-      </div>
+      <el-button v-if="selectedDevice" class="confirm-device" type="primary" :loading="confirmLoading" @click="confirmSelection">
+        {{ t('device.select') }} · {{ selectedDevice.displayName }}
+      </el-button>
     </div>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, onBeforeUnmount } from 'vue'
+import { ref, watch, computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { useI18n } from '@/i18n'
 import { ElMessage } from 'element-plus'
 import { Loading, Check, Warning, Search } from '@element-plus/icons-vue'
 import { getDeviceList, getDeviceDetail } from '@/api/device'
 import { bindDevice } from '@/api/user'
 import { useUserStore } from '@/store/user'
 import { matchesDeviceSearch } from '@/utils/deviceSearch'
+import { selectedDevice as sharedDevice } from '@/composables/selectedDevice'
 import type { GarminDeviceBaseVO, GarminDeviceVO } from '@/api/device'
 
 interface Props {
@@ -84,6 +90,8 @@ interface Emits {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 const userStore = useUserStore()
+const route = useRoute()
+const { t } = useI18n()
 
 const visible = ref(false)
 const loading = ref(false)
@@ -92,9 +100,6 @@ const deviceList = ref<GarminDeviceBaseVO[]>([])
 const selectedDevice = ref<DisplayGarminDeviceBaseVO | null>(null)
 const selectedDeviceKey = computed(() => selectedDevice.value?.displayKey || null)
 const query = ref('')
-const countdown = ref<number | null>(null)
-let countdownTimer: number | null = null
-
 interface DisplayGarminDeviceBaseVO extends GarminDeviceBaseVO {
   displayKey: string
   originalDisplayName: string
@@ -125,8 +130,7 @@ watch(visible, (newValue) => {
   if (!newValue) {
     // Reset state when dialog closes
     selectedDevice.value = null
-    stopCountdown()
-    countdown.value = null
+    query.value = ''
   }
 })
 
@@ -146,13 +150,12 @@ const loadDeviceList = async () => {
 
 // Select device
 const selectDevice = (device: DisplayGarminDeviceBaseVO) => {
-  selectedDevice.value = device
-  startCountdown()
+  if (!confirmLoading.value) selectedDevice.value = device
 }
 
 // Confirm selection
 const confirmSelection = async () => {
-  if (!selectedDevice.value) return
+  if (!selectedDevice.value || confirmLoading.value) return
   
   confirmLoading.value = true
   try {
@@ -165,7 +168,9 @@ const confirmSelection = async () => {
     }
     
     // Save to localStorage
-    localStorage.setItem('selectedDevice', JSON.stringify(displayDeviceDetail))
+    sharedDevice.value = { ...displayDeviceDetail, deviceFamily: displayDeviceDetail.deviceFamily ?? null }
+    try { localStorage.setItem('selectedDevice', JSON.stringify(displayDeviceDetail)) }
+    catch { /* Keep the selection in memory when storage is disabled. */ }
 
     console.log('Device selected:', displayDeviceDetail)
     // If user is logged in, bind device on server side
@@ -189,10 +194,8 @@ const confirmSelection = async () => {
     handleClose()
     
     ElMessage.success('Device selected successfully')
-    // Refresh current page to apply device-dependent changes
-    setTimeout(() => {
-      window.location.reload()
-    }, 200)
+    const page = String(route.name).replace(/Localized$/, '')
+    if (!['home', 'product-detail', 'Explore', 'UserProfile'].includes(page)) window.location.reload()
   } catch (error) {
     console.error('Failed to get device details:', error)
     ElMessage.error('Failed to get device details')
@@ -203,30 +206,7 @@ const confirmSelection = async () => {
 
 // Handle dialog close
 const handleClose = () => {
-  stopCountdown()
-  countdown.value = null
   visible.value = false
-}
-
-function startCountdown() {
-  stopCountdown()
-  countdown.value = 3
-  countdownTimer = window.setInterval(async () => {
-    if (countdown.value === null) return
-    if (countdown.value <= 1) {
-      stopCountdown()
-      await confirmSelection()
-      return
-    }
-    countdown.value = (countdown.value || 0) - 1
-  }, 1000)
-}
-
-function stopCountdown() {
-  if (countdownTimer !== null) {
-    clearInterval(countdownTimer)
-    countdownTimer = null
-  }
 }
 
 function expandDeviceDisplayNames(device: GarminDeviceBaseVO): DisplayGarminDeviceBaseVO[] {
@@ -260,12 +240,12 @@ function inferDeviceDisplayPrefix(firstPart: string): string {
   return familyMatch?.[0] || ''
 }
 
-onBeforeUnmount(() => {
-  stopCountdown()
-})
+watch(query, () => { selectedDevice.value = null })
 </script>
 
 <style scoped>
+.confirm-device { min-height:44px; flex:none; white-space:normal; height:auto; }
+
 .device-selector-dialog :deep(.el-dialog) {
   width: min(1000px, 95vw) !important;
   max-width: 100vw !important;

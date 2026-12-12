@@ -1,4 +1,5 @@
 <template>
+  <button type="button" class="download-link" @click="visible = true">{{ t('appDownload.footerTitle') }}</button>
   <el-dialog
     v-model="visible"
     :title="t('appDownload.footerTitle')"
@@ -31,13 +32,13 @@ const downloads = useCompanionAppsStore()
 const visible = ref(false)
 const loading = ref(true)
 onMounted(async () => {
-  visible.value = true
   await downloads.load()
   loading.value = false
 })
 </script>
 
 <style scoped>
+.download-link { display:block; margin:14px auto 0; min-height:44px; border:0; background:none; color:#24624c; cursor:pointer; text-decoration:underline; }
 .download-content { text-align: center; padding: 12px 8px 4px; }
 .download-logo { display: block; margin: 0 auto 24px; }
 .download-content p { color: #5e706d; font-size: 15px; line-height: 1.7; margin: 0 0 24px; }

@@ -26,46 +26,20 @@
     />
     <template #footer>
       <div class="home-video-actions">
-        <el-checkbox v-model="neverOpen" @change="savePreference">
-          {{ t('homeVideo.neverOpen') }}
-        </el-checkbox>
         <a href="https://www.youtube.com/watch?v=9u_Xz9LCf1c" target="_blank" rel="noopener noreferrer">
           {{ t('homeVideo.youtube') }} ↗
         </a>
       </div>
-      <p v-if="storageError" class="home-video-error" role="status">{{ t('homeVideo.storageError') }}</p>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from '@/i18n'
 
 const { t } = useI18n()
-const preferenceKey = 'wristo:home-video:disabled'
 const visible = ref(false)
-const neverOpen = ref(false)
-const storageError = ref(false)
-
-function savePreference() {
-  try {
-    if (neverOpen.value) localStorage.setItem(preferenceKey, '1')
-    else localStorage.removeItem(preferenceKey)
-    storageError.value = false
-  } catch {
-    storageError.value = true
-  }
-}
-
-onMounted(() => {
-  try {
-    neverOpen.value = localStorage.getItem(preferenceKey) === '1'
-  } catch {
-    // An unavailable preference must not prevent opening or watching the video.
-  }
-  visible.value = !neverOpen.value
-})
 </script>
 
 <style scoped>
@@ -76,9 +50,6 @@ onMounted(() => {
 .home-video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #111; }
 .home-video-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; text-align: left; }
 .home-video-actions a { color: #294c3b; font-size: 14px; text-underline-offset: 3px; }
-.home-video-actions :deep(.el-checkbox) { height: auto; min-height: 32px; white-space: normal; }
-.home-video-actions :deep(.el-checkbox__label) { white-space: normal; }
-.home-video-error { text-align: left; color: #a33b26; font-size: 14px; margin: 8px 0 0; }
 </style>
 
 <style>

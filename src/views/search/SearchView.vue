@@ -20,6 +20,7 @@
           @submit="handleSubmit"
         />
 
+        <RouterLink class="outline-link" :to="localizedPath('/explore')">{{ t('discover.filters') }}</RouterLink>
         <a class="outline-link" href="#browse-tags">{{ locale.startsWith('zh') ? '按标签浏览' : 'Browse by tag' }}</a>
 
         <div class="hero-quick-row" :aria-label="t('search.popularAria')">

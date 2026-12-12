@@ -65,6 +65,11 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/explore',
+    name: 'Explore',
+    component: () => import('@/views/search/Explore.vue')
+  },
+  {
     path: '/search',
     name: 'Search',
     component: () => import('@/views/search/SearchView.vue'),
@@ -120,6 +125,12 @@ const baseRoutes: RouteRecordRaw[] = [
     path: '/premium',
     name: 'PremiumLegacy',
     redirect: redirectLegacyPremium,
+  },
+  {
+    path: '/upgrade',
+    name: 'BundleUpgrade',
+    component: () => import('@/views/shop/BundleUpgrade.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/purchase-options',

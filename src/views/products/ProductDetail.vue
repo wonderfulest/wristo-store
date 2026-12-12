@@ -31,7 +31,10 @@
       <!-- 右侧信息区 -->
       <div class="product-info-wrap">
         <aside class="product-purchase-panel">
-          <div class="product-eyebrow">GARMIN WATCH FACE <span v-if="product?.appId">#{{ product.appId }}</span></div>
+          <div class="product-eyebrow face-heading">
+            <span>GARMIN WATCH FACE <span v-if="product?.appId">#{{ product.appId }}</span></span>
+            <SaveFace v-if="product?.appId" :product="product" />
+          </div>
           <h1 class="product-title">{{ displayProduct?.name }}</h1>
         <div v-if="hasPremiumAccess" class="product-activated-panel">
           <div class="product-activated-icon" aria-hidden="true">
@@ -43,6 +46,15 @@
           </div>
         </div>
         <div v-else class="product-price">{{ productPriceLabel }}</div>
+        <button v-if="product?.devices?.length" type="button" class="device-check"
+          :class="{ unlisted: currentDevice && !selectedSupportedDevice }" @click="showDeviceSelector = true">
+          <span v-if="currentDevice">{{ currentDevice.displayName }} · {{ selectedSupportedDevice ? t('product.deviceSupported') : t('product.deviceMissing') }}</span>
+          <span v-else>{{ t('product.selectYourDevice') }}</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <a v-if="product?.garminStoreUrl?.trim()" :href="product.garminStoreUrl" @click="recordDownloadClick(product.appId).catch(() => {})" class="product-btn product-btn-install product-btn-install--mobile">
+          <el-icon class="btn-icon"><Download /></el-icon>{{ t('product.install') }}
+        </a>
         <ul v-if="visibleTags.length" class="product-tags" :aria-label="localeStore.currentLocale.startsWith('zh') ? '标签' : 'Tags'">
           <li v-for="tag in visibleTags" :key="tag.id">
             <router-link class="product-tag" :to="addLocaleToPath(`/explore/tag/${encodeURIComponent(tag.slug)}/popular`, localeStore.currentLocale)">
@@ -50,9 +62,6 @@
             </router-link>
           </li>
         </ul>
-        <a v-if="product?.garminStoreUrl?.trim()" :href="product.garminStoreUrl" @click="recordDownloadClick(product.appId).catch(() => {})" class="product-btn product-btn-install product-btn-install--mobile">
-          <el-icon class="btn-icon"><Download /></el-icon>{{ t('product.install') }}
-        </a>
         <dl v-if="productUpdatedLabel || product?.devices?.length" class="product-meta-list">
           <div v-if="productUpdatedLabel" class="product-meta-item">
             <dt>{{ t('product.lastUpdated') }}</dt>
@@ -76,7 +85,7 @@
         />
         <div class="product-purchase-actions">
         <button
-          v-if="product?.appId && !hasPremiumAccess"
+          v-if="product?.appId && product.price > 0 && !hasPremiumAccess"
           type="button"
           class="product-btn product-btn-buy"
           @click="handleBuyNow"
@@ -85,7 +94,7 @@
           <el-icon class="btn-icon"><CreditCard /></el-icon>
         </button>
         <button
-          v-if="isCartEnabled && product?.appId && !hasPremiumAccess"
+          v-if="isCartEnabled && product?.appId && product.price > 0 && !hasPremiumAccess"
           type="button"
           class="product-btn product-btn-cart"
           :class="{ active: isInCart }"
@@ -209,7 +218,7 @@
           </button>
           </div>
         </details>
-        <DeviceSelector v-model="showDeviceSelector" @device-selected="onDeviceSelected" />
+        <DeviceSelector v-model="showDeviceSelector" />
         <div class="unlock-section">
           <button class="product-btn product-btn-unlock" @click="handleUnlock">
             {{ t('product.unlockTrial') }} <el-icon class="btn-icon"><Lock /></el-icon>
@@ -224,8 +233,8 @@
     </div>
     <DesignerProductsFeed v-if="product?.appId && product.ownerId" :app-id="product.appId" :owner-id="product.ownerId" />
     <MobileProductActionBar
-      :visible="Boolean(product?.appId)"
-      :show-price="false"
+      :visible="mobileActionState.visible"
+      :show-price="Boolean(mobilePriceLabel)"
       :price-label="mobilePriceLabel"
       :primary-label="mobilePrimaryLabel"
       :primary-disabled="false"
@@ -240,7 +249,7 @@
 import { recordDownloadClick } from '@/api/download-clicks'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
-import { ref, onMounted, nextTick, computed, watch } from 'vue'
+import { ref, nextTick, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -258,7 +267,6 @@ import { useCartStore } from '@/store/cart'
 import { useUserStore } from '@/store/user'
 import { recordDownloadReward } from '@/api/userRewards'
 import type {
-  GarminDeviceBaseVO,
   ProductStoreMetricsVO,
   ProductVO,
 } from '@/types'
@@ -296,7 +304,9 @@ const { isAdmin } = useCountDisplay()
 const product = ref<ProductVO | null>(null)
 const displayProduct = computed(() => product.value ? localized(product.value) : null)
 const adminMetrics = ref<ProductStoreMetricsVO | null>(null)
-const localSelectedDevice = ref<GarminDeviceBaseVO | null>(null)
+import { selectedDevice as localSelectedDevice } from '@/composables/selectedDevice'
+import { rememberFace } from '@/composables/watchLibrary'
+import SaveFace from '@/components/SaveFace.vue'
 const showDeviceSelector = ref(false)
 const isProductDescriptionExpanded = ref(false)
 // const templateText = ref('your heart beat is {{hr}}, today walk {{steps}} steps.')
@@ -315,13 +325,13 @@ const hasPremiumAccess = computed(() => hasPremiumEntitlement(userStore.userInfo
 const canShowBundleEntries = computed(() => hasBundleStoreEntryAccess(userStore.userInfo))
 const mobileActionState = computed(() => resolveMobileProductActionState({
   appId: product.value?.appId,
-  hasEntitlement: hasPremiumAccess.value,
+  hasEntitlement: hasPremiumAccess.value || product.value?.price === 0,
   garminStoreUrl: product.value?.garminStoreUrl,
   cartEnabled: isCartEnabled,
   isInCart: isInCart.value,
 }))
 const productPriceLabel = computed(() =>
-  product.value?.price === 0
+  product.value?.price == null ? '' : product.value.price === 0
     ? t('product.badge.free')
     : `$${product.value?.price?.toFixed(2) ?? '0.00'}`,
 )
@@ -332,7 +342,7 @@ const mobilePriceLabel = computed(() =>
 )
 const mobilePrimaryLabel = computed(() =>
   mobileActionState.value.primaryAction === 'download'
-    ? t('product.websiteOption')
+    ? t('product.install')
     : mobileActionState.value.primaryAction === 'buy'
       ? t('product.buyNow')
       : '',
@@ -408,12 +418,11 @@ const mobilePrimaryAction = () => {
 }
 
 const handleUnlock = () => {
-  console.log(product.value)
-  router.push('/code')
+  router.push(addLocaleToPath('/code', localeStore.currentLocale))
 }
 
 const handleAlreadyPurchased = () => {
-  router.push('/activate')
+  router.push(addLocaleToPath('/activate', localeStore.currentLocale))
 }
 
 const handleCustomizeInStudio = () => {
@@ -493,21 +502,6 @@ const productUpdatedLabel = computed(() => {
     day: 'numeric',
   }).format(date)
 })
-
-const loadSelectedDeviceFromStorage = () => {
-  try {
-    const stored = localStorage.getItem('selectedDevice')
-    localSelectedDevice.value = stored ? JSON.parse(stored) : null
-  } catch (error) {
-    console.warn('Failed to load selected device:', error)
-    localSelectedDevice.value = null
-  }
-}
-
-const onDeviceSelected = (device: GarminDeviceBaseVO) => {
-  localSelectedDevice.value = device
-  showDeviceSelector.value = false
-}
 
 const visibleTags = computed(() => (product.value?.tags || [])
   .filter((tag) => tag.status === 1 && tag.name?.trim() && tag.slug?.trim())
@@ -807,6 +801,7 @@ const {
   fetchProduct: (productId) => productStore.getProductDetail(productId),
   commitProduct: (productDetail) => {
     product.value = productDetail
+    rememberFace('recent', productDetail)
   },
   getCurrentAppId: () => product.value?.appId ?? null,
   loadDownstream: async (context) => {
@@ -835,9 +830,7 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   if (product.value) applySeo(productSeo(localized(product.value), route.path))
 })
 
-onMounted(() => {
-  loadSelectedDeviceFromStorage()
-})
+
 </script>
 
 <style scoped>
@@ -1891,9 +1884,12 @@ onMounted(() => {
   .product-eyebrow { font-size: 10px; letter-spacing: 1.3px; margin-bottom: 12px; }
   .product-tags { margin-top: 18px; gap: 8px; }
   .product-tag { padding: 5px 12px; background: #efeeeb; font-size: 13px; }
-  .product-btn-install--mobile { display: flex; gap: 10px; height: 48px; margin: 20px 0 0; border: 1px solid var(--color-brand); border-radius: 12px; color: var(--color-brand); background: transparent; font-size: 1rem; box-shadow: none; }
+  .product-btn-install--mobile { display: flex; gap: 10px; height: 48px; margin: 0; border: 1px solid var(--color-brand); border-radius: 12px; color: var(--color-brand); background: transparent; font-size: 1rem; box-shadow: none; }
   .product-btn-install--mobile .btn-icon { margin: 0; }
   .product-purchase-actions { display: none; }
   .product-activated-panel { margin-top: 16px; }
 }
+.face-heading, .device-check { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.device-check { width:100%; margin:12px 0; background:#eaf4ed; color:#22583b; padding:10px 14px; border-radius:12px; min-height:44px; border:0; text-align:left; font-size:14px; cursor:pointer; }
+.device-check.unlisted { background:#fff2da; color:#7e480c; }
 </style> 
