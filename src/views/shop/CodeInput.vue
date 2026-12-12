@@ -2,6 +2,11 @@
   <div class="code-input-page">
     <div class="content-container">
       <img class="code-logo" src="https://cdn.wristo.io/brands/wristo-logo/svg/wristo-logo-horizontal.svg" alt="Wristo" />
+      <section v-if="downloads.hasLinks" class="download-panel" aria-labelledby="download-title">
+        <h2 id="download-title">{{ t('appDownload.footerTitle') }}</h2>
+        <p>{{ t('appDownload.codeDescription') }}</p>
+        <AppDownloadLinks compact />
+      </section>
       <div class="header-section">
         <p class="eyebrow">{{ t('code.eyebrow') }}</p>
         <h1 class="title">{{ t('code.title') }}</h1>
@@ -13,7 +18,6 @@
           <label class="input-label" for="watch-code">{{ t('code.label') }}</label>
           <input 
             id="watch-code"
-            autofocus
             v-model="code"
             :readonly="loading"
             :aria-invalid="Boolean(error)"
@@ -96,7 +100,6 @@
         </div>
         
       </form>
-      <CodeAppDownloadModal />
     </div>
     <SmartwatchCodeHelpModal v-model="showCodeHelpModal" />
   </div>
@@ -113,7 +116,8 @@ import { useUserStore } from '@/store/user'
 import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import { useI18n } from '@/i18n'
 import SmartwatchCodeHelpModal from '@/components/SmartwatchCodeHelpModal.vue'
-import CodeAppDownloadModal from '@/components/CodeAppDownloadModal.vue'
+import AppDownloadLinks from '@/components/AppDownloadLinks.vue'
+import { useCompanionAppsStore } from '@/store/companionApps'
 import type { PurchaseData } from '@/types/purchase'
 import type { CheckPurchaseResponse } from '@/types/purchase-check'
 import { ArrowRight, CircleCheckFilled, Lock, WarningFilled } from '@element-plus/icons-vue'
@@ -255,7 +259,9 @@ const handleLearnMore = () => {
 }
 
 // 如果 URL 中带有 _ptxn，则请求后端获取 6 位代码并自动继续
+const downloads = useCompanionAppsStore()
 onMounted(async () => {
+  void downloads.load()
   const initialCode = route.query.code as string | undefined
   if (initialCode) {
     const six = (initialCode || '').toString().replace(/\D/g, '').slice(0, 6)
@@ -1446,5 +1452,31 @@ onMounted(async () => {
     font-size: 0.9rem;
     padding: 11px 10px;
   }
+}
+
+.download-panel {
+  padding: 16px 10px;
+  text-align: center;
+  background: #edf7f4;
+  border-radius: 16px;
+}
+
+.download-panel h2 {
+  margin: 0;
+  color: #104b46;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.download-panel p {
+  margin: 6px auto 14px;
+  max-width: 38ch;
+  color: #405c59;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.download-panel :deep(.app-download-links) {
+  justify-content: center;
 }
 </style>
