@@ -1,7 +1,7 @@
 <template>
   <main class="purchase-options commerce-page">
     <!-- <Logo /> -->
-    <h1 class="title">{{ t('purchase.title') }}</h1>
+    <h1 class="title">{{ product?.gameKey ? localized(product).name : t('purchase.title') }}</h1>
     <p v-if="bundles[0]?.appCount" class="desc">{{ t('purchase.desc') }}</p>
 
     <div
@@ -146,7 +146,7 @@ const product = computed<ProductVO | null>(() => {
   return baseProduct as ProductVO
 })
 const bundles = computed(() => {
-  if (hasPremiumAccess.value) return []
+  if (product.value?.gameKey || hasPremiumAccess.value) return []
 
   const bundlesList = (isCodePurchaseEntry.value && purchaseData.value?.bundles && purchaseData.value.bundles.length > 0)
     ? purchaseData.value.bundles
@@ -508,7 +508,7 @@ const scrollToBundleSubscriptionCard = async () => {
 }
 
 const loadBundlesForCurrentEntry = () => {
-  if (hasPremiumAccess.value) {
+  if (product.value?.gameKey || hasPremiumAccess.value) {
     bundlesFromApi.value = []
     return
   }

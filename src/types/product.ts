@@ -63,6 +63,7 @@ export interface GarminDeviceBaseVO {
 }
 
 export interface ProductBaseVO {
+  gameKey?: string | null
   appLanguage?: string | null
   appId: number
   name: string
@@ -94,6 +95,7 @@ export interface ProductTagVO {
 }
 
 export interface ProductVO {
+  gameKey?: string | null
   ownerId?: number | null
   appLanguage?: string | null
   bannerImageUrl?: string | null
