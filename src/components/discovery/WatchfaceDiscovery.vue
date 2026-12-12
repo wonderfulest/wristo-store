@@ -10,7 +10,7 @@
       <div class="entry-action"><button type="button" class="primary" @click="open">Find My Style <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M7 7h10v10" /></svg></button><span>Pick. Like. Make it yours.</span></div>
     </div>
   </section>
-  <el-dialog v-model="visible" title="Find Your Style" width="min(480px, calc(100vw - 24px))" align-center :close-on-click-modal="false" class="discovery-dialog">
+  <WristoDialog sheet v-model="visible" title="Find Your Style" width="min(480px, calc(100vw - 24px))" :close-on-click-modal="false" class="discovery-dialog">
     <template #header><div class="dialog-heading"><span class="eyebrow">Your personal edit</span><h2>Find Your Style</h2></div></template>
     <div class="discovery-content"
       @pointerdown.capture="navigationGesture.start"
@@ -49,15 +49,15 @@
         <nav class="secondary" aria-label="Selection actions"><button type="button" :disabled="!history.length || saving" @click="undo"><Icon icon="lucide:undo-2" width="17" />Undo</button><button v-if="current && !showLikes && !loading" type="button" :disabled="saving" @click="choose(null)">Skip <span aria-hidden="true">→</span></button><button v-if="showLikes" type="button" @click="showLikes = false">Back to Cards</button><button v-else type="button" :disabled="saving" @click="showLikes = true"><Icon icon="lucide:heart" width="17" />Likes <span class="count">{{ likeCount }}</span></button></nav>
       </template>
     </div>
-  </el-dialog>
+  </WristoDialog>
   <DeviceSelector v-model="showDevices" @device-selected="selectDevice" />
 </template>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { computed, nextTick, ref, watch } from 'vue'
-import { ElDialog } from 'element-plus'
 import { Icon } from '@iconify/vue'
 import DeviceSelector from '@/components/DeviceSelector.vue'
 import { useUserStore } from '@/store/user'
@@ -174,9 +174,6 @@ h3 { margin:0; color:#293f31; font-size:24px; font-weight:600; letter-spacing:-.
 @media(max-width:600px) { .face-image { width:min(100%,240px); }.discovery-card { padding:14px 14px 19px; }.card-caption h3 { font-size:22px; }.storage-note { margin-bottom:12px; }.device-pill { margin-bottom:14px; } }
 </style>
 <style>
-.el-dialog.discovery-dialog { padding:26px; border-radius:28px; height:min(820px, calc(100svh - 24px)); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 90px #1c312b26; }
+.el-dialog.discovery-dialog { height: min(820px, 85dvh); }
 .discovery-dialog .el-dialog__body { flex:1; min-height:0; overflow-y:auto; }
-.discovery-dialog .el-dialog__header { flex-shrink:0; padding:0 30px 12px 0; margin:0; }
-.discovery-dialog .el-dialog__headerbtn { top:17px; right:16px; }
-@media(max-width:600px) { .el-dialog.discovery-dialog { padding:22px 18px 16px; }.discovery-dialog .el-dialog__headerbtn { top:12px; right:10px; } }
 </style>

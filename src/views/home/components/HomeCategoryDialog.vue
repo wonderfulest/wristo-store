@@ -1,11 +1,9 @@
 <template>
-  <el-dialog
+  <WristoDialog sheet
     v-model="visible"
     class="home-category-dialog"
     :title="t('home.categoryPromptTitle')"
-    width="min(760px, calc(100vw - 32px))"
-    align-center
-    append-to-body
+    width="min(680px, calc(100vw - 32px))"
     @open="loadCategories"
   >
     <p class="category-prompt-description">{{ t('home.categoryPromptDescription') }}</p>
@@ -30,10 +28,11 @@
     <template #footer>
       <el-button @click="visible = false">{{ t('home.categoryPromptContinue') }}</el-button>
     </template>
-  </el-dialog>
+  </WristoDialog>
 </template>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref } from 'vue'
 import { getSeries } from '@/api/product'
 import type { Series } from '@/types'
@@ -71,10 +70,4 @@ async function loadCategories() {
 .category-prompt-card img { width: 100px; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
 .category-prompt-placeholder { display: grid; place-items: center; width: 100px; max-width: 100%; aspect-ratio: 1; background: #e4e9df; border-radius: 50%; font-size: 36px; }
 @media (max-width: 600px) { .category-prompt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-</style>
-
-<style>
-.el-dialog.home-category-dialog { padding: 24px; border-radius: 20px; background: #f7f8f5; }
-.home-category-dialog .el-dialog__body { max-height: 60dvh; overflow-y: auto; }
-@media (max-width: 600px) { .el-dialog.home-category-dialog { padding: 16px; } }
 </style>

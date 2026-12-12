@@ -13,6 +13,7 @@ let previous: {
 </script>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { computed, ref, watch, onBeforeUnmount, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { getProductsByCategory, getProductRecommendations, getProductTagTree, getProductsByTag, type ProductTagTreeNode } from '@/api/product'
@@ -260,7 +261,7 @@ onBeforeUnmount(() => version++)
         </div>
       </template>
     </el-drawer>
-    <el-dialog v-model="collections" append-to-body width="min(520px,94vw)" :title="t('shopUI.collections')">
+    <WristoDialog sheet v-model="collections" width="min(520px,94vw)" :title="t('shopUI.collections')">
       <div class="collection-list">
         <button @click="apply({...filters,category:'whole'})">{{ t('discover.all') }}</button>
         <button v-for="item in categories" :key="item.id" @click="apply({...filters,category:item.slug})">{{ item.name }}</button>
@@ -271,7 +272,7 @@ onBeforeUnmount(() => version++)
           </button>
         </template>
       </div>
-    </el-dialog>
+    </WristoDialog>
     <DeviceSelector v-model="selecting"/>
   </section>
 </template>

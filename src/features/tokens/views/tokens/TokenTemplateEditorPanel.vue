@@ -556,9 +556,9 @@ const insertToken = (code: string) => {
   margin-top: 10px;
   padding: 12px;
   border: 1px solid var(--studio-primary-border);
-  border-radius: var(--studio-radius-md);
-  background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-sm);
+  border-radius: 16px;
+  background: var(--dialog-bg);
+  box-shadow: 0 4px 16px #0d18140f;
 }
 .token-format-editor-empty {
   margin: 0;

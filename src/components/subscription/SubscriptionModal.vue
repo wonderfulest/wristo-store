@@ -1,23 +1,11 @@
 <template>
-  <el-dialog
+  <WristoDialog sheet
     v-model="visible"
-    :show-close="false"
-    :close-on-click-modal="false"
-    :close-on-press-escape="false"
-    :fullscreen="isMobile"
-    :class="['subscription-modal', { 'is-mobile': isMobile }]"
+    title="Unlock Premium Access"
+    width="520px"
+    class="subscription-modal"
     @closed="handleClosed"
   >
-    <!-- Header -->
-    <template #header>
-      <div class="modal-header">
-        <h3 class="modal-title">Unlock Premium Access</h3>
-        <button class="close-button" @click="closeModal">
-          <el-icon><Close /></el-icon>
-        </button>
-      </div>
-    </template>
-    
     <!-- Content -->
     <div class="modal-content">
       <SubscriptionCard @subscribe="handleSubscribe" />
@@ -54,12 +42,13 @@
       @success="handleSubscriptionSuccess"
       @cancel="handleSubscriptionCancel"
     />
-  </el-dialog>
+  </WristoDialog>
 </template>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { Close, Lock } from '@element-plus/icons-vue';
+import { Lock } from '@element-plus/icons-vue';
 import SubscriptionCard from './SubscriptionCard.vue';
 import SubscriptionCheckoutModal from './SubscriptionCheckoutModal.vue';
 
@@ -145,122 +134,24 @@ const handleClosed = () => {
   emit('cancel');
 };
 
-// Handle click outside to close
-const handleClickOutside = (event: MouseEvent) => {
-  const target = event.target as HTMLElement;
-  if (visible.value && !target.closest('.el-dialog')) {
-    closeModal();
-  }
-};
-
-// Lifecycle hooks
+const openModal = () => { visible.value = true }
+let trigger: Element | null = null
 onMounted(() => {
-  checkIfMobile();
-  window.addEventListener('resize', checkIfMobile);
-  document.addEventListener('click', handleClickOutside);
-  
-  // Add click handler to trigger element if specified
+  checkIfMobile()
+  window.addEventListener('resize', checkIfMobile)
   if (props.triggerElement) {
-    const trigger = document.querySelector(props.triggerElement);
-    if (trigger) {
-      trigger.addEventListener('click', () => {
-        visible.value = true;
-      });
-    }
+    trigger = document.querySelector(props.triggerElement)
+    trigger?.addEventListener('click', openModal)
   }
-});
+})
 
 onUnmounted(() => {
-  window.removeEventListener('resize', checkIfMobile);
-  document.removeEventListener('click', handleClickOutside);
-  
-  // Clean up event listener for trigger element
-  if (props.triggerElement) {
-    const trigger = document.querySelector(props.triggerElement);
-    if (trigger) {
-      trigger.removeEventListener('click', () => {
-        visible.value = true;
-      });
-    }
-  }
-});
+  window.removeEventListener('resize', checkIfMobile)
+  trigger?.removeEventListener('click', openModal)
+})
 </script>
 
 <style scoped>
-/* Modal Overrides */
-:deep(.el-dialog) {
-  border-radius: 12px;
-  max-width: 520px;
-  width: 90%;
-  margin: 20px auto;
-  overflow: hidden;
-  box-shadow: 0 10px 60px rgba(0, 0, 0, 0.1);
-  background: #fff;
-}
-
-:deep(.el-dialog__header) {
-  padding: 0;
-  margin-right: 0;
-}
-
-:deep(.el-dialog__body) {
-  padding: 0;
-}
-
-:deep(.el-dialog__footer) {
-  padding: 16px 24px 24px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-/* Mobile Styles */
-:deep(.el-dialog.is-fullscreen) {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border-radius: 0;
-  max-width: none;
-}
-
-/* Header */
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 24px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.modal-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #1d1d1f;
-  margin: 0;
-  font-family: 'SF Pro Display', -apple-system, sans-serif;
-}
-
-.close-button {
-  background: none;
-  border: none;
-  padding: 8px;
-  margin: -8px;
-  cursor: pointer;
-  color: #86868b;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s ease;
-}
-
-.close-button:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-/* Content */
-.modal-content {
-  padding: 0 24px 24px;
-}
-
 /* Features Grid */
 .features-grid {
   margin: 24px 0;
@@ -274,7 +165,7 @@ onUnmounted(() => {
   align-items: flex-start;
   gap: 12px;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   transition: background-color 0.2s ease;
 }
 
@@ -285,7 +176,7 @@ onUnmounted(() => {
 .feature-icon {
   width: 24px;
   height: 24px;
-  color: #0071e3;
+  color: var(--dialog-primary);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -297,13 +188,13 @@ onUnmounted(() => {
 .feature-title {
   font-size: 15px;
   font-weight: 600;
-  color: #1d1d1f;
+  color: var(--color-ink);
   margin: 0 0 4px 0;
 }
 
 .feature-description {
   font-size: 13px;
-  color: #86868b;
+  color: var(--color-muted);
   margin: 0;
   line-height: 1.4;
 }
@@ -315,7 +206,7 @@ onUnmounted(() => {
   justify-content: center;
   gap: 6px;
   font-size: 12px;
-  color: #86868b;
+  color: var(--color-muted);
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid rgba(0, 0, 0, 0.06);
@@ -329,65 +220,25 @@ onUnmounted(() => {
 .secondary-button {
   width: 100%;
   background: #f5f5f7;
-  color: #1d1d1f;
+  color: var(--color-ink);
   border: none;
   padding: 12px 24px;
   font-size: 15px;
   font-weight: 500;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'SF Pro Text', -apple-system, sans-serif;
+  font-family: var(--font-body);
 }
 
 .secondary-button:hover {
   background: #e5e5ea;
 }
 
-/* Mobile specific styles */
-@media (max-width: 768px) {
-  .modal-content {
-    padding: 0 16px 20px;
-  }
-  
-  .modal-header {
-    padding: 16px;
-    position: sticky;
-    top: 0;
-    background: white;
-    z-index: 10;
-  }
-  
-  .features-grid {
-    margin: 16px 0;
-  }
-  
-  .feature-item {
-    padding: 10px;
-  }
-  
-  .security-note {
-    margin-top: 16px;
-    padding-top: 12px;
-  }
-}
 
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-:deep(.el-dialog) {
-  animation: slideUp 0.3s ease-out forwards;
-}
-
-:deep(.el-overlay) {
-  animation: fadeIn 0.3s ease-out forwards;
+.modal-content :deep(.subscription-button),
+.modal-content :deep(.subscription-card__badge) {
+  background: var(--dialog-primary);
+  box-shadow: none;
 }
 </style>

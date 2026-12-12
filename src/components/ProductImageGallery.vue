@@ -70,9 +70,6 @@
       </template>
     </div>
 
-    <div v-if="mobileRefined && availableItems.length > 1" class="product-gallery__pagination" aria-hidden="true">
-      <span v-for="item in availableItems" :key="item.key" :class="{ active: item.url === selectedUrl }"></span>
-    </div>
     <div
       v-if="editable || availableItems.length > 1"
       class="product-gallery__thumbnails"
@@ -238,9 +235,21 @@ const addImagesLabel = computed(() =>
   resolveAddImagesLabel(props.uploading, props.canAddImages),
 )
 
-const galleryItems = computed(() =>
-  createProductGalleryItems(props.images, props.fallbackImageUrl, props.productName),
-)
+const galleryItems = computed(() => {
+  if (!props.mobileRefined) {
+    return createProductGalleryItems(props.images, props.fallbackImageUrl, props.productName)
+  }
+  const images = [...props.images]
+  const hero = images.findIndex(image => image.fileName?.toLowerCase() === 'hero_venu3s.png')
+  if (hero > 0) images.unshift(...images.splice(hero, 1))
+  const items = createProductGalleryItems(images, null, props.productName)
+  const fallback = props.fallbackImageUrl
+  if (fallback && !items.some(item => item.url === fallback || item.downloadUrl === fallback)
+      && !images.some(image => image.fileName === 'hero_raw.png' && (image.imageUrl || image.previewUrl))) {
+    items.push(...createProductGalleryItems([], fallback, props.productName))
+  }
+  return items
+})
 
 const availableItems = computed(() =>
   resolveAvailableGalleryItems(galleryItems.value, failedUrls.value),
@@ -805,27 +814,50 @@ watch(
   }
 }
 /* Opt-in mobile gallery; desktop and management surfaces retain their layout. */
-.product-gallery__expand, .product-gallery__counter, .product-gallery__pagination { display: none; }
-@media (max-width: 900px) {
-  .product-gallery--mobile-refined { gap: 12px; }
-  .product-gallery--mobile-refined .product-gallery__carousel-button { display: none; }
-  .product-gallery--mobile-refined .product-gallery__expand {
-    position: absolute; top: 8px; right: 8px; z-index: 3; display: grid; place-items: center;
-    width: 44px; height: 44px; border: 0; border-radius: 12px; color: #25312e;
-    background: transparent; cursor: zoom-in;
-  }
-  .product-gallery--mobile-refined .product-gallery__counter {
-    position: absolute; right: 12px; bottom: 12px; z-index: 3; display: block;
-    padding: 4px 12px; border-radius: 999px; background: rgb(255 255 255 / 88%);
-    color: #29312e; font-size: 12px; font-variant-numeric: tabular-nums;
-  }
-  .product-gallery--mobile-refined .product-gallery__pagination {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px; padding: 2px 0;
-  }
-  .product-gallery__pagination span { width: 5px; height: 5px; border-radius: 999px; background: #d1d2cf; }
-  .product-gallery__pagination span.active { width: 20px; background: #087f75; }
-  .product-gallery--mobile-refined .product-gallery__thumbnail--active {
-    border-color: #087f75; box-shadow: inset 0 0 0 1px #087f75; background: #fff;
-  }
+
+.product-gallery--mobile-refined {
+  --rail-gap: 12px;
+  --control: 40px;
+  --gallery-accent: #076b53;
+  gap: 16px;
+}
+.product-gallery--mobile-refined .product-gallery__stage {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:'image';
+  grid-template-rows:minmax(0,1fr);
+  aspect-ratio:1.16;
+  border-radius:24px;
+  background:radial-gradient(ellipse at 60% 38%,#fffaf6,transparent 62%),linear-gradient(135deg,#f7ede9,#efdbd4);
+}
+.product-gallery--mobile-refined .product-gallery__watchface {
+  height:100%; aspect-ratio:auto; border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+.product-gallery--mobile-refined .product-gallery__watchface--circle { mix-blend-mode:multiply; }
+.product-gallery--mobile-refined .product-gallery__watchface::after { display:none; }
+.product-gallery--mobile-refined :deep(.el-image__inner) { filter:none; }
+.product-gallery--mobile-refined .product-gallery__carousel-button,
+.product-gallery__expand {
+  position:absolute; z-index:4; display:grid; place-items:center; width:var(--control); height:var(--control);
+  border:0; border-radius:999px; color:#202422; background:#ffffffdf; cursor:pointer; box-shadow:none;
+}
+.product-gallery--mobile-refined .product-gallery__carousel-button { grid-area:auto; top:50%; transform:translateY(-50%); }
+.product-gallery--mobile-refined .product-gallery__carousel-button--previous { left:3%; }
+.product-gallery--mobile-refined .product-gallery__carousel-button--next { right:3%; }
+.product-gallery__expand { right:3%; bottom:3%; }
+.product-gallery__counter { position:absolute; bottom:4%; left:3%; z-index:3; font-size:12px; letter-spacing:2px; color:#202422; padding:4px 8px; background:#ffffffad; border-radius:14px; pointer-events:none; }
+.product-gallery--mobile-refined .product-gallery__thumbnails {
+  padding:0; gap:var(--rail-gap); border:0; box-shadow:none; background:transparent; scrollbar-width:none;
+}
+.product-gallery--mobile-refined .product-gallery__thumbnail-item { flex:0 0 calc((100% - 6 * var(--rail-gap)) / 7); }
+.product-gallery--mobile-refined .product-gallery__thumbnail { width:100%; height:auto; aspect-ratio:1; padding:0; border-radius:13px; background:#f6f4f2; }
+.product-gallery--mobile-refined .product-gallery__thumbnail img { border-radius:0; object-fit:cover; }
+.product-gallery--mobile-refined .product-gallery__thumbnail--active { border-color:#076b53; box-shadow:none; }
+@media (max-width:900px) {
+  .product-gallery--mobile-refined { --rail-gap:8px; --control:34px; gap:10px; }
+  .product-gallery--mobile-refined .product-gallery__stage { border-radius:18px; }
+  .product-gallery--mobile-refined .product-gallery__thumbnail-item { flex-basis:15%; }
 }
 </style>

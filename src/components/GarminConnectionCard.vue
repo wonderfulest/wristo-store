@@ -64,7 +64,7 @@ async function disconnect() {
   try {
     try {
       await ElMessageBox.confirm('解绑将删除 Wristo 中已同步的 Garmin 运动与健康数据，并撤销 Garmin 授权。确认解绑？', '解绑 Garmin', {
-        confirmButtonText: '确认解绑', cancelButtonText: '取消', type: 'warning',
+        confirmButtonText: '确认解绑', cancelButtonText: '取消', confirmButtonClass: 'is-destructive', type: 'warning',
       })
     } catch { return }
     error.value = ''

@@ -1,11 +1,9 @@
 <template>
-  <el-dialog
+  <WristoDialog
     v-model="visible"
     class="studio-promo-dialog"
     title="WRISTO STUDIO"
     width="min(1040px, calc(100vw - 64px))"
-    align-center
-    append-to-body
     destroy-on-close
   >
     <StudioPromo />
@@ -14,10 +12,11 @@
         {{ t('studioPromo.neverShowAgain') }}
       </el-checkbox>
     </template>
-  </el-dialog>
+  </WristoDialog>
 </template>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '@/i18n'
 import { isMobileStudioClient } from '@/utils/studio'
@@ -63,8 +62,6 @@ onBeforeUnmount(() => desktopQuery?.removeEventListener('change', updateVisibili
 </script>
 
 <style>
-.el-dialog.studio-promo-dialog { padding: 24px; border-radius: 24px; max-height: calc(100dvh - 48px); overflow-y: auto; background: #f5f6ef; }
-.studio-promo-dialog .el-dialog__header { padding-bottom: 12px; }
 .studio-promo-dialog .studio-promo { width: 100%; margin: 0; }
-.studio-promo-dialog .el-dialog__footer { padding-top: 12px; text-align: left; }
+.studio-promo-dialog .el-dialog__footer { text-align: left; }
 </style>

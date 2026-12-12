@@ -3,6 +3,12 @@
     class="product-detail-page"
     :aria-busy="productDetailLoading ? 'true' : 'false'"
   >
+    <nav class="product-path" v-if="displayProduct?.name">
+      <router-link :to="addLocaleToPath('/', localeStore.currentLocale)">{{ t('nav.home') }}</router-link>
+      <span>/</span>
+      <router-link :to="addLocaleToPath('/explore', localeStore.currentLocale)">{{ t('product.faces') }}</router-link>
+      <span>/</span><b>{{ displayProduct.name }}</b>
+    </nav>
     <div class="product-detail-main">
       <div class="product-visual-wrap">
         <ProductImageGallery mobile-refined
@@ -10,14 +16,6 @@
           :fallback-image-url="productHeroImageUrl"
           :product-name="displayProduct?.name || t('product.previewAlt')"
         />
-        <a
-          v-if="product?.garminStoreUrl?.trim()"
-          :href="product.garminStoreUrl" @click="recordDownloadClick(product.appId).catch(() => {})"
-          class="product-btn product-btn-download product-btn-install product-btn-install--desktop"
-        >
-          {{ t('product.install') }}
-          <el-icon class="btn-icon"><Download /></el-icon>
-        </a>
         <button
           v-if="product?.appId && canShowBundleEntries"
           type="button"
@@ -36,6 +34,13 @@
             <SaveFace v-if="product?.appId" :product="product" />
           </div>
           <h1 class="product-title">{{ displayProduct?.name }}</h1>
+        <ul v-if="visibleTags.length" class="product-tags" :aria-label="localeStore.currentLocale.startsWith('zh') ? '标签' : 'Tags'">
+          <li v-for="tag in visibleTags" :key="tag.id">
+            <router-link class="product-tag" :to="addLocaleToPath(`/explore/tag/${encodeURIComponent(tag.slug)}/popular`, localeStore.currentLocale)">
+              {{ localeStore.currentLocale.startsWith('zh') ? tag.nameZh?.trim() || tag.name : tag.name }}
+            </router-link>
+          </li>
+        </ul>
         <div v-if="hasPremiumAccess" class="product-activated-panel">
           <div class="product-activated-icon" aria-hidden="true">
             <el-icon><StarFilled /></el-icon>
@@ -48,34 +53,12 @@
         <div v-else class="product-price">{{ productPriceLabel }}</div>
         <button v-if="product?.devices?.length" type="button" class="device-check"
           :class="{ unlisted: currentDevice && !selectedSupportedDevice }" @click="showDeviceSelector = true">
+          <el-icon size="20"><Watch /></el-icon>
           <span v-if="currentDevice">{{ currentDevice.displayName }} · {{ selectedSupportedDevice ? t('product.deviceSupported') : t('product.deviceMissing') }}</span>
           <span v-else>{{ t('product.selectYourDevice') }}</span>
+          <small v-if="!currentDevice">{{ t('product.deviceCount', { count: product.devices.length }) }}</small>
           <span aria-hidden="true">›</span>
         </button>
-        <a v-if="product?.garminStoreUrl?.trim()" :href="product.garminStoreUrl" @click="recordDownloadClick(product.appId).catch(() => {})" class="product-btn product-btn-install product-btn-install--mobile">
-          <el-icon class="btn-icon"><Download /></el-icon>{{ t('product.install') }}
-        </a>
-        <ul v-if="visibleTags.length" class="product-tags" :aria-label="localeStore.currentLocale.startsWith('zh') ? '标签' : 'Tags'">
-          <li v-for="tag in visibleTags" :key="tag.id">
-            <router-link class="product-tag" :to="addLocaleToPath(`/explore/tag/${encodeURIComponent(tag.slug)}/popular`, localeStore.currentLocale)">
-              {{ localeStore.currentLocale.startsWith('zh') ? tag.nameZh?.trim() || tag.name : tag.name }}
-            </router-link>
-          </li>
-        </ul>
-        <dl v-if="productUpdatedLabel || product?.devices?.length" class="product-meta-list">
-          <div v-if="productUpdatedLabel" class="product-meta-item">
-            <dt>{{ t('product.lastUpdated') }}</dt>
-            <dd>{{ productUpdatedLabel }}</dd>
-          </div>
-          <div v-if="product?.devices?.length" class="product-meta-item">
-            <dt>{{ t('product.compatibility') }}</dt>
-            <dd>{{ t('product.compatibleDevices', { count: product.devices.length }) }}</dd>
-          </div>
-          <div v-if="selectedSupportedDevice" class="product-meta-item product-meta-item--supported">
-            <dt>{{ t('product.currentDevice') }}</dt>
-            <dd>{{ selectedSupportedDevice.displayName }}</dd>
-          </div>
-        </dl>
         <ProductAdminPanel
           v-if="isAdmin && adminMetrics"
           :product="product"
@@ -91,48 +74,28 @@
           @click="handleBuyNow"
         >
           {{ t('product.buyNow') }}
-          <el-icon class="btn-icon"><CreditCard /></el-icon>
+        </button>
+        <button v-if="product?.garminStoreUrl?.trim()" class="product-btn product-btn-install" type="button" @click="handleDownload">
+          <el-icon><Download /></el-icon>{{ t('product.install') }}
         </button>
         <button
           v-if="isCartEnabled && product?.appId && product.price > 0 && !hasPremiumAccess"
           type="button"
           class="product-btn product-btn-cart"
           :class="{ active: isInCart }"
+          :aria-label="mobileSecondaryLabel"
+          :title="mobileSecondaryLabel"
           @click="toggleCart"
         >
-          {{ isInCart ? t('cart.goToCart') : t('product.addToCart') }}
           <el-icon class="btn-icon"><ShoppingCart /></el-icon>
         </button>
         </div>
+        <div class="updated" v-if="productUpdatedLabel">
+          <span>{{ t('product.lastUpdated') }}</span>{{ productUpdatedLabel }}
+        </div>
         </aside>
         <div class="product-more-information">
-        <h2 id="product-summary-title" class="product-content-heading">{{ t('product.detailsTitle') }}</h2>
         <div class="product-detail-sections">
-
-
-        <img
-          v-if="product?.bannerImageUrl?.trim()"
-          class="product-banner"
-          :src="product.bannerImageUrl.trim()"
-          :alt="displayProduct?.name || t('product.previewAlt')"
-          loading="lazy"
-        />
-        <section v-if="displayProduct?.description" class="product-summary" aria-labelledby="product-summary-title">
-          <div
-            class="product-desc"
-            :class="{ collapsed: productDescriptionNeedsToggle && !isProductDescriptionExpanded }"
-            v-html="renderedProductDescription"
-          ></div>
-          <button
-            v-if="productDescriptionNeedsToggle"
-            type="button"
-            class="product-desc-toggle"
-            :aria-expanded="isProductDescriptionExpanded"
-            @click="isProductDescriptionExpanded = !isProductDescriptionExpanded"
-          >
-            {{ isProductDescriptionExpanded ? t('product.showLessDetails') : t('product.showMoreDetails') }}
-          </button>
-        </section>
         <details v-if="product?.garminStoreUrl?.trim()" class="product-disclosure install-section">
           <summary>{{ t('product.installTitle') }}<span class="disclosure-indicator" aria-hidden="true">+</span></summary>
           <div class="disclosure-content">
@@ -175,7 +138,7 @@
         <!-- Supported Devices -->
         <details v-if="product?.devices && product.devices.length" class="product-disclosure devices-section">
           <summary>
-            <span>{{ t('product.supportedDevices') }}<small>{{ t('product.compatibleDevices', { count: product.devices.length }) }}</small></span>
+            <span>{{ t('product.supportedDevices') }} ({{ product.devices.length }})</span>
             <span class="disclosure-indicator" aria-hidden="true">+</span>
           </summary>
           <div class="disclosure-content">
@@ -228,20 +191,31 @@
           </button>
         </div>
         </div>
+        <img
+          v-if="product?.bannerImageUrl?.trim()"
+          class="product-banner"
+          :src="product.bannerImageUrl.trim()"
+          :alt="displayProduct?.name || t('product.previewAlt')"
+          loading="lazy"
+        />
         </div>
       </div>
     </div>
     <DesignerProductsFeed v-if="product?.appId && product.ownerId" :app-id="product.appId" :owner-id="product.ownerId" />
     <MobileProductActionBar
       :visible="mobileActionState.visible"
-      :show-price="Boolean(mobilePriceLabel)"
+      :show-price="false"
       :price-label="mobilePriceLabel"
       :primary-label="mobilePrimaryLabel"
       :primary-disabled="false"
       :secondary-label="mobileSecondaryLabel"
       @primary="mobilePrimaryAction"
       @secondary="toggleCart"
-    />
+    >
+      <button v-if="mobileActionState.primaryAction === 'buy' && product?.garminStoreUrl?.trim()" type="button" class="mobile-install" @click="handleDownload">
+        <el-icon><Download /></el-icon>{{ t('product.install') }}
+      </button>
+    </MobileProductActionBar>
   </div>
 </template>
 
@@ -254,7 +228,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   Check,
-  CreditCard,
+  Watch,
   Download,
   Lock,
   MagicStick,
@@ -308,7 +282,6 @@ import { selectedDevice as localSelectedDevice } from '@/composables/selectedDev
 import { rememberFace } from '@/composables/watchLibrary'
 import SaveFace from '@/components/SaveFace.vue'
 const showDeviceSelector = ref(false)
-const isProductDescriptionExpanded = ref(false)
 // const templateText = ref('your heart beat is {{hr}}, today walk {{steps}} steps.')
 
 const productHeroImageUrl = computed(() => {
@@ -508,129 +481,10 @@ const visibleTags = computed(() => (product.value?.tags || [])
   .filter((tag, index, tags) => tags.findIndex((item) => item.id === tag.id) === index)
   .sort((a, b) => (b.sort ?? 0) - (a.sort ?? 0) || b.id - a.id))
 
-const renderedProductDescription = computed(() => {
-  return renderProductDescription(displayProduct.value?.description || '')
-})
-
-const productDescriptionNeedsToggle = computed(() => {
-  const description = displayProduct.value?.description || ''
-  const text = description.replace(/[#*_`>\-+\d.\s]+/g, ' ').replace(/\s+/g, ' ').trim()
-  const lineCount = description.split(/\r\n|\r|\n/).filter((line) => line.trim()).length
-  return text.length > 320 || lineCount > 6
-})
-
 const getNotFoundPath = () => {
   const routeLang = Array.isArray(route.params.lang) ? route.params.lang[0] : route.params.lang
   const locale = getRouteLocaleParam(routeLang)
   return locale ? `/${locale}/404` : '/404'
-}
-
-const escapeHtml = (value: string) => {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-const renderInlineMarkdown = (value: string) => {
-  return escapeHtml(value)
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(
-      /(https?:\/\/[^\s<]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-    )
-}
-
-const isChipSectionTitle = (value: string) => {
-  return /metrics|data types|date|time|goal|charts/i.test(value)
-}
-
-const renderProductDescription = (description: string) => {
-  const lines = description
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .split('\n')
-
-  const html: string[] = []
-  let paragraph: string[] = []
-  let list: string[] = []
-  let chips: string[] = []
-  let collectingChips = false
-
-  const flushParagraph = () => {
-    if (!paragraph.length) return
-    html.push(`<p>${renderInlineMarkdown(paragraph.join(' '))}</p>`)
-    paragraph = []
-  }
-
-  const flushList = () => {
-    if (!list.length) return
-    html.push(`<ul>${list.map((item) => `<li>${renderInlineMarkdown(item)}</li>`).join('')}</ul>`)
-    list = []
-  }
-
-  const flushChips = () => {
-    if (!chips.length) return
-    html.push(
-      `<div class="detail-chip-grid">${chips
-        .map((item) => `<span>${renderInlineMarkdown(item)}</span>`)
-        .join('')}</div>`
-    )
-    chips = []
-  }
-
-  const flushAll = () => {
-    flushParagraph()
-    flushList()
-    flushChips()
-  }
-
-  lines.forEach((rawLine) => {
-    const line = rawLine.trim()
-
-    if (!line) {
-      flushParagraph()
-      flushList()
-      return
-    }
-
-    const heading = line.match(/^(#{1,6})\s+(.+)$/)
-    if (heading) {
-      flushAll()
-      const level = heading[1].length <= 1 ? 'h3' : 'h4'
-      const title = heading[2].trim()
-      collectingChips = isChipSectionTitle(title)
-      html.push(`<${level}>${renderInlineMarkdown(title)}</${level}>`)
-      return
-    }
-
-    const bullet = line.match(/^[-*+]\s+(.+)$/)
-    const numbered = line.match(/^\d+\.\s+(.+)$/)
-    if (bullet || numbered) {
-      flushParagraph()
-      flushChips()
-      list.push((bullet?.[1] || numbered?.[1] || '').trim())
-      return
-    }
-
-    if (collectingChips && line.length <= 64 && !/[.!?。！？]$/.test(line)) {
-      flushParagraph()
-      flushList()
-      chips.push(line)
-      return
-    }
-
-    flushList()
-    flushChips()
-    paragraph.push(line)
-  })
-
-  flushAll()
-
-  return html.join('')
 }
 
 const saveQRCode = async () => {
@@ -760,7 +614,6 @@ const resetProductDetailState = () => {
   product.value = null
   adminMetrics.value = null
   showDeviceSelector.value = false
-  isProductDescriptionExpanded.value = false
 }
 
 const restoreProductDetailState = (
@@ -844,12 +697,12 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   box-sizing: border-box;
   min-height: 100vh;
   background:
-    #fbfcfb;
+    white;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  padding: 40px 32px 96px;
+  padding: 0 6% 96px;
 }
 .product-detail-main {
   display: flex;
@@ -857,8 +710,8 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   align-items: flex-start;
   justify-content: center;
   width: 100%;
-  max-width: 1200px;
-  gap: 48px;
+  max-width: 1150px;
+  gap: 6%;
 }
 .product-more-information {
   width: 100%;
@@ -874,7 +727,7 @@ watch(() => [localeStore.currentLocale, route.path], () => {
 }
 .product-visual-wrap {
   position: relative;
-  width: 320px;
+  width: 53%;
   min-width: 0;
   flex-shrink: 0;
   display: flex;
@@ -913,58 +766,17 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   letter-spacing: 0;
 }
 .product-banner {
+  margin-top: 22px;
   display: block;
   width: 100%;
   height: auto;
   border-radius: 12px;
-}
-.product-summary {
-  padding: 20px;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: #fff;
 }
 .product-detail-sections {
   display: grid;
   width: var(--detail-content-width);
   gap: 4px;
   margin-top: 28px;
-}
-.product-meta-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px 28px;
-  margin: 22px 0;
-  padding: 20px 0;
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
-}
-.product-meta-item {
-  flex: 1 1 150px;
-  min-width: 0;
-}
-.product-meta-item + .product-meta-item {
-  border-left: 1px solid var(--color-line);
-  padding-left: 28px;
-}
-.product-meta-item dt,
-.product-meta-item dd {
-  margin: 0;
-  line-height: 1.5;
-}
-.product-meta-item dt {
-  margin-bottom: 6px;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-}
-.product-meta-item dd {
-  color: var(--color-ink);
-  font-size: 0.95rem;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.product-meta-item--supported dd {
-  color: var(--color-brand-strong);
 }
 .product-title {
   font-size: clamp(2.1rem, 4vw, 3.2rem);
@@ -1150,135 +962,6 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   margin: 0 0 18px 0;
   color: var(--color-ink);
   letter-spacing: 0;
-}
-.product-summary {
-  width: var(--detail-content-width);
-  margin: 4px 0 28px 0;
-  padding-top: 22px;
-  border-top: 1px solid var(--color-line);
-}
-.product-desc {
-  position: relative;
-  font-size: 1rem;
-  color: var(--color-muted);
-  line-height: 1.72;
-  max-width: 100%;
-  overflow: hidden;
-}
-.product-desc.collapsed {
-  max-height: 11.9em;
-}
-.product-desc.collapsed::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 4.2em;
-  background: linear-gradient(180deg, rgba(251, 253, 252, 0), #fbfdfc 86%);
-  pointer-events: none;
-}
-.product-desc-toggle {
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-brand);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.product-desc-toggle:hover {
-  color: var(--color-brand-strong);
-}
-.product-desc :deep(h3),
-.product-desc :deep(h4) {
-  color: var(--color-ink);
-  line-height: 1.25;
-  letter-spacing: 0;
-}
-.product-desc :deep(h3) {
-  margin: 24px 0 12px;
-  font-size: 1.12rem;
-  font-weight: 800;
-}
-.product-desc :deep(h4) {
-  margin: 20px 0 10px;
-  font-size: 0.98rem;
-  font-weight: 800;
-}
-.product-desc :deep(h3:first-child),
-.product-desc :deep(h4:first-child),
-.product-desc :deep(p:first-child) {
-  margin-top: 0;
-}
-.product-desc :deep(p) {
-  margin: 0 0 14px;
-}
-.product-desc :deep(strong) {
-  color: var(--color-ink);
-  font-weight: 800;
-}
-.product-desc :deep(a) {
-  color: var(--color-brand);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-}
-.product-desc :deep(a:hover) {
-  color: var(--color-brand-strong);
-}
-.product-desc :deep(code) {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--color-brand-soft);
-  color: var(--color-brand-strong);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.92em;
-}
-.product-desc :deep(ul) {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 18px;
-  padding: 0;
-  list-style: none;
-}
-.product-desc :deep(li) {
-  position: relative;
-  padding-left: 20px;
-  color: var(--color-muted);
-}
-.product-desc :deep(li::before) {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 0.78em;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--color-accent);
-  transform: translateY(-50%);
-}
-.product-desc :deep(.detail-chip-grid) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 18px;
-}
-.product-desc :deep(.detail-chip-grid span) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 107, 104, 0.14);
-  background: var(--color-brand-soft);
-  color: var(--color-brand-strong);
-  font-size: 0.9rem;
-  font-weight: 700;
 }
 .install-section {
   margin: 0 0 32px 0;
@@ -1582,59 +1265,6 @@ watch(() => [localeStore.currentLocale, route.path], () => {
 }
 
 
-/* Studio-inspired preview rail and quiet content sections. */
-.product-visual-wrap :deep(.product-gallery__stage) {
-  position: relative;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'image';
-  padding: 22px;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-  background: #f0f3f1;
-}
-.product-visual-wrap :deep(.product-gallery__carousel-button) {
-  position: absolute;
-  top: 50%;
-  width: 30px;
-  height: 30px;
-  transform: translateY(-50%);
-  box-shadow: none;
-}
-.product-visual-wrap :deep(.product-gallery__carousel-button--previous) { left: 8px; }
-.product-visual-wrap :deep(.product-gallery__carousel-button--next) { right: 8px; }
-.product-visual-wrap :deep(.product-gallery__thumbnails) {
-  padding: 2px 0 10px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  gap: 8px;
-}
-.product-visual-wrap :deep(.product-gallery__thumbnail-item) { flex-basis: 56px; width: 56px; }
-.product-visual-wrap :deep(.product-gallery__thumbnail) { width: 56px; height: 56px; border-radius: 9px; }
-.product-visual-wrap .product-btn-install {
-  color: var(--color-brand-strong);
-  background: transparent;
-  border: 1px solid var(--color-line);
-  box-shadow: none;
-}
-.product-visual-wrap .product-btn-install:hover { background: var(--color-brand-soft); }
-.product-title { margin-top: 0; letter-spacing: -0.035em; }
-.product-price { font-size: 1.6rem; color: var(--color-ink); }
-.product-purchase-panel { border-bottom: 0; padding-bottom: 0; }
-.product-purchase-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.product-purchase-actions .product-btn { flex: 1 1 180px; width: auto; height: 48px; margin: 0; box-shadow: none; }
-.product-content-heading {
-  padding: 12px 0 16px;
-  margin: 0 0 20px;
-  border-bottom: 1px solid var(--color-line);
-  color: var(--color-brand-strong);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-.product-summary { padding: 0; margin: 4px 0 8px; border: 0; background: transparent; }
-.product-section-title { font-size: 1rem; margin-bottom: 12px; }
-.product-tags { margin: 16px 0 0; gap: 8px; }
 .product-disclosure {
   width: 100%;
   margin: 0;
@@ -1662,7 +1292,7 @@ watch(() => [localeStore.currentLocale, route.path], () => {
 .product-disclosure[open] .disclosure-indicator { transform: rotate(45deg); }
 .disclosure-content { padding: 0 20px 20px; }
 .install-subtitle { font-size: 0.9rem; text-align: left; }
-.unlock-section { flex-direction: row; gap: 12px; margin-top: 0; }
+.unlock-section { flex-direction: row; gap: 12px; margin-top: 16px; }
 .unlock-section .product-btn { min-height: 44px; height: auto; margin: 0; padding: 12px; border-radius: 10px; font-size: 0.85rem; box-shadow: none; }
 .unlock-section .product-btn-unlock { background: var(--color-brand-soft); color: var(--color-brand-strong); }
 .product-btn:focus-visible, .product-disclosure summary:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 4px; }
@@ -1734,12 +1364,6 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   .product-price {
     text-align: left;
   }
-
-  
-  .product-desc {
-    text-align: left;
-    max-width: 100%;
-  }
   .devices-header {
     align-items: center;
   }
@@ -1766,11 +1390,6 @@ watch(() => [localeStore.currentLocale, route.path], () => {
     max-width: 280px;
   }
   
-  .product-meta-list { gap: 16px; }
-  .product-meta-item { flex-basis: 110px; }
-  .product-meta-item + .product-meta-item { padding-left: 16px; }
-  .product-purchase-actions { flex-wrap: nowrap; }
-  .product-purchase-actions .product-btn { flex: 1 1 0; font-size: 0.85rem; }
   .product-title {
     font-size: 1.8rem;
   }
@@ -1862,34 +1481,41 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   }
 }
 /* Approved mobile gallery layout. */
-.product-btn-install--mobile { display: none; }
-@media (max-width: 900px) {
-  .product-detail-page { padding: 20px 16px calc(32px + var(--mobile-product-action-reserve) + env(safe-area-inset-bottom)); background: #fdfcf9; }
-  .product-detail-main { gap: 24px; }
-  .product-visual-wrap { max-width: 100%; }
-  .product-visual-wrap :deep(.product-gallery__stage) {
-    aspect-ratio: 1; padding: 30px; border: 0; border-radius: 20px; background: #eeede9;
-  }
-  .product-visual-wrap :deep(.product-gallery__watchface) { border: 0; background: transparent; box-shadow: 0 12px 22px rgb(30 35 30 / 12%); }
-  .product-visual-wrap :deep(.product-gallery__watchface::after) { display: none; }
-  .product-visual-wrap :deep(.product-gallery__main-image .el-image__inner) { filter: none; }
-  .product-visual-wrap :deep(.product-gallery__thumbnails) { padding: 4px 0; gap: 10px; scrollbar-width: none; }
-  .product-visual-wrap :deep(.product-gallery__thumbnail-item) { flex: 0 0 calc((100% - 40px) / 5); width: auto; }
-  .product-visual-wrap :deep(.product-gallery__thumbnail) { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
-  .product-btn-install--desktop { display: none; }
-  .product-purchase-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding-bottom: 0; }
-  .product-purchase-panel > * { grid-column: 1 / -1; }
-  .product-purchase-panel > .product-title { grid-column: 1; grid-row: 2; margin: 0; font-size: clamp(1.35rem, 6vw, 1.8rem); line-height: 1.2; align-self: center; }
-  .product-purchase-panel > .product-price { grid-column: 2; grid-row: 2; margin: 0; font-size: 1.5rem; line-height: 1.2; align-self: center; white-space: nowrap; }
-  .product-eyebrow { font-size: 10px; letter-spacing: 1.3px; margin-bottom: 12px; }
-  .product-tags { margin-top: 18px; gap: 8px; }
-  .product-tag { padding: 5px 12px; background: #efeeeb; font-size: 13px; }
-  .product-btn-install--mobile { display: flex; gap: 10px; height: 48px; margin: 0; border: 1px solid var(--color-brand); border-radius: 12px; color: var(--color-brand); background: transparent; font-size: 1rem; box-shadow: none; }
-  .product-btn-install--mobile .btn-icon { margin: 0; }
-  .product-purchase-actions { display: none; }
-  .product-activated-panel { margin-top: 16px; }
-}
-.face-heading, .device-check { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.device-check { width:100%; margin:12px 0; background:#eaf4ed; color:#22583b; padding:10px 14px; border-radius:12px; min-height:44px; border:0; text-align:left; font-size:14px; cursor:pointer; }
+
+.product-path { display:flex; align-items:center; gap:18px; min-height:80px; width:100%; max-width:1150px; font-size:13px; color:var(--color-muted); }
+.product-path a { color:inherit; text-decoration:none; flex:none; }
+.product-path b { font-weight:500; color:var(--color-ink); overflow-wrap:anywhere; }
+.product-purchase-panel { padding:0; border:0; }
+.face-heading, .updated, .device-check { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.face-heading span { letter-spacing:1.6px; }
+.product-title { margin:12px 0 18px; letter-spacing:-.04em; }
+.product-price { font-size:28px; color:var(--color-ink); font-weight:650; }
+.product-tag { background:#f6f6f3; color:#60645e; padding:5px 12px; font-size:13px; }
+.device-check { width:100%; margin:20px 0 14px; padding:10px 16px; min-height:54px; text-align:left; cursor:pointer; }
+.device-check span:first-of-type { flex:1; }
+.device-check small { color:var(--color-muted); font-size:13px; }
 .device-check.unlisted { background:#fff2da; color:#7e480c; }
+.product-purchase-actions { display:flex; gap:10px; }
+.product-purchase-actions .product-btn { flex:1; min-width:0; margin:0; min-height:54px; height:auto; border-radius:14px; gap:10px; box-shadow:none; }
+.product-purchase-actions .product-btn-cart { flex:0 0 54px; font-size:19px; }
+.product-btn-cart .btn-icon { margin:0; }
+.device-check,.product-btn-install,.mobile-install,.product-btn-cart:not(.active) { background:white; color:var(--color-ink); border:1px solid #dcdfdb; border-radius:14px; }
+.product-btn-buy,.product-btn-install:only-child { background:#076b53; color:white; }
+.updated { margin-top:24px; font-size:13px; color:var(--color-muted); }
+.product-more-information .product-detail-sections { gap:0; }
+.product-disclosure { border:0; border-top:1px solid var(--color-line); border-radius:0; }
+.product-disclosure summary { padding:19px 0; font-weight:500; }
+.mobile-install { display:flex; align-items:center; justify-content:center; gap:8px; flex:1; min-height:48px; font:inherit; cursor:pointer; }
+@media (max-width:900px) {
+  .product-path,.product-purchase-actions { display:none; }
+  .product-detail-page { padding:14px 4.5% calc(32px + var(--mobile-product-action-reserve) + env(safe-area-inset-bottom)); }
+  .product-visual-wrap { max-width:100%; }
+  .product-detail-main { gap:16px; }
+  .product-title { font-size:clamp(30px,9vw,40px); margin:8px 0 13px; }
+  .product-price { font-size:24px; }
+  .product-tags { gap:6px; margin-bottom:14px; }
+  .product-tag { font-size:12px; padding:5px 10px; }
+  .device-check { padding:8px 10px; font-size:13px; margin:16px 0; gap:6px; }
+  .updated { margin-top:16px; }
+}
 </style> 

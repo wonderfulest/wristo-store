@@ -1,9 +1,8 @@
 <template>
-  <el-dialog
+  <WristoDialog sheet
     v-model="visible"
     :title="t('device.select')"
     width="min(880px, 95vw)"
-    append-to-body
     :before-close="handleClose"
     class="device-selector-dialog"
   >
@@ -40,7 +39,7 @@
         >
           <div class="device-avatar">
             <img v-if="device.imageUrl" :src="device.imageUrl" :alt="device.displayName" />
-            <div v-else class="device-fallback">⌚️</div>
+            <div v-else class="device-fallback"><el-icon><Watch /></el-icon></div>
           </div>
           <div class="device-info">
             <div class="device-name">{{ device.displayName }}</div>
@@ -58,19 +57,22 @@
         <p>No devices available</p>
       </div>
 
-      <el-button v-if="selectedDevice" class="confirm-device" type="primary" :loading="confirmLoading" @click="confirmSelection">
+    </div>
+    <template v-if="selectedDevice" #footer>
+      <el-button class="confirm-device" type="primary" :loading="confirmLoading" @click="confirmSelection">
         {{ t('device.select') }} · {{ selectedDevice.displayName }}
       </el-button>
-    </div>
-  </el-dialog>
+    </template>
+  </WristoDialog>
 </template>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { ElMessage } from 'element-plus'
-import { Loading, Check, Warning, Search } from '@element-plus/icons-vue'
+import { Watch, Loading, Check, Warning, Search } from '@element-plus/icons-vue'
 import { getDeviceList, getDeviceDetail } from '@/api/device'
 import { bindDevice } from '@/api/user'
 import { useUserStore } from '@/store/user'
@@ -244,48 +246,23 @@ watch(query, () => { selectedDevice.value = null })
 </script>
 
 <style scoped>
-.confirm-device { min-height:44px; flex:none; white-space:normal; height:auto; }
-
-.device-selector-dialog :deep(.el-dialog) {
-  width: min(1000px, 95vw) !important;
-  max-width: 100vw !important;
-  box-sizing: border-box;
-  margin: 4vh auto;
-  overflow: hidden;
-}
-
-.device-selector-dialog :deep(.el-dialog__body) {
-  padding: 0;
-  overflow-x: hidden;
-}
-
-.device-selector-dialog :deep(.el-dialog__header) {
-  padding: 12px 16px;
-  margin-right: 0;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.device-selector-dialog :deep(.el-dialog__headerbtn) {
-  top: 12px;
-  right: 12px;
-}
+.confirm-device { width:100%; white-space:normal; height:auto; }
 
 .device-selector-content {
-  min-height: 300px;
-  max-height: 60vh;
+  min-height: 0;
+  max-height: 54dvh;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+
 }
 
 .search-row {
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 12px 16px;
-  background: #fff;
-  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 12px;
+  background: var(--color-surface);
 }
 
 .search-input :deep(.el-input__wrapper) {
@@ -297,7 +274,7 @@ watch(query, () => { selectedDevice.value = null })
 .search-input.xl :deep(.el-input__wrapper) {
   height: 48px;
   padding: 0 14px;
-  border: 2px solid #e5e7eb;
+
 }
 .search-input.xl :deep(.el-input__inner) {
   font-size: 16px;
@@ -326,7 +303,7 @@ watch(query, () => { selectedDevice.value = null })
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding: 12px 16px 16px;
+  padding: 2px;
   overflow-y: auto;
 }
 
@@ -335,7 +312,7 @@ watch(query, () => { selectedDevice.value = null })
   align-items: center;
   gap: 10px;
   padding: 12px;
-  border: 2px solid #e5e7eb;
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -344,14 +321,14 @@ watch(query, () => { selectedDevice.value = null })
 }
 
 .device-item:hover {
-  border-color: #3b82f6;
-  background: var(--el-fill-color-light, #f8fafc);
+  border-color: var(--dialog-primary);
+  background: #eaf1e9;
 }
 
 .device-item.selected {
-  border-color: #3b82f6;
-  background: var(--el-fill-color-light, #f8fafc);
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+  border-color: var(--dialog-primary);
+  background: #eaf1e9;
+  box-shadow: inset 0 0 0 1px var(--dialog-primary);
 }
 
 .device-avatar {
@@ -418,18 +395,6 @@ watch(query, () => { selectedDevice.value = null })
 }
 
 @media (max-width: 640px) {
-  .device-selector-dialog :deep(.el-dialog) {
-    margin: 8px;
-    width: calc(100vw - 16px) !important;
-    max-height: calc(100vh - 60px - env(safe-area-inset-bottom, 0px));
-    border-radius: 12px;
-  }
-
-  .device-selector-content {
-    max-height: calc(60vh - env(safe-area-inset-bottom, 0px));
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  }
-
   .device-list {
     grid-template-columns: 1fr;
   }

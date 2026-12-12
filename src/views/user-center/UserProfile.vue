@@ -324,7 +324,7 @@ const handleUnbindGoogle = async () => {
     await ElMessageBox.confirm(
       'Are you sure you want to disconnect your Google account?',
       'Disconnect Google',
-      { confirmButtonText: 'Disconnect', cancelButtonText: 'Cancel', type: 'warning' }
+      { confirmButtonText: 'Disconnect', cancelButtonText: 'Cancel', confirmButtonClass: 'is-destructive', type: 'warning' }
     )
     await unbindGoogleApi()
     ElMessage.success('Google account disconnected!')

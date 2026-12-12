@@ -323,7 +323,7 @@ const handleDelete = async (image: ProductShareImageVO) => {
       'Delete this share image? Other share and product images will remain unchanged.',
       'Delete share image',
       {
-        type: 'warning',
+        confirmButtonClass: 'is-destructive', type: 'warning',
         confirmButtonText: 'Delete image',
         cancelButtonText: 'Cancel',
       },

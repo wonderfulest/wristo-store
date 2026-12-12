@@ -100,7 +100,7 @@ async function confirmRemoval(record: ActivationRecord) {
     await ElMessageBox.confirm(
       t('activations.confirmMessage', { name: record.productName || record.appId, device: record.deviceName }),
       t('activations.confirmTitle'),
-      { confirmButtonText: t('activations.remove'), cancelButtonText: t('activations.cancel'), type: 'warning' },
+      { confirmButtonText: t('activations.remove'), cancelButtonText: t('activations.cancel'), confirmButtonClass: 'is-destructive', type: 'warning' },
     )
   } catch { return }
   removingId.value = record.id

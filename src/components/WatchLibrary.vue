@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref } from 'vue'
 import { useI18n } from '@/i18n'
 import { addLocaleToPath, useLocaleStore } from '@/store/locale'
@@ -18,7 +19,7 @@ const shelves = ['saved', 'recent'] as const
     <button v-for="shelf in shelves" :key="shelf" type="button" @click="active = shelf; open = true">
       {{ t('library.' + shelf) }}<span v-if="library[shelf].value.length"> ({{ library[shelf].value.length }})</span>
     </button>
-    <el-dialog v-model="open" append-to-body width="min(480px, 94vw)" :title="t('library.' + active)">
+    <WristoDialog sheet v-model="open" width="min(480px, 94vw)" :title="t('library.' + active)">
       <p>{{ t('library.local') }}</p>
       <p v-if="!library[active].value.length">{{ t(active === 'saved' ? 'library.saveHint' : 'library.recentHint') }}</p>
       <div class="entries">
@@ -30,7 +31,7 @@ const shelves = ['saved', 'recent'] as const
           <button type="button" :aria-label="t('library.remove') + ' ' + face.name" @click="removeFace(active, face.appId)">×</button>
         </div>
       </div>
-    </el-dialog>
+    </WristoDialog>
   </div>
 </template>
 

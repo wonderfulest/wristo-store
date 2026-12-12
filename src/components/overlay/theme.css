@@ -1,0 +1,234 @@
+:root {
+  --dialog-bg: var(--color-surface);
+  --dialog-primary: #294c3b;
+  --dialog-hover: #1d382b;
+  --dialog-danger: #b83d36;
+  --dialog-radius: 24px;
+  --dialog-space: 32px;
+  --dialog-shadow: 0 24px 80px #0d18142e, 0 4px 16px #0d18140f;
+  --dialog-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+.el-overlay:not(.is-drawer):has(.wristo-dialog, .el-message-box),
+.el-overlay:has(.face-filter-sheet),
+dialog.fish-dialog::backdrop {
+  background: rgba(13, 24, 20, .42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+body :is(.wristo-dialog.el-dialog, .el-message-box, .el-drawer.face-filter-sheet, dialog.fish-dialog) {
+  --color-brand: var(--dialog-primary);
+  --color-brand-hover: var(--dialog-hover);
+  --color-brand-active: var(--dialog-hover);
+  --el-color-primary: var(--dialog-primary);
+  --el-color-primary-light-3: var(--dialog-hover);
+  --el-color-primary-light-9: #eaf1e9;
+  --el-color-primary-dark-2: var(--dialog-hover);
+  --el-color-warning: #98651f;
+  --el-color-danger: var(--dialog-danger);
+  --el-color-error: var(--dialog-danger);
+  --el-text-color-primary: var(--color-ink);
+  --el-text-color-regular: #354541;
+  --el-border-radius-base: 12px;
+  box-sizing: border-box;
+  max-height: 85dvh;
+  border: 1px solid #13201f0f;
+  border-radius: var(--dialog-radius);
+  box-shadow: var(--dialog-shadow);
+  background: var(--dialog-bg);
+  font: 400 15px/24px var(--font-body);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+body .el-dialog.wristo-dialog, body .el-message-box {
+  display: inline-flex;
+  flex-direction: column;
+  max-width: calc(100vw - 32px);
+  padding: var(--dialog-space);
+  overflow: hidden;
+}
+
+body .el-message-box {
+  width: 420px;
+  vertical-align: middle;
+}
+
+body .wristo-dialog .el-dialog__header,
+body .el-message-box .el-message-box__header {
+  flex: none;
+  padding: 0 36px 24px 0;
+  margin: 0;
+}
+
+body .wristo-dialog .el-dialog__title,
+body .face-filter-sheet .el-drawer__title {
+  font: 600 24px/32px var(--font-body);
+  color: var(--color-ink);
+  letter-spacing: -.025em;
+  margin: 0;
+}
+
+body :is(.studio-promo-dialog, .subscription-modal) .el-dialog__title {
+  font: 600 30px/38px var(--font-display);
+}
+
+body .el-message-box .el-message-box__title {
+  font: 600 20px/28px var(--font-body);
+  white-space: normal;
+}
+
+body .el-message-box .el-message-box__header { padding-bottom: 12px; }
+body .el-message-box .el-message-box__content { padding: 0; }
+body .el-message-box .el-message-box__message p { line-height: 24px; }
+body .el-message-box .el-message-box__status { margin-right: 12px; }
+body .el-message-box .el-message-box__input { padding-top: 16px; }
+
+.wristo-dialog .el-dialog__body, .el-message-box .el-message-box__content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 15px;
+  line-height: 24px;
+  color: #354541;
+}
+
+.wristo-dialog .el-dialog__footer, body .el-message-box .el-message-box__btns {
+  flex: none;
+  padding: 24px 0 0;
+}
+
+body .el-message-box .el-message-box__btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+body .el-message-box__btns .el-button + .el-button { margin: 0; }
+
+body :is(.el-message-box__btns, .wristo-dialog .el-dialog__footer) .el-button:not(.is-link,.is-text) {
+  min-height: 48px;
+  height: auto;
+  min-width: min(112px, 100%);
+  max-width: 100%;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font: 600 15px/20px var(--font-body);
+  white-space: normal;
+}
+
+.el-message-box__btns .el-button.is-destructive {
+  --el-button-active-bg-color: #96312c;
+  --el-button-active-border-color: #96312c;
+  --el-button-bg-color: var(--dialog-danger);
+  --el-button-border-color: var(--dialog-danger);
+  --el-button-hover-bg-color: #96312c;
+  --el-button-hover-border-color: #96312c;
+}
+
+body :is(.wristo-dialog, .el-message-box) .el-input__wrapper {
+  min-height: 44px;
+  border-radius: 12px;
+  background: #f5f6f2;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+body :is(.wristo-dialog, .el-message-box) .el-input__wrapper.is-focus {
+  box-shadow: inset 0 0 0 2px var(--dialog-primary);
+}
+
+body :is(.wristo-dialog .el-dialog__headerbtn, .el-message-box .el-message-box__headerbtn,
+  .face-filter-sheet .el-drawer__close-btn, .agent-header .icon-button, .fish-dialog .close) {
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 18px;
+  color: var(--color-muted);
+  transition: background-color 150ms;
+}
+body :is(.el-dialog__headerbtn, .el-message-box__headerbtn, .el-drawer__close-btn, .agent-header .icon-button, .fish-dialog .close):hover {
+  background: #eaf1e9;
+}
+
+body .el-drawer.face-filter-sheet { border-radius: 24px 24px 0 0; }
+body .install-dialog .installation-heading h2 { display: none; }
+body .install-dialog :is(.open-action, .step-number) { background: var(--dialog-primary); }
+body .install-dialog .open-action { min-height: 48px; border-radius: 12px; }
+body .el-message {
+  max-width: calc(100vw - 32px);
+  border-radius: 16px;
+  background: var(--dialog-bg);
+  box-shadow: var(--dialog-shadow);
+  border-color: var(--color-line);
+}
+body .el-message .el-message__content { color: var(--color-ink); line-height: 22px; }
+
+.sheet-grip { display: none; }
+@media (max-width: 680px) {
+  :root { --dialog-space: 20px; }
+  body .el-dialog.wristo-sheet {
+    align-self: flex-end;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-top: 32px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+  }
+  .sheet-grip {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 0 60px auto;
+    height: 28px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .sheet-grip::before {
+    content: '';
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: #ccd6cd;
+  }
+  body .wristo-dialog .el-dialog__header { padding-bottom: 20px; }
+  body .wristo-dialog .el-dialog__title { font-size: 21px; line-height: 28px; }
+  .wristo-dialog .el-dialog__footer > .el-button:only-child { width: 100%; }
+  body .el-message-box .el-message-box__btns { flex-direction: column-reverse; }
+  body .el-message-box__btns .el-button { width: 100%; }
+  :is(.wristo-dialog, .el-message-box) input { font-size: 16px; }
+}
+
+@keyframes wristo-in {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+}
+@keyframes wristo-sheet-in {
+  from { transform: translateY(100%); }
+}
+@keyframes wristo-out {
+  to { opacity: 0; transform: translateY(6px); }
+}
+.dialog-fade-enter-active .el-dialog.wristo-dialog,
+.msgbox-fade-enter-active .el-message-box {
+  animation: wristo-in 260ms var(--dialog-ease);
+}
+.dialog-fade-leave-active .el-dialog.wristo-dialog,
+.msgbox-fade-leave-active .el-message-box {
+  animation: wristo-out 180ms ease forwards;
+}
+@media (max-width: 680px) {
+  .dialog-fade-enter-active .el-dialog.wristo-sheet { animation: wristo-sheet-in 300ms var(--dialog-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .el-overlay, .el-overlay *, .el-message, .agent-panel, .agent-panel * {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}

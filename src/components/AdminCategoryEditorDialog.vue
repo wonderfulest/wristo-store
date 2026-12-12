@@ -1,10 +1,8 @@
 <template>
-  <el-dialog
+  <WristoDialog
     v-model="visible"
     title="编辑应用分类"
     width="760px"
-    append-to-body
-    align-center
     :z-index="11000"
     :close-on-click-modal="false"
     :close-on-press-escape="!saving"
@@ -53,10 +51,11 @@
         </div>
       </div>
     </template>
-  </el-dialog>
+  </WristoDialog>
 </template>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getAdminCategories, updateProductCategories } from '@/api/product'
@@ -149,24 +148,21 @@ watch(() => props.imageUrl, () => { imageFailed.value = false })
 .category-editor-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-height: 88px; overflow-y: auto; }
 .category-editor-tag { display: inline-flex; align-items: center; gap: 12px; border: 0; border-radius: 8px; background: #d2ece7; color: #16615b; padding: 7px 12px; cursor: pointer; }
 .category-editor-tag span { font-size: 18px; }
-.category-editor-link { border: 0; padding: 0; background: none; color: #087f79; cursor: pointer; }
+.category-editor-link { border: 0; padding: 0; background: none; color: var(--dialog-primary); cursor: pointer; }
 .category-editor-search { box-sizing: border-box; width: 100%; padding: 11px 14px; border: 1px solid #d7e1de; border-radius: 8px; font: inherit; }
 .category-editor-options { min-height: 70px; overflow-y: auto; flex: 1; padding: 2px; }
 .category-editor-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.category-editor-option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; box-sizing: border-box; border: 1px solid #d7e1de; border-radius: 9px; cursor: pointer; overflow-wrap: anywhere; }
-.category-editor-option:hover { border-color: #087f79; }
-.category-editor-option.selected { border-color: #087f79; background: #edf7f5; color: #086a65; }
-.category-editor-option input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: #087f79; }
+.category-editor-option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; box-sizing: border-box; border: 1px solid #d7e1de; border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; }
+.category-editor-option:hover { border-color: var(--dialog-primary); }
+.category-editor-option.selected { border-color: var(--dialog-primary); background: #edf7f5; color: #086a65; }
+.category-editor-option input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--dialog-primary); }
 .category-editor-hint { font-size: 12px; color: #64748b; }
 .category-editor-footer, .category-editor-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .category-editor-summary { display: grid; gap: 6px; text-align: left; }
-.category-editor-btn { min-height: 42px; padding: 0 20px; border: 1px solid #cbd5d1; border-radius: 9px; background: #fff; color: #334155; cursor: pointer; white-space: nowrap; }
-.category-editor-btn.primary { border-color: #087f79; background: #087f79; color: #fff; }
+.category-editor-btn { min-height: 48px; padding: 0 20px; border: 1px solid #cbd5d1; border-radius: 12px; background: #fff; color: #334155; cursor: pointer; white-space: nowrap; }
+.category-editor-btn.primary { border-color: var(--dialog-primary); background: var(--dialog-primary); color: #fff; }
 button:disabled { cursor: not-allowed; opacity: .5; }
-button:focus-visible, input:focus-visible { outline: 2px solid #087f79; outline-offset: 3px; }
-:global(.admin-category-dialog.el-dialog) { display: flex; flex-direction: column; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 24px; border-radius: 18px; }
-:global(.admin-category-dialog .el-dialog__header) { flex-shrink: 0; padding-bottom: 20px; }
-:global(.admin-category-dialog .el-dialog__title) { font-size: 23px; font-weight: 700; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--dialog-primary); outline-offset: 3px; }
 :global(.admin-category-dialog .el-dialog__body) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 :global(.admin-category-dialog .el-dialog__footer) { flex-shrink: 0; border-top: 1px solid #e5ebe8; margin-top: 20px; padding-top: 20px; }
 @media (max-width: 600px) {
@@ -175,7 +171,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #087f79; outline-
   .category-editor-heading { flex-wrap: wrap; }
   .category-editor-summary .category-editor-hint { display: none; }
   .category-editor-btn { padding: 0 12px; }
-  :global(.admin-category-dialog.el-dialog) { padding: 16px; }
 }
 @media (max-height: 600px) {
   .category-editor { gap: 10px; }

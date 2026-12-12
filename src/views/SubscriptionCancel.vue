@@ -191,7 +191,7 @@ const handleCancelSubscription = async () => {
       {
         confirmButtonText: 'Yes, Cancel Plan',
         cancelButtonText: 'Keep Subscription',
-        type: 'warning'
+        confirmButtonClass: 'is-destructive', type: 'warning'
       }
     )
     

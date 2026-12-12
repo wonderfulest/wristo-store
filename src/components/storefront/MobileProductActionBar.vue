@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ShoppingCart } from '@element-plus/icons-vue'
 withDefaults(
   defineProps<{
     visible: boolean
@@ -34,9 +35,11 @@ defineEmits<{
       v-if="secondaryLabel"
       type="button"
       class="mobile-product-action-bar__secondary"
+      :aria-label="secondaryLabel"
       @click="$emit('secondary')"
     >
-      {{ secondaryLabel }}
+      <span v-if="showPrice">{{ secondaryLabel }}</span>
+      <el-icon v-else size="21"><ShoppingCart /></el-icon>
     </button>
     <button
       v-if="primaryLabel"
@@ -48,6 +51,7 @@ defineEmits<{
     >
       {{ primaryLabel }}
     </button>
+    <slot />
   </div>
 </template>
 
@@ -142,8 +146,8 @@ defineEmits<{
   }
 }
 @media (max-width: 900px) {
-  .mobile-product-action-bar--compact { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; padding-inline: 16px; box-shadow: none; }
-  .mobile-product-action-bar--compact .mobile-product-action-bar__primary { box-shadow: none; }
-  .mobile-product-action-bar--compact .mobile-product-action-bar__primary--wide { grid-column: 1 / -1; }
+  .mobile-product-action-bar--compact { display:flex; gap:10px; background:white; box-shadow:0 -4px 22px #0001; }
+  .mobile-product-action-bar--compact .mobile-product-action-bar__primary { flex:1; background:#076b53; box-shadow:none; border-radius:14px; font-size:14px; }
+  .mobile-product-action-bar--compact .mobile-product-action-bar__secondary { order:2; flex:0 0 48px; display:grid; place-items:center; background:white; color:var(--color-ink); border:1px solid #dcdfdb; border-radius:14px; }
 }
 </style>

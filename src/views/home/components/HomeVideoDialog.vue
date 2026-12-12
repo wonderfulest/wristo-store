@@ -4,13 +4,11 @@
       <span aria-hidden="true">▶</span> {{ t('homeVideo.watch') }}
     </button>
   </div>
-  <el-dialog
+  <WristoDialog
     v-model="visible"
     class="home-video-dialog"
     :title="t('homeVideo.title')"
-    width="min(900px, calc(100vw - 32px))"
-    align-center
-    append-to-body
+    width="min(960px, calc(100vw - 32px))"
     destroy-on-close
   >
     <iframe
@@ -31,10 +29,11 @@
         </a>
       </div>
     </template>
-  </el-dialog>
+  </WristoDialog>
 </template>
 
 <script setup lang="ts">
+import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref } from 'vue'
 import { useI18n } from '@/i18n'
 
@@ -50,11 +49,4 @@ const visible = ref(false)
 .home-video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #111; }
 .home-video-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; text-align: left; }
 .home-video-actions a { color: #294c3b; font-size: 14px; text-underline-offset: 3px; }
-</style>
-
-<style>
-.el-dialog.home-video-dialog { padding: 20px; border-radius: 20px; max-height: calc(100dvh - 32px); overflow-y: auto; background: #f7f8f5; }
-.home-video-dialog .el-dialog__header { padding-bottom: 16px; }
-.home-video-dialog .el-dialog__footer { padding-top: 16px; }
-@media (max-width: 600px) { .el-dialog.home-video-dialog { padding: 16px; } }
 </style>
