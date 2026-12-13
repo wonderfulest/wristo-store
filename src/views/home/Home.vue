@@ -17,6 +17,19 @@
       @retry="loadMore"
       @reach-end="loadMore"
     />
+    <div class="storefront-container">
+      <iframe
+        class="promo-video"
+        width="560"
+        height="315"
+        src="https://www.youtube.com/embed/uZKOr8cLSWs?si=djX_PwyZkiSNwc2d"
+        title="Wristo | YouTube"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    </div>
     <HomeHighlights />
     <PremiumSuiteCard class="premium-suite-section" />
   </main>
@@ -217,6 +230,17 @@ onMounted(() => { if (loading.value) void loadInitialProducts() })
 }
 .catalog-home :deep(.discovery-entry) { padding-top: 24px; padding-bottom: 0; }
 .catalog-home :deep(.catalog-products) { padding-block: 20px; }
+
+.promo-video {
+  display: block;
+  width: min(100%, 960px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 32px auto 0;
+  border: 0;
+  border-radius: 16px;
+  background: #111;
+}
 
 .premium-suite-section {
   width: min(var(--home-content-width), calc(100% - var(--home-gutter) * 2));
