@@ -191,16 +191,16 @@
           </button>
         </div>
         </div>
-        <img
-          v-if="product?.bannerImageUrl?.trim()"
-          class="product-banner"
-          :src="product.bannerImageUrl.trim()"
-          :alt="displayProduct?.name || t('product.previewAlt')"
-          loading="lazy"
-        />
         </div>
       </div>
     </div>
+    <img
+      v-if="product?.bannerImageUrl?.trim()"
+      class="product-banner"
+      :src="product.bannerImageUrl.trim()"
+      :alt="displayProduct?.name || t('product.previewAlt')"
+      loading="lazy"
+    />
     <DesignerProductsFeed v-if="product?.appId && product.ownerId" :app-id="product.appId" :owner-id="product.ownerId" />
     <MobileProductActionBar
       :visible="mobileActionState.visible"
@@ -766,11 +766,12 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   letter-spacing: 0;
 }
 .product-banner {
-  margin-top: 22px;
   display: block;
-  width: 100%;
+  /* Match the designer feed’s 980px container and 12px side padding. */
+  width: calc(min(100%, 980px) - 24px);
   height: auto;
-  border-radius: 12px;
+  margin: clamp(24px, 3vw, 40px) auto 0;
+  border-radius: clamp(12px, 2vw, 24px);
 }
 .product-detail-sections {
   display: grid;

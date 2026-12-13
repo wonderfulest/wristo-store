@@ -2,7 +2,7 @@
   <div class="lang-switcher" role="navigation" :aria-label="t('language.selector')">
     <button class="current" type="button" :aria-label="t('language.selector')" :aria-expanded="isOpen" @click="isOpen = !isOpen">
       <Icon icon="solar:global-line-duotone" width="20" height="20" aria-hidden="true" />
-      <span>{{ getLanguageAbbreviation(currentLocale) }}</span>
+      <span>{{ showLabel ? getLanguageLabel(currentLocale) : getLanguageAbbreviation(currentLocale) }}</span>
       <el-icon :class="{ rotated: isOpen }"><arrow-down /></el-icon>
     </button>
     <div class="buttons" :class="{ open: isOpen }">
@@ -28,6 +28,8 @@ import { Icon } from '@iconify/vue'
 import { getFaqGuidePathForLocale } from '@/content/faq-guides'
 import { useI18n } from '@/i18n'
 import { addLocaleToPath, normalizeLocale, SUPPORTED_LOCALES, useLocaleStore } from '@/store/locale'
+
+defineProps<{ showLabel?: boolean }>()
 
 const route = useRoute()
 const router = useRouter()

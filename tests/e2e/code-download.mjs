@@ -6,11 +6,18 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const ios = 'https://apps.apple.com/app/example'
   const android = 'https://play.google.com/store/apps/details?id=example'
-  for (const [width, apps] of [[320, { ios, android }], [390, { ios }], [1280, { ios, android }], [390, {}]]) {
-    const page = await browser.newPage({ viewport: { width, height: 568 } })
+  for (const [width, apps] of [[320, { ios, android }], [390, { ios, android }], [375, { ios }], [1280, { ios, android }], [390, {}]]) {
+    const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 844 } })
     page.setDefaultTimeout(5000)
     await page.route('**/*', route => {
       const url = route.request().url()
+      if (url.startsWith('https://cdn.wristo.io/store/home/')) {
+        const icon = url.includes('/apple-') ? 'apple' : 'google-play'
+        return route.fulfill({ path: 'public/images/app-downloads/' + icon + '.svg' })
+      }
+      if (route.request().resourceType() === 'xhr' && !url.includes('/public/config')) {
+        return route.fulfill({ json: { code: 0, data: [] } })
+      }
       if (url.includes('/public/config')) {
         const data = { wristo_companion_apps: JSON.stringify(apps) }
         return route.fulfill({ json: { code: 0, data } })
@@ -26,10 +33,31 @@ try {
     if (apps.ios) {
       await links.first().waitFor()
       const box = await links.last().boundingBox()
-      assert.ok(box.y >= 0 && box.y + box.height <= Math.min(568, (await input.boundingBox()).y))
+      assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height)
       assert.ok(box.x >= 0 && box.x + box.width <= width)
     }
     assert.deepEqual(await links.evaluateAll(nodes => nodes.map(node => node.href)), Object.values(apps))
+    const panel = page.locator('.download-panel')
+    if (apps.ios) {
+      await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
+      if (process.env.PREVIEW_DIR) await page.screenshot({ path: process.env.PREVIEW_DIR + '/' + width + '-local.png' })
+      if (width === 320) await page.keyboard.press('Escape')
+      else if (width === 375) await page.mouse.click(3, 3)
+      else await panel.locator(width === 390 ? '.skip' : '.close').click()
+      await panel.waitFor({ state: 'hidden' })
+      await page.waitForSelector('#watch-code:focus')
+      assert.equal(await input.inputValue(), '012345')
+      const remaining = await page.evaluate(() => Number(localStorage.getItem('wristo.code.appPromptUntil')) - Date.now())
+      assert.ok(Math.abs(remaining - 604800000) < 5000)
+      await page.reload()
+      await page.locator('footer .app-download-link').first().waitFor()
+      assert.equal(await panel.isVisible(), false)
+      await page.evaluate(() => localStorage.setItem('wristo.code.appPromptUntil', '1'))
+      await page.reload()
+      await panel.waitFor()
+    } else {
+      assert.equal(await panel.isVisible(), false)
+    }
     await page.close()
   }
 } finally {

@@ -1,55 +1,54 @@
 <template>
   <div class="auto-unlock-container">
-    <main class="auto-unlock-shell">
-      <section class="unlock-card" aria-labelledby="auto-unlock-title">
-        <div class="status-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M20 6L9 17l-5-5" />
+    <section class="unlock-card" aria-labelledby="auto-unlock-title">
+      <div class="watch" aria-hidden="true">
+        <span v-for="n in 4" :key="n" class="ripple" :style="{ animationDelay: -n + 's' }" />
+        <img src="@/assets/checkout/unlock.webp" alt="" width="1106" height="1413" />
+      </div>
+      <div class="details">
+        <p class="confirmed">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5 10 3.5 3.5 6.5-7" />
           </svg>
-        </div>
-
-        <p class="eyebrow">Purchase confirmed</p>
-        <h1 id="auto-unlock-title" class="page-title">Automatic unlock is in progress</h1>
-        <p class="page-subtitle">
-          Keep your watch connected. Most unlocks complete within 5 minutes after the progress circle closes on your device.
+          Purchase confirmed
         </p>
-
-        <div class="status-panel" aria-label="Unlock status">
-          <div>
-            <span class="status-label">Estimated time</span>
-            <strong>Within 5 minutes</strong>
+        <h1 id="auto-unlock-title">Unlocking your watch</h1>
+        <p class="summary">Keep Connect IQ open and your watch connected until the progress circle closes.</p>
+        <div class="instructions">
+          <div class="instruction">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <div>
+              <h2>Usually within 5 minutes</h2>
+              <p>Timing starts when the circle closes.</p>
+            </div>
           </div>
-          <div>
-            <span class="status-label">Next action</span>
-            <strong>Keep Connect IQ open</strong>
+          <div class="instruction">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+            <div>
+              <h2>Signing up later?</h2>
+              <p>Use the same email as your purchase.</p>
+            </div>
           </div>
         </div>
-
-        <ol class="steps-list">
-          <li v-for="(step, index) in steps" :key="step.title" class="step-item">
-            <span class="step-number">{{ index + 1 }}</span>
-            <div class="step-copy">
-              <h2>{{ step.title }}</h2>
-              <p>{{ step.description }}</p>
-            </div>
-          </li>
-        </ol>
-
-        <button class="primary-action" type="button" @click="goToHome">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 10.5 12 3l9 7.5" />
-            <path d="M5 10v10h14V10" />
-            <path d="M9 20v-6h6v6" />
-          </svg>
+        <button type="button" @click="goToHome">
           Go to Home
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h16m-7-7 7 7-7 7" />
+          </svg>
         </button>
-      </section>
-    </main>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed, ref } from 'vue'
+import { onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useShopOptionsStore } from '@/store/shopOptions'
 
@@ -58,21 +57,6 @@ const store = useShopOptionsStore()
 
 const subscriptionInfo = computed(() => store.subscriptionInfo)
 const purchaseInfo = computed(() => store.purchaseInfo)
-
-const steps = ref([
-  {
-    title: 'Unlock request received',
-    description: 'Your purchase has been matched to this product and the unlock request is now running in the background.'
-  },
-  {
-    title: 'Keep the watch connected',
-    description: 'Leave your smartwatch connected to the Connect IQ app until the device-side progress circle closes.'
-  },
-  {
-    title: 'Use the same email later',
-    description: 'For account access and future membership features, register with the email used for this purchase.'
-  }
-])
 
 onMounted(() => {
   // Redirect to home if no subscription or purchase info is available
@@ -88,243 +72,160 @@ const goToHome = () => {
 
 <style scoped>
 .auto-unlock-container {
-  min-height: 100dvh;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.96) 100%),
-    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16), transparent 32%);
-  color: #171717;
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif;
-}
-
-.auto-unlock-shell {
-  width: min(100%, 760px);
-  margin: 0 auto;
-  padding: 56px 20px calc(56px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--header-height, 72px));
+  padding: 40px 4vw;
+  background: #fdf9f2;
+  color: #10100f;
 }
 
 .unlock-card {
-  position: relative;
-  overflow: hidden;
-  padding: 36px;
-  border: 1px solid rgba(23, 23, 23, 0.10);
-  border-radius: 24px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.90)),
-    radial-gradient(circle at 88% 12%, rgba(212, 175, 55, 0.22), transparent 28%);
-  box-shadow:
-    0 24px 70px rgba(15, 23, 42, 0.10),
-    0 4px 18px rgba(15, 23, 42, 0.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 4%;
+  width: min(100%, 1200px);
 }
 
-.unlock-card::before {
+.watch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #ffe4ad80, transparent 71%);
+}
+
+.watch::before {
   content: '';
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.58), transparent 24%, transparent 76%, rgba(255, 255, 255, 0.38));
+  bottom: 1%;
+  width: 75%;
+  height: 10%;
+  background: radial-gradient(ellipse, #46290470, transparent 70%);
+  filter: blur(5px);
 }
 
-.unlock-card > * {
+.watch img {
   position: relative;
-  z-index: 1;
+  width: 68%;
+  height: auto;
 }
 
-.status-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 24px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #171717 0%, #2f2a20 55%, #8a6d1d 100%);
-  color: #fff;
-  box-shadow: 0 18px 36px rgba(23, 23, 23, 0.18);
+.ripple {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #e4a433;
+  border-radius: 50%;
+  animation: expand 4s linear infinite;
 }
 
-.status-mark svg,
-.primary-action svg {
-  width: 24px;
-  height: 24px;
+@keyframes expand {
+  from { transform: scale(.56); opacity: 0; }
+  30% { opacity: .28; }
+  to { transform: scale(1.05); opacity: 0; }
 }
 
-.status-mark path,
-.primary-action path {
+p, h1, h2 { margin: 0; }
+
+svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-width: 1.7;
 }
 
-.eyebrow {
-  margin: 0 0 10px;
-  color: #7c5f12;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.page-title {
-  max-width: 620px;
-  margin: 0;
-  color: #171717;
-  font-size: clamp(2rem, 5vw, 3.4rem);
-  font-weight: 850;
-  line-height: 1.06;
-}
-
-.page-subtitle {
-  max-width: 620px;
-  margin: 18px 0 0;
-  color: #57534e;
-  font-size: 1.08rem;
-  line-height: 1.65;
-}
-
-.status-panel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 28px 0;
-}
-
-.status-panel > div {
-  padding: 16px;
-  border: 1px solid rgba(23, 23, 23, 0.08);
-  border-radius: 16px;
-  background: rgba(248, 250, 252, 0.78);
-}
-
-.status-label {
-  display: block;
-  margin-bottom: 6px;
-  color: #78716c;
-  font-size: 0.8rem;
+.confirmed {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  color: #306925;
   font-weight: 700;
+  font-size: clamp(17px, 2vw, 24px);
 }
 
-.status-panel strong {
-  display: block;
-  color: #171717;
-  font-size: 1rem;
-  line-height: 1.35;
+.confirmed svg {
+  width: 1.55em;
+  height: 1.55em;
+  background: #daebca;
+  border-radius: 50%;
+  stroke-width: 2.6;
 }
 
-.steps-list {
-  display: grid;
-  gap: 14px;
-  margin: 0 0 28px;
-  padding: 0;
-  list-style: none;
-}
-
-.step-item {
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid rgba(23, 23, 23, 0.08);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.step-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: rgba(212, 175, 55, 0.18);
-  color: #7c5f12;
-  font-weight: 850;
-}
-
-.step-copy h2 {
-  margin: 0 0 6px;
-  color: #171717;
-  font-size: 1rem;
-  line-height: 1.35;
-}
-
-.step-copy p {
-  margin: 0;
-  color: #57534e;
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-.primary-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 56px;
-  padding: 16px 22px;
-  border: 0;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #171717 0%, #2f2a20 55%, #8a6d1d 100%);
-  color: #fff;
-  cursor: pointer;
-  font-size: 1rem;
+h1 {
+  margin: .4em 0;
+  font-size: clamp(30px, 4.05vw, 52px);
+  line-height: 1.12;
   font-weight: 800;
-  transition: transform 180ms ease, box-shadow 180ms ease;
-  box-shadow: 0 18px 42px rgba(23, 23, 23, 0.22);
+  letter-spacing: -.045em;
 }
 
-.primary-action:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 22px 56px rgba(23, 23, 23, 0.26);
+.summary {
+  font-size: clamp(17px, 1.85vw, 23px);
+  line-height: 1.4;
+  color: #686059;
+  text-wrap: pretty;
 }
 
-.primary-action:active {
-  transform: translateY(0);
+.instructions {
+  margin: 1.7em 0;
+  padding: 0 1em;
+  border: 1px solid #ddd4c6;
+  border-radius: 18px;
+  background: #ffffff69;
+  font-size: clamp(15px, 1.4vw, 18px);
 }
 
-.primary-action:focus-visible {
-  outline: 3px solid rgba(212, 175, 55, 0.42);
-  outline-offset: 3px;
+.instruction {
+  display: flex;
+  align-items: center;
+  padding: 1.1em .4em;
+  gap: 1em;
+  line-height: 1.4;
 }
 
-@media (max-width: 640px) {
-  .auto-unlock-shell {
-    padding: 24px 14px calc(120px + env(safe-area-inset-bottom));
-  }
+.instruction + .instruction { border-top: 1px solid #e3dcd1; }
+.instruction svg { color: #b67406; font-size: 2.2em; }
+.instruction p { color: #655e57; }
+h2 { font-size: 1.16em; font-weight: 700; }
 
-  .unlock-card {
-    padding: 24px 16px;
-    border-radius: 20px;
-  }
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7em;
+  width: 100%;
+  min-height: 60px;
+  border: none;
+  border-radius: 999px;
+  background: #080807;
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-  .status-mark {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-  }
+button:hover { background: #312d26; }
+button:focus-visible { outline: 3px solid #ad7415; outline-offset: 4px; }
 
-  .status-panel {
-    grid-template-columns: 1fr;
-  }
-
-  .step-item {
-    grid-template-columns: 32px 1fr;
-    gap: 12px;
-    padding: 14px;
-  }
-
-  .step-number {
-    width: 32px;
-    height: 32px;
-  }
+@media (max-width: 760px) {
+  .auto-unlock-container { padding: 12px 4vw calc(24px + env(safe-area-inset-bottom)); }
+  .unlock-card { grid-template-columns: 1fr; gap: 12px; max-width: 480px; }
+  .watch { width: min(100%, 39svh); margin: auto; }
+  .confirmed { justify-content: center; }
+  h1, .summary { text-align: center; }
+  h1 { font-size: clamp(25px, 7.6vw, 38px); }
+  .summary { font-size: clamp(15px, 4.3vw, 19px); }
+  .instructions { margin: 1.45em 0; padding: 0 .85em; font-size: clamp(13px, 3.55vw, 16px); }
+  .instruction { padding: 1em 0; gap: .85em; }
+  button { min-height: 52px; font-size: 17px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .primary-action {
-    transition: none;
-  }
+  .ripple { animation-play-state: paused; }
 }
 </style>

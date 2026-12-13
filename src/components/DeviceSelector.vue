@@ -8,10 +8,11 @@
   >
     <div class="device-selector-content">
       <!-- Search Bar -->
-      <div v-if="!loading" class="search-row">
+      <div v-if="!loading && !loadFailed" class="search-row">
         <el-input
           v-model="query"
-          placeholder="Search device name"
+          :placeholder="t('device.searchModel')"
+          :aria-label="t('device.searchModel')"
           size="large"
           clearable
           :prefix-icon="Search"
@@ -21,9 +22,14 @@
       <!-- Loading State -->
       <div v-if="loading" class="loading-container">
         <el-icon class="is-loading"><Loading /></el-icon>
-        <span>Loading devices...</span>
+        <span>{{ t('device.loading') }}</span>
       </div>
       
+      <div v-else-if="loadFailed" class="empty-state" role="alert">
+        <p>{{ t('device.loadFailed') }}</p>
+        <el-button @click="loadDeviceList">{{ t('device.retry') }}</el-button>
+      </div>
+
       <!-- Device List -->
       <div v-else-if="filteredDevices.length > 0" class="device-list">
         <div
@@ -39,11 +45,12 @@
         >
           <div class="device-avatar">
             <img v-if="device.imageUrl" :src="device.imageUrl" :alt="device.displayName" />
-            <div v-else class="device-fallback"><el-icon><Watch /></el-icon></div>
+            <WatchIcon v-else class="device-fallback" />
           </div>
           <div class="device-info">
             <div class="device-name">{{ device.displayName }}</div>
-            <div v-if="device.deviceFamily" class="device-family">{{ device.deviceFamily }}</div>
+            <span v-if="device.displayKey === currentKey" class="current-label">{{ t('device.current') }}</span>
+            <div v-else-if="device.deviceFamily" class="device-family">{{ device.deviceFamily }}</div>
           </div>
           <div class="device-check">
             <el-icon v-if="selectedDeviceKey === device.displayKey" class="check-icon"><Check /></el-icon>
@@ -54,13 +61,14 @@
       <!-- Empty State -->
       <div v-else class="empty-state">
         <el-icon class="empty-icon"><Warning /></el-icon>
-        <p>No devices available</p>
+        <p>{{ t('device.noMatch') }}</p>
+        <el-button v-if="query" link type="primary" @click="query = ''">{{ t('device.clearSearch') }}</el-button>
       </div>
 
     </div>
     <template v-if="selectedDevice" #footer>
       <el-button class="confirm-device" type="primary" :loading="confirmLoading" @click="confirmSelection">
-        {{ t('device.select') }} · {{ selectedDevice.displayName }}
+        {{ t('device.confirm') }} · {{ selectedDevice.displayName }}
       </el-button>
     </template>
   </WristoDialog>
@@ -72,7 +80,8 @@ import { ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { ElMessage } from 'element-plus'
-import { Watch, Loading, Check, Warning, Search } from '@element-plus/icons-vue'
+import WatchIcon from './WatchIcon.vue'
+import { Loading, Check, Warning, Search } from '@element-plus/icons-vue'
 import { getDeviceList, getDeviceDetail } from '@/api/device'
 import { bindDevice } from '@/api/user'
 import { useUserStore } from '@/store/user'
@@ -97,6 +106,7 @@ const { t } = useI18n()
 
 const visible = ref(false)
 const loading = ref(false)
+const loadFailed = ref(false)
 const confirmLoading = ref(false)
 const deviceList = ref<GarminDeviceBaseVO[]>([])
 const selectedDevice = ref<DisplayGarminDeviceBaseVO | null>(null)
@@ -111,11 +121,22 @@ const displayDevices = computed(() => {
   return deviceList.value.flatMap(expandDeviceDisplayNames)
 })
 
+const currentKey = computed(() => {
+  const current = sharedDevice.value ?? userStore.userInfo?.device
+  if (!current) return
+  const matches = displayDevices.value.filter(d => d.deviceId === current.deviceId)
+  return (matches.find(d => d.displayName === current.displayName) ?? matches[0])?.displayKey
+})
+
 // Filtered list by fuzzy query
 const filteredDevices = computed(() => {
-  return displayDevices.value.filter(d =>
+  const results = displayDevices.value.filter(d =>
     matchesDeviceSearch(d.displayName, d.deviceFamily || '', query.value),
   )
+  const key = currentKey.value
+  const index = key ? results.findIndex(d => d.displayKey === key) : -1
+  if (index > 0) results.unshift(...results.splice(index, 1))
+  return results
 })
 
 // Watch for prop changes
@@ -139,12 +160,13 @@ watch(visible, (newValue) => {
 // Load device list
 const loadDeviceList = async () => {
   loading.value = true
+  loadFailed.value = false
   try {
     const devices = await getDeviceList()
     deviceList.value = devices
   } catch (error) {
     console.error('Failed to load device list:', error)
-    ElMessage.error('Failed to load devices')
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -185,7 +207,7 @@ const confirmSelection = async () => {
       } catch (e) {
         console.error('Failed to bind device for current user:', e)
         // 轻量提示，不打断本地选择流程
-        ElMessage.error('Failed to bind device to your account')
+        ElMessage.error(t('device.bindFailed'))
       }
     }
     
@@ -195,12 +217,12 @@ const confirmSelection = async () => {
     // Close dialog
     handleClose()
     
-    ElMessage.success('Device selected successfully')
+    ElMessage.success(t('device.selected'))
     const page = String(route.name).replace(/Localized$/, '')
     if (!['home', 'product-detail', 'Explore', 'UserProfile'].includes(page)) window.location.reload()
   } catch (error) {
     console.error('Failed to get device details:', error)
-    ElMessage.error('Failed to get device details')
+    ElMessage.error(t('device.detailFailed'))
   } finally {
     confirmLoading.value = false
   }
@@ -267,7 +289,12 @@ watch(query, () => { selectedDevice.value = null })
 
 .search-input :deep(.el-input__wrapper) {
   border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  background: #f5f8f7;
+  box-shadow: inset 0 0 0 1px #dce7e4;
+}
+.search-input :deep(.el-input__wrapper.is-focus) {
+  background: white;
+  box-shadow: inset 0 0 0 2px var(--color-brand);
 }
 
 /* XL visual size for search input */
@@ -305,6 +332,7 @@ watch(query, () => { selectedDevice.value = null })
   gap: 10px;
   padding: 2px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .device-item {
@@ -322,12 +350,12 @@ watch(query, () => { selectedDevice.value = null })
 
 .device-item:hover {
   border-color: var(--dialog-primary);
-  background: #eaf1e9;
+  background: #e9f6f3;
 }
 
 .device-item.selected {
   border-color: var(--dialog-primary);
-  background: #eaf1e9;
+  background: #e9f6f3;
   box-shadow: inset 0 0 0 1px var(--dialog-primary);
 }
 
@@ -335,9 +363,9 @@ watch(query, () => { selectedDevice.value = null })
   width: 44px;
   height: 44px;
   aspect-ratio: 1 / 1;
-  border-radius: 0;
+  border-radius: 12px;
   overflow: visible;
-  background: transparent;
+  background: #f5f8f7;
   border: 0;
   display: flex;
   align-items: center;
@@ -356,8 +384,27 @@ watch(query, () => { selectedDevice.value = null })
 }
 
 .device-fallback {
-  font-size: 20px;
-  line-height: 1;
+  color: var(--color-brand);
+}
+.current-label {
+  color: var(--color-brand);
+  font-size: 12px;
+  font-weight: 600;
+}
+.device-item:focus-visible {
+  outline: 2px solid var(--color-brand);
+}
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 36px 0;
+  color: var(--color-muted);
+}
+.device-item.selected .device-check {
+  background: var(--color-brand);
+  color: white;
+  border-radius: 50%;
 }
 
 .device-info {

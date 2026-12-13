@@ -54,7 +54,7 @@
   --page-gutter: clamp(16px, 4vw, 48px);
   --container: 1200px;
   --container-wide: 1380px;
-  --header-height: 72px;
+  --header-height: 76px;
   --layer-footer: 20;
   --layer-mobile-transaction: 30;
   --layer-floating-actions: 35;
@@ -363,5 +363,11 @@ img {
 @media (max-width: 480px) {
   body {
     background: var(--color-canvas);
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header-height: 60px;
   }
 }

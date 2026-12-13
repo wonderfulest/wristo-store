@@ -459,9 +459,43 @@ const handlePayment = async (isRetry = false) => {
     }
     checkoutOpening.value = true
     emailError.value = ''
+    email.value = checkoutEmail
+    // Checking an existing entitlement also activates the watch. Only new payments need a receipt code.
+    if (!isBundleTokenFlow.value) {
+        if (!request.value?.accounttoken) {
+            ElMessageBox.alert(t('checkout.codeRequired'), t('checkout.errorTitle'))
+            router.push('/code')
+            return
+        }
+        const checkPurchaseRequest: CheckPurchaseRequest = {
+            email: email.value,
+            appId: request.value?.appid as number,
+            accountToken: request.value?.accounttoken as string,
+            isSubscription: false,
+        }
+        const checkPurchaseResponse: CheckPurchaseResponse = await checkPurchase(checkPurchaseRequest)
+        if (checkoutEmail !== (accountEmail.value || normalizeEmail(email.value))) return
+        const feedback = activationFeedback(checkPurchaseResponse)
+        if (feedback.manage) {
+            await ElMessageBox.alert(t(feedback.key!), t('activations.policyTitle'), { confirmButtonText: t('activations.manage') })
+            router.push(addLocaleToPath('/user/activation-records', locale.value))
+            return
+        }
+        if (checkPurchaseResponse.isPurchase) {
+            // 存储购买和订阅信息到 store 中
+            if (checkPurchaseResponse.subscription) {
+                store.setSubscriptionInfo(checkPurchaseResponse.subscription);
+            }
+            if (checkPurchaseResponse.purchase) {
+                store.setPurchaseInfo(checkPurchaseResponse.purchase);
+            }
+            // 跳转到自动解锁页面
+            router.push({ name: 'AutoUnlock' });
+            return;
+        }
+    }
     const confirmation = accountEmail.value ? { status: 'account' } : await receipt.value?.confirm()
     if (!confirmation || checkoutEmail !== (accountEmail.value || normalizeEmail(email.value))) return
-    email.value = checkoutEmail
     if (isBundleTokenFlow.value && email.value) {
         const bundleId = (product.value as Bundle).bundleId
 
@@ -476,43 +510,9 @@ const handlePayment = async (isRetry = false) => {
         }
     }
 
-    // 根据邮箱 + part_number 校验购买过的权益
-    const checkPurchaseRequest: CheckPurchaseRequest = {
-        email: email.value,
-        appId: request.value?.appid as number,
-        accountToken: request.value?.accounttoken as string,
-        isSubscription: false,
-    }
-    if (!isBundleTokenFlow.value && email.value) {
-        const checkPurchaseResponse: CheckPurchaseResponse = await checkPurchase(checkPurchaseRequest)
-        const feedback = activationFeedback(checkPurchaseResponse)
-        if (feedback.manage) {
-            await ElMessageBox.alert(t(feedback.key!), t('activations.policyTitle'), { confirmButtonText: t('activations.manage') })
-            router.push(addLocaleToPath('/user/activation-records', locale.value))
-            return
-        }
-        console.log('checkPurchaseResponse', checkPurchaseResponse)
-        if (checkPurchaseResponse.isPurchase) {
-            // 存储购买和订阅信息到 store 中
-            if (checkPurchaseResponse.subscription) {
-                store.setSubscriptionInfo(checkPurchaseResponse.subscription);
-            }
-            if (checkPurchaseResponse.purchase) {
-                store.setPurchaseInfo(checkPurchaseResponse.purchase);
-            }
-            // 跳转到自动解锁页面
-            router.push({ name: 'AutoUnlock' });
-            return;
-        }
-    }
     if (!isRetry) {
         if (userSelectedQuantity.value > maxQuantity.value) {
             ElMessageBox.alert(t('checkout.quantityMax', { count: maxQuantity.value }), t('checkout.errorTitle'))
-            return
-        }
-        if (!isBundleTokenFlow.value && !request.value?.accounttoken) {
-            ElMessageBox.alert(t('checkout.codeRequired'), t('checkout.errorTitle'))
-            router.push('/code')
             return
         }
         emailError.value = ''

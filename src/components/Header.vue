@@ -2,7 +2,7 @@
   <header class="header-bar">
     <div class="header-inner">
       <div class="logo-area">
-        <router-link :to="localizedPath('/')" class="logo-link" aria-label="Wristo home">
+        <router-link :to="localizedPath('/')" class="logo-link" @click="closeMobileMenu" aria-label="Wristo home">
           <img class="logo-image" src="https://cdn.wristo.io/brands/wristo-logo/svg/wristo-logo-horizontal.svg" alt="Wristo" />
         </router-link>
       </div>
@@ -11,6 +11,7 @@
         <router-link
           :to="localizedPath('/search')"
           class="mobile-search-link"
+          @click="closeMobileMenu"
           :aria-label="t('nav.search')"
         >
           <Icon icon="solar:magnifer-linear" width="20" height="20" aria-hidden="true" />
@@ -19,6 +20,7 @@
           v-if="isCartEnabled"
           :to="localizedPath('/user/cart')"
           class="mobile-cart-link"
+          @click="closeMobileMenu"
           :aria-label="t('cart.headerAria')"
         >
           <el-icon><ShoppingCart /></el-icon>
@@ -27,7 +29,9 @@
         <button
           class="mobile-menu-btn"
           type="button"
-          :aria-label="t('nav.menu')"
+          :aria-label="isMobileMenuOpen ? t('nav.closeMenu') : t('nav.menu')"
+          ref="menuButton"
+          aria-controls="mobile-navigation"
           :aria-expanded="isMobileMenuOpen"
           @click="toggleMobileMenu"
           :class="{ active: isMobileMenuOpen }"
@@ -81,7 +85,7 @@
 
       <router-link :to="localizedPath('/search')" class="header-search-link" :aria-label="t('nav.search')">
         <Icon icon="solar:magnifer-linear" width="20" height="20" aria-hidden="true" />
-        <span>{{ t('nav.search') }}</span>
+        <span>{{ t('nav.searchFaces') }}</span>
       </router-link>
       
       <!-- Current Device Display -->
@@ -248,175 +252,147 @@
       </div>
     </div>
     
-    <!-- Mobile navigation menu -->
-    <div class="mobile-nav" :class="{ open: isMobileMenuOpen }">
+    <div v-if="isMobileMenuOpen" class="mobile-overlay" aria-hidden="true"></div>
+    <nav v-show="isMobileMenuOpen" id="mobile-navigation" ref="mobileNav" class="mobile-nav" :aria-label="t('nav.menu')">
       <div class="mobile-nav-content">
-        <div class="mobile-nav-head">
-          <span class="mobile-nav-kicker">{{ t('nav.menu') }}</span>
-          <strong>{{ t('nav.explore') }}</strong>
+        <div v-if="isCategoriesOpen">
+          <button ref="categoryBack" type="button" class="mobile-nav-link category-back" @click="toggleCategoriesDropdown">
+            <el-icon><ArrowLeft /></el-icon>
+            {{ t('nav.categories') }}
+          </button>
+          <router-link
+            v-for="series in seriesList"
+            :key="series.id"
+            :to="localizedPath(`/categories/${series.slug}`)"
+            class="mobile-dropdown-link"
+            @click="closeMobileMenu"
+          >
+            <span class="mobile-category-thumb-wrap">
+              <span aria-hidden="true">{{ series.name.slice(0, 1).toUpperCase() }}</span>
+              <img
+                v-if="categoryCover(series)"
+                :src="categoryCover(series) || undefined"
+                alt=""
+                @load="($event.target as HTMLImageElement).classList.add('loaded')"
+              />
+            </span>
+            <span class="mobile-category-copy">
+              <strong>{{ series.name }}</strong>
+              <span>{{ formatCategoryAppCount(series.appCount) }}</span>
+            </span>
+          </router-link>
         </div>
-        <div class="mobile-nav-links">
+        <div v-show="!isCategoriesOpen">
+          <DeviceDisplay
+            :selected-device="selectedDevice"
+            :is-mobile="true"
+            @select-device="handleDeviceSelect"
+            @device-selected="onDeviceSelected"
+          />
+
+          <h2>{{ t('nav.discoverFaces') }}</h2>
           <router-link :to="localizedPath('/')" class="mobile-nav-link" @click="closeMobileMenu">
             <Icon icon="solar:home-2-line-duotone" width="22" height="22" aria-hidden="true" />
             <span>{{ t('nav.home') }}</span>
           </router-link>
-          <div class="mobile-dropdown">
-            <button class="mobile-dropdown-trigger centered" type="button" @click="toggleCategoriesDropdown">
-              <span class="dropdown-text">
-                <Icon icon="solar:widget-6-line-duotone" width="22" height="22" aria-hidden="true" />
-                <span>{{ t('nav.categories') }}</span>
-              </span>
-              <el-icon :class="{ rotated: isCategoriesOpen }"><arrow-down /></el-icon>
-            </button>
-            <div class="mobile-dropdown-content" :class="{ open: isCategoriesOpen }">
-              <router-link 
-                v-for="series in seriesList"
-                :key="series.id"
-                :to="localizedPath(`/categories/${series.slug}`)"
-                class="mobile-dropdown-link"
-                @click="closeMobileMenu"
-              >
-                <span class="mobile-category-thumb-wrap">
-                  <img v-if="categoryCover(series)" :src="categoryCover(series) || undefined" :alt="series.name" class="mobile-category-thumb" />
-                  <span v-else class="mobile-category-fallback" aria-hidden="true">{{ series.name.slice(0, 1).toUpperCase() }}</span>
-                </span>
-                <span class="mobile-category-copy">
-                  <strong>{{ series.name }}</strong>
-                  <span>{{ formatCategoryAppCount(series.appCount) }}</span>
-                </span>
-              </router-link>
-            </div>
-          </div>
-          <router-link :to="localizedPath('/games')" class="mobile-nav-link" @click="closeMobileMenu">
-            <Icon icon="solar:gamepad-line-duotone" width="22" height="22" aria-hidden="true" />
-            <span>{{ t('nav.games') }}</span>
-          </router-link>
-          <!-- <router-link to="/support" class="mobile-nav-link" @click="closeMobileMenu">FAQ</router-link> -->
-          <router-link :to="localizedPath('/code')" class="mobile-nav-link" @click="closeMobileMenu">
-            <Icon icon="solar:hashtag-circle-line-duotone" width="22" height="22" aria-hidden="true" />
-            <span>{{ t('nav.code') }}</span>
-          </router-link>
-          <button type="button" class="mobile-nav-link mobile-nav-button" @click="openStudioCreate(); closeMobileMenu()">
-            <Icon icon="solar:pen-new-square-line-duotone" width="22" height="22" aria-hidden="true" />
-            <span>{{ t('studioPromo.nav') }}</span>
+          <button ref="categoryTrigger" type="button" class="mobile-nav-link" @click="toggleCategoriesDropdown">
+            <Icon icon="solar:widget-6-linear" width="22" aria-hidden="true" />
+            {{ t('nav.categories') }}
+            <el-icon class="next-arrow"><ArrowRight /></el-icon>
           </button>
-          <router-link :to="faqPath" class="mobile-nav-link" @click="closeMobileMenu">
-            <Icon icon="solar:document-text-line-duotone" width="22" height="22" aria-hidden="true" />
-            <span>{{ t('nav.faq') }}</span>
-          </router-link>
-          <router-link
-            v-if="isCartEnabled"
-            :to="localizedPath('/user/cart')"
-            class="mobile-nav-link mobile-cart-link"
-            @click="closeMobileMenu"
-          >
-            <el-icon><ShoppingCart /></el-icon>
-            <span>{{ t('nav.cart') }}</span>
-            <span v-if="cartStore.count" class="mobile-cart-count">{{ cartStore.count }}</span>
-          </router-link>
-          <div class="mobile-language-row">
-            <LanguageSwitcher />
-          </div>
           <router-link :to="localizedPath('/top')" class="mobile-nav-link" @click="closeMobileMenu">
-            <Icon icon="solar:ranking-line-duotone" width="22" height="22" aria-hidden="true" />
+            <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 18l7-8 4 4 7-9M14 5h7v7" />
+            </svg>
             <span>{{ t('nav.top') }}</span>
           </router-link>
-          
           <router-link :to="localizedPath('/explore')" class="mobile-nav-link" @click="closeMobileMenu">
             <Icon icon="solar:tuning-2-linear" width="22" height="22" aria-hidden="true" />
             <span>{{ t('discover.filters') }}</span>
           </router-link>
-          <router-link v-if="!isLoggedIn" :to="localizedPath('/user/profile')" class="mobile-nav-link" @click="closeMobileMenu">
-            <el-icon><User /></el-icon>
-            <span>{{ t('discover.center') }}</span>
-          </router-link>
-          <!-- Mobile Device Display -->
-          <DeviceDisplay 
-            :selected-device="selectedDevice" 
-            :is-mobile="true" 
-            @select-device="handleDeviceSelect"
-            @device-selected="onDeviceSelected"
-          />
-        </div>
-        
-        <template v-if="!isLoggedIn">
-          <div class="mobile-auth-buttons-top">
-            <button class="mobile-auth-btn login" @click="handleMobileLogin">
-              <Icon icon="solar:login-2-line-duotone" width="22" height="22" aria-hidden="true" />
-              <span>{{ t('nav.signIn') }}</span>
+
+          <h2>{{ t('nav.services') }}</h2>
+          <div class="mobile-tools">
+            <router-link :to="localizedPath('/code')" class="mobile-nav-link" @click="closeMobileMenu">
+              <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13 12a6 6 0 1 0-2-2L3 18v3h4v-3h3v-3zM17 7h.2" />
+              </svg>
+              <span>{{ t('nav.code') }}</span>
+            </router-link>
+            <button type="button" class="mobile-nav-link mobile-nav-button" @click="openStudioCreate(); closeMobileMenu()">
+              <Icon icon="solar:pen-new-square-line-duotone" width="22" height="22" aria-hidden="true" />
+              <span>{{ t('studioPromo.nav') }}</span>
+            </button>
+            <router-link :to="localizedPath('/games')" class="mobile-nav-link" @click="closeMobileMenu">
+              <Icon icon="solar:gamepad-line-duotone" width="22" height="22" aria-hidden="true" />
+              <span>{{ t('nav.games') }}</span>
+            </router-link>
+            <router-link :to="faqPath" class="mobile-nav-link" @click="closeMobileMenu">
+              <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17h.1" />
+              </svg>
+              <span>{{ t('nav.faq') }}</span>
+            </router-link>
+          </div>
+
+          <div class="mobile-account">
+            <router-link :to="localizedPath('/user/profile')" class="mobile-nav-link" @click="closeMobileMenu">
+              <span v-if="isLoggedIn" class="mobile-avatar-container">
+                <img :src="userAvatar" class="mobile-user-avatar" alt="" />
+                <span v-if="hasPremiumAccess" class="mobile-premium-badge" :aria-label="t('nav.premium')">
+                  <Icon icon="solar:crown-bold" width="12" aria-hidden="true" />
+                </span>
+              </span>
+              <el-icon v-else><User /></el-icon>
+              {{ t('discover.center') }}
+            </router-link>
+            <LanguageSwitcher v-if="isMobileMenuOpen && !isCategoriesOpen" show-label />
+          </div>
+          <button v-if="!isLoggedIn" type="button" class="mobile-login" @click="handleMobileLogin">
+            {{ t('nav.signIn') }}
+          </button>
+          <div v-else class="mobile-user-actions">
+            <button class="mobile-action-btn" @click="handleUserMenuCommand('purchase-records'); closeMobileMenu()">
+              <el-icon><Document /></el-icon>
+              <span>{{ t('nav.purchases') }}</span>
+            </button>
+            <button class="mobile-action-btn" @click="handleUserMenuCommand('activation-records'); closeMobileMenu()">
+              <Icon icon="solar:watch-round-linear" width="18" aria-hidden="true" />
+              <span>{{ t('activations.title') }}</span>
+            </button>
+            <button class="mobile-action-btn" @click="handleUserMenuCommand('billing'); closeMobileMenu()">
+              <Icon icon="solar:bill-list-line-duotone" width="18" height="18" aria-hidden="true" />
+              <span>{{ t('nav.billing') }}</span>
+            </button>
+            <button class="mobile-action-btn" @click="handleUserMenuCommand('studio'); closeMobileMenu()">
+              <Icon icon="solar:magic-stick-3-bold-duotone" width="18" height="18" aria-hidden="true" />
+              <span>{{ t('nav.studio') }}</span>
+            </button>
+            <button v-if="canShowBundleEntries" class="mobile-action-btn" @click="handleUserMenuCommand('membership'); closeMobileMenu()">
+              <Icon icon="material-symbols:workspace-premium-outline" width="18" height="18" aria-hidden="true" />
+              <span>{{ t('nav.membership') }}</span>
+            </button>
+            <button v-if="isAdmin" class="mobile-action-btn" @click="handleUserMenuCommand('share-images'); closeMobileMenu()">
+              <Icon icon="solar:gallery-wide-bold-duotone" width="18" height="18" aria-hidden="true" />
+              <span>Share images</span>
+            </button>
+            <button class="mobile-action-btn logout" @click="handleUserMenuCommand('logout'); closeMobileMenu()">
+              <el-icon><SwitchButton /></el-icon>
+              <span>{{ t('nav.logout') }}</span>
             </button>
           </div>
-        </template>
-        
-        <div class="mobile-user-area">
-          <template v-if="isLoggedIn">
-            <div class="mobile-user-info">
-              <div class="mobile-avatar-container">
-                <img :src="userAvatar" class="mobile-user-avatar" alt="user avatar" />
-                <span
-                  v-if="hasPremiumAccess"
-                  class="mobile-premium-badge"
-                  :aria-label="t('nav.premium')"
-                  :title="t('nav.premium')"
-                >
-                  <Icon icon="solar:crown-bold" width="12" height="12" aria-hidden="true" />
-                </span>
-              </div>
-            </div>
-            <div class="mobile-user-actions">
-              <button class="mobile-action-btn" @click="handleUserMenuCommand('info'); closeMobileMenu()">
-                <el-icon><User /></el-icon>
-                <span>{{ t('discover.center') }}</span>
-              </button>
-              <button class="mobile-action-btn" @click="handleUserMenuCommand('purchase-records'); closeMobileMenu()">
-                <el-icon><Document /></el-icon>
-                <span>{{ t('nav.purchases') }}</span>
-              </button>
-              <button class="mobile-action-btn" @click="handleUserMenuCommand('activation-records'); closeMobileMenu()">
-                <Icon icon="solar:watch-round-linear" width="18" aria-hidden="true" />
-                <span>{{ t('activations.title') }}</span>
-              </button>
-              <button class="mobile-action-btn" @click="handleUserMenuCommand('billing'); closeMobileMenu()">
-                <Icon icon="solar:bill-list-line-duotone" width="18" height="18" aria-hidden="true" />
-                <span>{{ t('nav.billing') }}</span>
-              </button>
-              <button v-if="isCartEnabled" class="mobile-action-btn" @click="handleUserMenuCommand('cart'); closeMobileMenu()">
-                <el-icon><ShoppingCart /></el-icon>
-                <span>{{ t('nav.cart') }}</span>
-              </button>
-              <button class="mobile-action-btn" @click="handleUserMenuCommand('studio'); closeMobileMenu()">
-                <Icon icon="solar:magic-stick-3-bold-duotone" width="18" height="18" aria-hidden="true" />
-                <span>{{ t('nav.studio') }}</span>
-              </button>
-              <button v-if="canShowBundleEntries" class="mobile-action-btn" @click="handleUserMenuCommand('membership'); closeMobileMenu()">
-                <Icon icon="material-symbols:workspace-premium-outline" width="18" height="18" aria-hidden="true" />
-                <span>{{ t('nav.membership') }}</span>
-              </button>
-              <button v-if="isAdmin" class="mobile-action-btn" @click="handleUserMenuCommand('share-images'); closeMobileMenu()">
-                <Icon icon="solar:gallery-wide-bold-duotone" width="18" height="18" aria-hidden="true" />
-                <span>Share images</span>
-              </button>
-              <button class="mobile-action-btn logout" @click="handleUserMenuCommand('logout'); closeMobileMenu()">
-                <el-icon><SwitchButton /></el-icon>
-                <span>{{ t('nav.logout') }}</span>
-              </button>
-            </div>
-          </template>
         </div>
       </div>
-    </div>
-    
-    <!-- Mobile menu overlay -->
-    <div class="mobile-overlay" :class="{ active: isMobileMenuOpen }" @click="closeMobileMenu"></div>
+    </nav>
   </header>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue';
+import { nextTick, ref, onMounted, watch, computed } from 'vue';
 import { useProductStore } from '@/store/product';
 import { useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
-import { ArrowDown, User, Document, ShoppingCart, SwitchButton } from '@element-plus/icons-vue';
+import { ArrowLeft, ArrowRight, ArrowDown, User, Document, ShoppingCart, SwitchButton } from '@element-plus/icons-vue';
 import { categoryCover } from '@/utils/categoryCover';
 import { useUserStore } from '@/store/user';
 import { useCartStore } from '@/store/cart';
@@ -542,25 +518,52 @@ const goToLogin = () => {
 
 // signup 已不再需要，移动端和桌面统一走登录入口（支持 Google / 邮箱验证码）
 
-const toggleMobileMenu = () => {
-  isMobileMenuOpen.value = !isMobileMenuOpen.value;
-  if (isMobileMenuOpen.value) {
-    document.body.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = '';
-    isCategoriesOpen.value = false;
-  }
-};
+const mobileNav = ref<HTMLElement>()
+const menuButton = ref<HTMLButtonElement>()
+const categoryTrigger = ref<HTMLButtonElement>()
+const categoryBack = ref<HTMLButtonElement>()
 
 const closeMobileMenu = () => {
-  isMobileMenuOpen.value = false;
-  document.body.style.overflow = '';
-  isCategoriesOpen.value = false;
-};
+  isMobileMenuOpen.value = false
+  isCategoriesOpen.value = false
+}
 
-const toggleCategoriesDropdown = () => {
-  isCategoriesOpen.value = !isCategoriesOpen.value;
-};
+const toggleMobileMenu = () => {
+  if (isMobileMenuOpen.value) closeMobileMenu()
+  else isMobileMenuOpen.value = true
+}
+
+const toggleCategoriesDropdown = async () => {
+  isCategoriesOpen.value = !isCategoriesOpen.value
+  await nextTick()
+  mobileNav.value?.scrollTo(0, 0)
+  const target = isCategoriesOpen.value ? categoryBack : categoryTrigger
+  target.value?.focus({ preventScroll: true })
+}
+
+watch(() => router.currentRoute.value.fullPath, closeMobileMenu)
+watch(isMobileMenuOpen, (open, _, onCleanup) => {
+  if (!open) return
+  const desktop = window.matchMedia('(min-width: 901px)')
+  const previousOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  mobileNav.value?.scrollTo(0, 0)
+  const onEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || document.querySelector('[role="dialog"][aria-modal="true"]')) return
+    if (isCategoriesOpen.value) toggleCategoriesDropdown()
+    else {
+      closeMobileMenu()
+      menuButton.value?.focus()
+    }
+  }
+  desktop.addEventListener('change', closeMobileMenu)
+  document.addEventListener('keydown', onEscape)
+  onCleanup(() => {
+    document.body.style.overflow = previousOverflow
+    desktop.removeEventListener('change', closeMobileMenu)
+    document.removeEventListener('keydown', onEscape)
+  })
+}, { flush: 'post' })
 
 // Mobile auth functions
 const handleMobileLogin = () => {
@@ -610,17 +613,17 @@ defineExpose({
 .header-bar {
   width: 100%;
   min-height: var(--header-height);
-  background: rgba(255, 253, 249, 0.88);
-  border-bottom: 1px solid var(--color-line);
-  box-shadow: 0 10px 35px rgba(17, 24, 39, 0.05);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--color-line);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
   position: sticky;
   top: 0;
   z-index: var(--layer-header);
 }
 .header-inner {
-  max-width: var(--container);
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -634,7 +637,7 @@ defineExpose({
 .logo-link {
   display: inline-flex;
   align-items: center;
-  width: 132px;
+  width: 116px;
   height: 40px;
   text-decoration: none;
 }
@@ -647,20 +650,29 @@ defineExpose({
 .nav-area {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-left: auto;
+  gap: 26px;
+  margin: 0 auto 0 30px;
+  white-space: nowrap;
 }
 .nav-link {
   display: inline-flex;
+  position: relative;
   align-items: center;
   min-height: 44px;
-  color: var(--color-muted);
-  font-size: 0.95rem;
-  font-weight: 650;
+  color: #243633;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
   padding: 0;
-  border-radius: 999px;
-  transition: color 0.18s ease, background 0.18s ease;
+  transition: color 0.18s ease;
+}
+.nav-link.router-link-exact-active::after {
+  content: '';
+  position: absolute;
+  inset: auto 4px 0;
+  height: 3px;
+  border-radius: 3px;
+  background: #00887a;
 }
 .nav-button {
   border: 0;
@@ -669,11 +681,9 @@ defineExpose({
   font-family: inherit;
 }
 .nav-link:hover,
-.nav-link.router-link-active,
+.nav-link.router-link-exact-active,
 .nav-link:focus-visible {
-  color: var(--color-brand-strong);
-  background: var(--color-brand-soft);
-  outline: none;
+  color: #00786e;
 }
 .dropdown-trigger {
   cursor: pointer;
@@ -791,14 +801,34 @@ defineExpose({
 .header-search-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 4px;
-  color: var(--color-muted);
-  font-size: 0.9rem;
-  font-weight: 700;
+  gap: 9px;
+  justify-content: center;
+  container-type: inline-size;
+  flex: 0 1 154px;
+  min-width: 44px;
+  height: 38px;
+  padding: 0 12px;
+  color: #566864;
+  background: #f3f5f5;
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: none;
-  border-radius: 10px;
+  border-radius: 24px;
+  transition: box-shadow 0.18s ease;
+}
+@container (width < 106px) {
+  .header-search-link span {
+    display: none;
+  }
+}
+.header-search-link svg {
+  flex: none;
+}
+.header-search-link span,
+.current-device-display :deep(.device-name) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-search-link:hover,
@@ -817,10 +847,8 @@ defineExpose({
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 1px solid rgba(15, 107, 104, 0.14);
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--color-brand-strong);
-  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+  color: #243633;
+  font-size: 20px;
   transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
 
@@ -857,11 +885,61 @@ defineExpose({
 
 /* Current Device Display */
 .current-device-display {
-  flex: 0 1 auto;
+  min-width: 90px;
 }
-
+.current-device-display :deep(.device-info) {
+  min-height: 38px;
+  gap: 8px;
+  padding: 4px 15px 4px 6px;
+  background: #e9f6f3;
+  color: #006b61;
+  border: 0;
+  box-shadow: none;
+}
+.current-device-display :deep(.device-watch),
+.current-device-display :deep(.device-avatar) {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 3px;
+  background: white;
+  border-radius: 50%;
+}
+.current-device-display :deep(.device-avatar) {
+  padding: 0;
+}
+.current-device-display :deep(.device-info:hover),
+.current-device-display :deep(.device-info[aria-expanded="true"]) {
+  background: #d8efe9;
+}
+.current-device-display :deep(.device-info:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+.current-device-display :deep(.device-info::after) {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 180ms ease;
+}
+.current-device-display :deep(.device-info[aria-expanded="true"]::after) {
+  transform: translateY(2px) rotate(225deg);
+}
+.current-device-display :deep(.device-info .device-name) {
+  font-weight: 600;
+  color: inherit;
+  font-size: 13px;
+}
 .desktop-language {
-  flex: 0 0 auto;
+  flex: none;
+}
+.desktop-language :deep(.current) {
+  border: none;
+  padding: 0 3px;
 }
 
 .subscription-badge {
@@ -1277,6 +1355,7 @@ defineExpose({
 
 /* Login button */
 .login-btn {
+  min-height: 38px;
   color: #fff;
   border-color: var(--color-brand);
   background: var(--color-brand);
@@ -1360,474 +1439,268 @@ defineExpose({
   font-weight: 900;
 }
 
+.mobile-controls .mobile-cart-link {
+  font-size: 21px;
+}
 .mobile-menu-btn {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  display: grid;
+  place-content: center;
+  gap: 4px;
   width: 44px;
-  min-height: 44px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.9));
-  border: 1px solid rgba(15, 107, 104, 0.12);
-  border-radius: 16px;
+  height: 44px;
+  background: none;
+  border: 0;
   cursor: pointer;
-  padding: 0;
-  z-index: var(--layer-header-trigger);
-  box-shadow:
-    0 12px 28px rgba(17, 24, 39, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.9) inset;
 }
-
-.mobile-menu-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .mobile-menu-btn span {
-  width: 20px;
+  width: 18px;
   height: 2px;
-  background: var(--color-ink);
-  border-radius: 1px;
-  transition: all 0.3s ease;
-  margin: 2px 0;
+  background: #152e2a;
+  border-radius: 2px;
+  transition: transform 180ms ease, opacity 180ms ease;
 }
-
-.mobile-menu-btn.active {
-  background:
-    linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-strong) 100%);
-  border-color: rgba(15, 107, 104, 0.18);
-  box-shadow: 0 16px 34px rgba(15, 107, 104, 0.22);
+.mobile-menu-btn.active span:first-child {
+  transform: translateY(6px) rotate(45deg);
 }
-
-.mobile-menu-btn.active span {
-  background: #fff;
-}
-
-.mobile-menu-btn.active span:nth-child(1) {
-  transform: rotate(45deg) translate(5px, 5px);
-}
-
 .mobile-menu-btn.active span:nth-child(2) {
   opacity: 0;
 }
-
-.mobile-menu-btn.active span:nth-child(3) {
-  transform: rotate(-45deg) translate(7px, -6px);
+.mobile-menu-btn.active span:last-child {
+  transform: translateY(-6px) rotate(-45deg);
 }
-
-/* Mobile navigation */
-.mobile-nav {
-  position: fixed;
-  top: var(--header-height);
-  left: 12px;
-  right: 12px;
-  max-height: calc(100dvh - var(--header-height));
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.92));
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 24px;
-  box-shadow:
-    0 28px 80px rgba(15, 23, 42, 0.22),
-    0 1px 0 rgba(255, 255, 255, 0.9) inset;
-  transform: translateY(-14px) scale(0.98);
-  opacity: 0;
-  visibility: hidden;
-  transition: transform 220ms ease, opacity 220ms ease, visibility 220ms ease;
-  z-index: var(--layer-header-menu);
-  overflow-y: auto;
-  pointer-events: none;
-}
-
-.mobile-nav.open {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.mobile-nav-content {
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.mobile-nav-head {
-  display: grid;
-  gap: 2px;
-  padding: 2px 4px 8px;
-}
-
-.mobile-nav-kicker {
-  color: var(--color-brand);
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.mobile-nav-head strong {
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  line-height: 1.1;
-}
-
-.mobile-nav-links {
-  display: grid;
-  gap: 8px;
-}
-
-.mobile-nav-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 50px;
-  padding: 0 14px;
-  color: var(--color-ink);
-  font-size: 16px;
-  font-weight: 750;
-  text-decoration: none;
-  border: 1px solid transparent;
-  border-radius: 16px;
-  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-}
-
-.mobile-nav-button {
-  width: 100%;
-  background: none;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: left;
-}
-
-.mobile-nav-link:hover {
-  color: var(--color-brand-strong);
-  background: rgba(15, 107, 104, 0.07);
-  transform: translateY(-1px);
-}
-
-.mobile-nav-link.router-link-active {
-  color: var(--color-brand-strong);
-  background: var(--color-brand-soft);
-  border-color: rgba(15, 107, 104, 0.12);
-  box-shadow: 0 12px 28px rgba(15, 107, 104, 0.10);
-}
-
-.mobile-cart-link {
-  background: rgba(15, 107, 104, 0.08);
-  border-color: rgba(15, 107, 104, 0.14);
-}
-
-.mobile-cart-count {
-  margin-left: auto;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-accent);
-  color: #111827;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.mobile-language-row {
-  padding: 0;
-}
-
-/* Mobile dropdown */
-.mobile-dropdown {
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  border-radius: 16px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.62);
-}
-
-.mobile-dropdown-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 50px;
-  padding: 0 14px;
-  background: none;
-  border: none;
-  color: var(--color-ink);
-  font-size: 16px;
-  font-weight: 750;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mobile-dropdown-trigger.centered {
-  justify-content: space-between;
-  position: relative;
-}
-
-.mobile-dropdown-trigger.centered .dropdown-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
-}
-
-.mobile-dropdown-trigger.centered .el-icon {
-  position: static;
-}
-
-.mobile-dropdown-trigger .el-icon {
-  transition: transform 0.3s ease;
-}
-
-.mobile-dropdown-trigger .el-icon.rotated {
-  transform: rotate(180deg);
-}
-
-.mobile-dropdown-content {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.22s ease;
-  background: rgba(238, 245, 243, 0.82);
-}
-
-.mobile-dropdown-content.open {
-  max-height: 420px;
-  overflow-y: auto;
-}
-
-.mobile-dropdown-link {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  margin: 8px;
-  min-height: 56px;
-  padding: 7px 10px;
-  color: var(--color-ink);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: 14px;
-  transition: all 0.2s;
-}
-
-.mobile-dropdown-link:hover {
-  color: var(--color-brand-strong);
-  background: rgba(15, 107, 104, 0.1);
-}
-
-.mobile-category-thumb-wrap,
-.mobile-category-thumb,
-.mobile-category-fallback {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-}
-
-.mobile-category-thumb {
-  display: block;
-  object-fit: cover;
-}
-
-.mobile-category-fallback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
-  color: var(--color-brand-strong);
-  font-weight: 900;
-}
-
-.mobile-category-copy {
-  display: grid;
-  min-width: 0;
-}
-
-.mobile-category-copy strong,
-.mobile-category-copy span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mobile-category-copy strong {
-  color: var(--color-ink);
-  font-size: 0.94rem;
-  line-height: 1.35;
-}
-
-.mobile-category-copy span {
-  color: #64748b;
-  font-size: 0.78rem;
-}
-
-/* Mobile user area */
-.mobile-user-area {
-  border-top: 1px solid rgba(15, 23, 42, 0.08);
-  padding-top: 14px;
-  margin-top: 4px;
-}
-
-.mobile-user-info {
-  display: flex;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.mobile-avatar-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.mobile-user-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #f0f0f0;
-}
-
-.mobile-premium-badge {
-  top: -4px;
-  right: -5px;
-}
-
-.mobile-user-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.mobile-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 14px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  border-radius: 16px;
-  color: var(--color-ink);
-  font-size: 15px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: all 0.2s;
-  text-align: left;
-}
-
-.mobile-action-btn:hover {
-  background: var(--color-brand-soft);
-  transform: translateY(-1px);
-}
-
-.mobile-action-btn.logout {
-  color: #dc3545;
-}
-
-.mobile-action-btn.logout:hover {
-  background: rgba(220, 53, 69, 0.1);
-}
-
-/* Mobile auth buttons at top */
-.mobile-auth-buttons-top {
-  display: flex;
-  gap: 12px;
-  margin: 2px 0 0;
-  padding: 0;
-}
-
-/* Mobile auth buttons */
-.mobile-auth-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.mobile-auth-btn {
-  min-height: 52px;
-  padding: 0 16px;
-  border-radius: 16px;
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: none;
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.mobile-auth-btn.login {
-  background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-strong) 100%);
-  color: #fff;
-  border: 1px solid var(--color-brand);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.mobile-auth-btn.login:hover {
-  background: var(--color-brand-strong);
-  border-color: var(--color-brand-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(15, 107, 104, 0.18);
-}
-
-.mobile-auth-btn.signup {
-  background: var(--color-brand);
-  color: white;
-  box-shadow: 0 12px 26px rgba(15, 107, 104, 0.18);
-}
-
-.mobile-auth-btn.signup:hover {
-  background: var(--color-brand-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 30px rgba(15, 107, 104, 0.2);
-}
-
-.mobile-auth-btn:active {
-  transform: translateY(0);
-}
-
-/* Mobile overlay */
 .mobile-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: auto;
-  height: 100vh;
-  background: rgba(15, 23, 42, 0.32);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
+  inset: var(--header-height) 0 0;
+  background: white;
   z-index: var(--layer-header-overlay);
-  pointer-events: none;
 }
-
-.mobile-overlay.active {
+.mobile-nav {
+  position: fixed;
+  inset: var(--header-height) 0 0;
+  max-height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: #152e2a;
+  z-index: var(--layer-header-menu);
+}
+.mobile-nav-content {
+  max-width: 600px;
+  margin: auto;
+  padding: 16px 18px calc(20px + env(safe-area-inset-bottom));
+}
+.mobile-nav h2 {
+  margin: 20px 14px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #596f69;
+}
+.mobile-nav-link,
+.mobile-dropdown-link,
+.mobile-action-btn,
+.mobile-login {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  gap: 14px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.mobile-nav-link :is(svg, .el-icon),
+.mobile-action-btn :is(svg, .el-icon) {
+  flex: none;
+  color: #49665f;
+  font-size: 21px;
+}
+.mobile-nav-link .next-arrow {
+  margin-left: auto;
+  font-size: 15px;
+}
+.mobile-tools,
+.mobile-user-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mobile-tools .mobile-nav-link,
+.mobile-action-btn {
+  background: #f5f7f6;
+  font-size: 14px;
+  gap: 10px;
+}
+.mobile-tools .mobile-nav-link :is(svg, .el-icon) {
+  color: #15736c;
+}
+.mobile-nav-link.router-link-exact-active,
+.mobile-nav-link:hover,
+.mobile-dropdown-link:hover,
+.mobile-action-btn:hover {
+  background: #eff7f5;
+  color: #00786e;
+}
+.mobile-nav-link.router-link-exact-active::after {
+  content: '';
+  margin-left: auto;
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #008575;
+}
+.mobile-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #e6edea;
+  margin-top: 18px;
+  padding: 10px 0 12px;
+}
+.mobile-account .mobile-nav-link,
+.mobile-account :deep(.current) {
+  width: auto;
+  gap: 9px;
+  font-size: 14px;
+}
+.mobile-account :deep(.lang-switcher) {
+  width: auto;
+}
+.mobile-account :deep(.current) {
+  border: none;
+  padding: 0 10px;
+}
+.mobile-account :deep(.buttons) {
+  position: absolute;
+  top: auto;
+  bottom: 100%;
+  max-height: min(360px, 50dvh);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+.mobile-avatar-container {
+  position: relative;
+  flex: none;
+}
+.mobile-user-avatar {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.mobile-avatar-container .mobile-premium-badge {
+  right: -6px;
+  bottom: -4px;
+}
+.mobile-login {
+  justify-content: center;
+  color: white;
+  background: #08776e;
+  border-radius: 24px;
+  font-weight: 600;
+}
+.mobile-action-btn.logout {
+  color: #ad322f;
+}
+.category-back {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+.menu-icon {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mobile-category-thumb-wrap {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #eff7f5;
+}
+.mobile-category-thumb-wrap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #eff7f5;
+  opacity: 0;
+}
+.mobile-category-thumb-wrap img.loaded {
   opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+}
+.mobile-category-copy {
+  display: grid;
+}
+.mobile-category-copy span {
+  font-size: 12px;
+  color: #596f69;
 }
 
-/* Responsive styles */
-@media (max-width: 900px) {
+@media (min-width: 901px) and (max-width: 1150px) {
   .header-inner {
+    gap: 10px;
     padding: 0 16px;
+  }
+  .nav-area {
+    margin-left: 0;
+    gap: 14px;
+  }
+  .logo-link {
+    width: 100px;
+  }
+  .user-area {
+    gap: 4px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1024px) {
+  .header-search-link {
+    flex: 0 0 44px;
+  }
+  .current-device-display :deep(.device-watch),
+  .current-device-display :deep(.device-avatar) {
+    display: none;
+  }
+  .current-device-display :deep(.device-info) {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-bar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: white;
+    border: none;
+    box-shadow: inset 0 -1px #edf0ee;
+  }
+  .header-inner {
+    padding: 0 10px 0 16px;
   }
   
   .logo-link {
-    width: 126px;
+    width: 106px;
     height: 38px;
   }
   
@@ -1840,43 +1713,8 @@ defineExpose({
   }
   
   .mobile-controls {
+    gap: 0;
     display: flex;
-  }
-}
-
-@media (max-width: 480px) {
-  .header-inner {
-    padding: 0 12px;
-  }
-  
-  .logo-link {
-    width: 116px;
-    height: 36px;
-  }
-  
-  .mobile-nav-content {
-    padding: 14px;
-  }
-  
-  .mobile-nav-link {
-    min-height: 48px;
-    font-size: 15px;
-  }
-  
-  .mobile-dropdown-trigger {
-    min-height: 48px;
-    font-size: 15px;
-  }
-  
-  .mobile-auth-buttons-top {
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .mobile-auth-btn {
-    min-height: 50px;
-    padding: 0 14px;
-    font-size: 15px;
   }
 }
 

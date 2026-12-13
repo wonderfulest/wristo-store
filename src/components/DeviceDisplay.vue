@@ -6,21 +6,29 @@
         v-if="currentDevice"
         type="button"
         class="device-info selected-state"
+        aria-haspopup="dialog"
+        :aria-expanded="showSelector"
+        :title="currentDevice.displayName"
         :aria-label="`${t('device.select')}: ${currentDevice.displayName}`"
         @click="handleSelectDevice"
       >
-        <div class="device-avatar">
-          <img v-if="deviceImageUrl" :src="deviceImageUrl" :alt="currentDevice.displayName" />
-          <div v-else class="device-fallback">W</div>
+        <div v-if="deviceImageUrl" class="device-avatar">
+          <img :src="deviceImageUrl" :alt="currentDevice.displayName" />
         </div>
+        <WatchIcon v-else class="device-watch" />
         <div class="device-name" :style="{ maxWidth: props.nameMaxWidth + 'px' }">{{ currentDevice.displayName }}</div>
+        <span v-if="isMobile" class="switch-label">{{ t('device.switch') }}</span>
       </button>
       
       <!-- No Device -->
-      <button v-else type="button" class="device-info no-device" :aria-label="t('device.select')" @click="handleSelectDevice">
-        <div class="device-avatar">
-          <div class="device-fallback">+</div>
-        </div>
+      <button
+        v-else type="button" class="device-info no-device"
+        aria-haspopup="dialog"
+        :aria-expanded="showSelector"
+        :aria-label="t('device.select')"
+        @click="handleSelectDevice"
+      >
+        <WatchIcon class="device-watch" />
         <div class="device-name" :style="{ maxWidth: props.nameMaxWidth + 'px' }">{{ t('device.select') }}</div>
       </button>
     </div>
@@ -37,6 +45,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useUserStore } from '@/store/user'
 import type { GarminDeviceVO } from '@/types'
+import WatchIcon from './WatchIcon.vue'
 import DeviceSelector from './DeviceSelector.vue'
 import { getDeviceList, type GarminDeviceBaseVO, type GarminDeviceVO as ApiGarminDeviceVO } from '@/api/device'
 import { useI18n } from '@/i18n'
@@ -208,11 +217,9 @@ defineExpose({
   background: transparent;
 }
 
-.device-fallback {
-  font-size: 11px;
-  font-weight: 800;
+.device-watch {
+  flex: none;
   color: var(--color-brand);
-  line-height: 1;
 }
 
 .device-name {
@@ -251,48 +258,47 @@ defineExpose({
 }
 
 /* Mobile Device Display */
-.device-display-container.mobile {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--color-line);
-  margin-bottom: 16px;
+.device-display-container.mobile,
+.device-display-root:has(.mobile) {
+  width: 100%;
 }
-
 .device-display-container.mobile .device-info {
-  gap: 12px;
-  padding: 12px 16px;
-  background: var(--color-surface-soft);
-  border-radius: 12px;
-  border: 1px solid var(--color-line);
+  width: 100%;
+  min-height: 56px;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #e6f6f2;
+  border: none;
+  border-radius: 16px;
+  box-shadow: none;
+  color: #006c60;
 }
-
-.device-display-container.mobile .device-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 0;
-  flex: 0 0 32px;
+.mobile .device-info::after {
+  content: '';
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
 }
-
-.device-display-container.mobile .device-avatar img {
-  padding: 3px;
+.mobile .selected-state::after {
+  margin-left: 0;
 }
-
-.device-display-container.mobile .device-fallback {
-  font-size: 16px;
+.mobile .device-watch {
+  width: 24px;
+  height: 24px;
 }
-
-.device-display-container.mobile .device-name {
-  font-size: 1rem;
-  font-weight: 500;
-  flex: 1;
-  max-width: none;
+.mobile .device-info .device-name {
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
 }
-
-/* Mobile No Device State */
-.device-display-container.mobile .device-info.no-device {
-  background: var(--color-surface-soft);
-}
-
-.device-display-container.mobile .device-info.no-device:hover {
-  background: var(--color-brand-soft);
+.switch-label {
+  margin-left: auto;
+  font-size: 12px;
+  color: #376e67;
 }
 </style>

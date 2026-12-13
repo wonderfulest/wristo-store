@@ -31,7 +31,7 @@
         </div>
       </div>
       <div id="catalog-products-panel" role="tabpanel" :aria-labelledby="`catalog-tab-${sort}`" :aria-busy="loading" tabindex="0">
-        <ProductGridSkeleton v-if="loading" :count="8" class="catalog-products__grid" />
+        <ProductGridSkeleton v-if="loading" :count="6" class="catalog-products__grid" />
         <div v-else-if="error" class="catalog-products__state" role="status">
           <strong>{{ t('home.catalogErrorTitle') }}</strong>
           <span>{{ t('home.sectionUnavailable') }}</span>
@@ -176,7 +176,7 @@ onBeforeUnmount(() => observer?.disconnect())
 .catalog-products__tab[aria-selected="true"] { color: var(--color-ink); }
 .catalog-products__tab[aria-selected="true"]::after { content: ''; position: absolute; bottom: 0; left: 0; width: 28px; height: 3px; border-radius: 2px; background: currentColor; }
 .catalog-products__tab:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
-.catalog-products__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 18px; }
+.catalog-products__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 18px; }
 .catalog-products__state { display: grid; gap: 6px; margin-top: 30px; padding: 34px; border: 1px solid var(--color-line); color: var(--color-muted); background: var(--color-surface); }
 .catalog-products__state strong { color: var(--color-ink); font-size: 1.1rem; }
 .catalog-products__more { display: flex; min-height: 72px; align-items: center; justify-content: center; padding-top: 28px; }
@@ -185,8 +185,6 @@ onBeforeUnmount(() => observer?.disconnect())
 .catalog-products__more-button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .catalog-products__more-status { color: var(--color-muted); font-size: 0.92rem; }
 .catalog-products__sentinel { width: 100%; height: 1px; }
-@media (max-width: 1150px) { .catalog-products__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 1024px) { .catalog-products__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .catalog-products__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .catalog-products__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; } }
 @media (max-width: 600px) {

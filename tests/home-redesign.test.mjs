@@ -8,7 +8,7 @@ test('the store home promotes Premium above search and below applications while 
   const home = await read('../src/views/home/Home.vue')
   const legacy = await read('../src/views/home/HomeLegacy.vue')
 
-  const sections = ['<HomeBanner premium-only', '<HomeIntro', '<HomeProductGrid', '<PremiumSuiteCard']
+  const sections = ['<HomePromotions', '<HomeIntro', '<HomeProductGrid', '<PremiumSuiteCard']
   let previousIndex = -1
   for (const section of sections) {
     const index = home.indexOf(section)
@@ -65,8 +65,8 @@ test('the new home removes company copy while preserving localized search and pr
 test('the new home grid has explicit desktop, tablet, and mobile layouts', async () => {
   const grid = await read('../src/views/home/components/HomeProductGrid.vue')
 
-  assert.match(grid, /grid-template-columns:\s*repeat\(5,/)
-  assert.match(grid, /@media \(max-width:\s*1024px\)[\s\S]*repeat\(3,/)
+  assert.match(grid, /\.catalog-products__grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,/)
+  assert.doesNotMatch(grid, /grid-template-columns:\s*repeat\([45],/)
   assert.match(grid, /@media \(max-width:\s*760px\)[\s\S]*repeat\(2,/)
   assert.match(grid, /@media \(max-width:\s*480px\)[\s\S]*grid-template-columns:\s*repeat\(2,/)
 })
@@ -125,5 +125,14 @@ test('whole uses the same browsing route as other categories', async () => {
   assert.match(routes, /path:\s*'\/categories\/:slug'/)
   assert.doesNotMatch(routes, /path:\s*'\/categories\/whole'/)
   assert.match(header, /v-for="series in seriesList"/)
-  assert.doesNotMatch(header, /visibleSeriesList/)
+  assert.match(header, /:command="series.slug"/)
+  assert.ok(header.includes('localizedPath(`/categories/${series.slug}`)'))
+  assert.ok(header.includes('router.push(localizedPath(`/categories/${slug}`))'))
+})
+
+test('navigation omits whole from the shared visible category list', async () => {
+  const header = await read('../src/components/Header.vue')
+  const store = await read('../src/store/product.ts')
+  assert.match(header, /seriesList = computed\(\(\) => productStore\.visibleSeriesList\)/)
+  assert.match(store, /visibleSeriesList:[^\n]*seriesList\.filter\(\(series\) => series\.slug !== 'whole'\)/)
 })

@@ -47,7 +47,7 @@
         <span aria-hidden="true">W</span>
       </div>
       <button v-if="mobileRefined && selectedItem" type="button" class="product-gallery__expand" aria-label="View image fullscreen" @click.stop="showPreview">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" /></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" /></svg>
       </button>
       <span v-if="mobileRefined && selectedItem" class="product-gallery__counter" aria-live="polite">{{ selectedIndex + 1 }} / {{ availableItems.length }}</span>
       <template v-if="availableItems.length > 1">
@@ -846,7 +846,7 @@ watch(
 .product-gallery--mobile-refined .product-gallery__carousel-button { grid-area:auto; top:50%; transform:translateY(-50%); }
 .product-gallery--mobile-refined .product-gallery__carousel-button--previous { left:3%; }
 .product-gallery--mobile-refined .product-gallery__carousel-button--next { right:3%; }
-.product-gallery__expand { right:3%; bottom:3%; }
+.product-gallery__expand { right:3%; bottom:3%; padding:0; }
 .product-gallery__counter { position:absolute; bottom:4%; left:3%; z-index:3; font-size:12px; letter-spacing:2px; color:#202422; padding:4px 8px; background:#ffffffad; border-radius:14px; pointer-events:none; }
 .product-gallery--mobile-refined .product-gallery__thumbnails {
   padding:0; gap:var(--rail-gap); border:0; box-shadow:none; background:transparent; scrollbar-width:none;
