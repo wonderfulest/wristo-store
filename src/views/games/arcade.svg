@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#72dbd3"/><stop offset=".72" stop-color="#fff1bb"/>
+    </linearGradient>
+    <path id="cloud" fill="#fffce2" d="M0 0v-2h4v-2h4v-3h7v2h3v3h5v2z"/>
+    <path id="pine" d="M0 0v-3h2v-3h-1v-2h2v-3H2v-2h2v-4h2v4h2v2H7v3h2v2H8v3h2v3z"/>
+    <path id="star" d="M0 0h2v3h3v2H2v3H0V5h-3V3h3z"/>
+    <path id="pad" d="M0 0h4v-4h5v-2h10v2h19v-2h10v2h5v4h3v7h2v15h-3v3H45v-3h-3v-3h-3v-3H18v3h-3v3h-3v3H2v-3h-3V7h1z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h200v64H0z"/>
+  <use href="#cloud" x="71" y="18"/><use href="#cloud" x="168" y="12"/><use href="#cloud" x="104" y="30"/>
+  <path fill="#7ac9ba" d="M0 40h70v-3h8v-4h6v-3h6v-4h6v4h5v4h5v4h9v3h38v-4h9v-5h5v-5h6v-4h5v-4h6v5h6v5h6v4h4v31H0z"/>
+  <path fill="#389f94" d="M0 43h86v-3h7v-3h7v-3h7v4h6v3h8v3h45v-4h9v-4h6v-5h8v-4h7v-4h4v41H0z"/>
+  <path fill="#60d0be" d="M0 47h200v17H0z"/>
+  <path stroke="#fff3ae" d="M106 48h22m6 0h32m-49 3h22m7 0h10m-31 3h26m-20 3h12m-24 3h14"/>
+  <g fill="#13655f">
+    <use href="#pine" x="88" y="52"/><use href="#pine" x="96" y="56"/><use href="#pine" x="104" y="59"/>
+    <use href="#pine" x="171" y="54"/><use href="#pine" x="178" y="50"/><use href="#pine" x="185" y="46"/>
+    <path d="M0 50h94v5h16v4h9v5H0zm162 14v-6h7v-4h11v-5h20v15z"/>
+  </g>
+  <g fill="#093e43"><use href="#pine" transform="translate(182 64) scale(2)"/><use href="#pine" x="175" y="64"/><use href="#pine" transform="translate(74 64) scale(1.7)"/></g>
+  <g transform="translate(107 18)">
+    <use href="#pad" y="3" fill="#184c55" stroke="#10383f" stroke-width="4"/>
+    <use href="#pad" fill="#a0d5cb" stroke="#10383f" stroke-width="4"/>
+    <path fill="#fffbea" d="M2 1h4v-4h12v2h21v-2h8v1h4v4h3v8h2v8h-3v2h-7v-3h-3v-3h-3v-2H17v2h-3v3h-3v3H3v-2H1V8h1z"/>
+    <path fill="#10383f" d="M10 1h5v4h4v5h-4v4h-5v-4H6V5h4zm14 7h4v2h-4zm6 0h4v2h-4z"/>
+    <path stroke="#10383f" stroke-width="2" fill="#ff7252" d="M38 8h6v6h-6z"/>
+    <path stroke="#10383f" stroke-width="2" fill="#ffc744" d="M46 2h6v6h-6z"/>
+  </g>
+  <g fill="#fffbd7"><use href="#star" x="99" y="19"/><use href="#star" x="155" y="3"/><use href="#star" x="174" y="29"/></g>
+  <use href="#star" fill="#ffbe37" x="112" y="3"/>
+</svg>
