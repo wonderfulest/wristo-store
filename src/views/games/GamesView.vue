@@ -37,9 +37,13 @@ const filters = computed(() => [
 ])
 const visibleGames = computed(() => (filters.value.find(group => group.id === selected.value)?.items ?? games.value))
 const description = (g: Game) => zh.value ? g.descriptionZh : g.description
-const modeLabel = (m: string) => game.value?.key === 'pocket-muyu' ? (m === 'challenge60' ? copy('60-second challenge', '60 秒敲击挑战') : copy('Lifetime merit', '累计功德')) : m === 'touch' ? copy('Touch', '触屏') : m === 'buttons' ? copy('Buttons', '按键') : m.startsWith('daily') ? `${m.slice(5,9)}-${m.slice(9,11)}-${m.slice(11,13)}` : copy('Classic', '经典')
-function score(value: number) {
+const modeLabel = (m: string) => game.value?.key === 'pocket-muyu' ? (m === 'challenge60' ? copy('60-second challenge', '60 秒敲击挑战') : copy('Lifetime merit', '累计功德')) : m === 'touch' ? copy('Touch', '触屏') : m === 'buttons' ? copy('Buttons', '按键') : copy('All time', '总榜')
+function score(value: number, elapsedMs?: number) {
   const metric = board.value?.metric
+  if (metric === 'shots') {
+    const time = elapsedMs == null ? '' : ' · ' + (elapsedMs / 1000).toFixed(3) + ' s'
+    return value + copy(value === 1 ? ' shot' : ' shots', ' 杆') + time
+  }
   if (metric === 'lengthMm') return `${(value / 10).toFixed(1)} cm`
   const units: Record<string, string> = { distanceM: 'm', errorMs: 'ms', steps: copy('steps', '轮'), hits: copy('hits', '次'), nights: copy('nights', '晚'), dodges: copy('dodges', '次'), gold: copy('gold', '金币'), stars: copy('stars', '星'), merit: copy('merit', '功德'), taps60: copy('taps', '次'), floors: copy('floors', '层'), altitude: copy('steps', '步') }
   return `${value.toLocaleString()} ${units[metric || ''] || copy('pts', '分')}`
@@ -155,15 +159,14 @@ function changeMode() { expanded.value = false; board.value = null; void loadBoa
               {{ boardLoading ? copy('Loading…', '加载中…') : copy('Refresh ↻', '刷新 ↻') }}
             </button>
           </div>
-          <label v-if="game.key === 'daily-lights'" class="mode">{{ copy('Puzzle date', '谜题日期') }} <input type="date" :value="`${mode.slice(5,9)}-${mode.slice(9,11)}-${mode.slice(11,13)}`" min="2026-01-01" :max="new Date(Date.now() + 86400000).toISOString().slice(0,10)" @change="mode = 'daily' + ($event.target as HTMLInputElement).value.replace(/-/g, ''); changeMode()"></label>
-          <label v-else-if="game.modes.length > 1" class="mode">{{ game.key === 'pocket-muyu' ? copy('Game mode', '游戏模式') : copy('Control mode', '操作模式') }} <select v-model="mode" @change="changeMode"><option v-for="m in game.modes" :key="m" :value="m">{{ modeLabel(m) }}</option></select></label>
-          <p class="fine">{{ game.metric === 'errorMs' ? copy('Lowest timing error wins. Equal scores share a rank.', '时间误差越小排名越高，同分并列。') : copy('Highest personal best wins. Equal scores share a rank.', '按个人最好成绩排名，同分并列。') }}</p>
+          <label v-if="game.modes.length > 1 && game.key !== 'pocket-billiards' && game.key !== 'daily-lights'" class="mode">{{ game.key === 'pocket-muyu' ? copy('Game mode', '游戏模式') : copy('Control mode', '操作模式') }} <select v-model="mode" @change="changeMode"><option v-for="m in game.modes" :key="m" :value="m">{{ modeLabel(m) }}</option></select></label>
+          <p class="fine">{{ game.metric === 'shots' ? copy('Fewest shots wins. Faster clears break ties.', '清台杆数越少越好，同杆用时短者优先。') : game.metric === 'errorMs' ? copy('Lowest timing error wins. Equal scores share a rank.', '时间误差越小排名越高，同分并列。') : copy('Highest personal best wins. Equal scores share a rank.', '按个人最好成绩排名，同分并列。') }}</p>
           <p v-if="boardError" role="alert">{{ boardError }}</p><p v-else-if="boardLoading && !board" role="status">{{ copy('Loading rankings…', '正在加载排行榜…') }}</p>
-          <template v-if="board"><p class="fine">{{ board.participants.toLocaleString() }} {{ copy('players · Top 100', '位玩家 · 前 100 名') }}</p><div v-if="!board.entries.length" class="empty">{{ copy('The first place is yours to claim. Play a round on your watch to join.', '还没有成绩。在手表上完成一局，争取第一个上榜。') }}</div><div v-else class="board-scroll" tabindex="0" :aria-label="copy('Top 100 rankings', '前 100 名排行榜')"><table><thead><tr><th>{{ copy('Rank', '排名') }}</th><th>{{ copy('Player', '玩家') }}</th><th>{{ copy('Best', '最好成绩') }}</th></tr></thead><tbody><tr v-for="(row, index) in (expanded ? board.entries : board.entries.slice(0, 5))" :key="index" :class="{ mine: row.me }"><td class="rank"><span :class="{ winner: row.rank === 1 }">{{ row.rank }}</span></td><td>{{ row.player }} <span v-if="row.me">{{ copy('(you)', '（你）') }}</span></td><td class="score">{{ score(row.score) }}</td></tr></tbody></table></div>
+          <template v-if="board"><p class="fine">{{ board.participants.toLocaleString() }} {{ copy('players · Top 100', '位玩家 · 前 100 名') }}</p><div v-if="!board.entries.length" class="empty">{{ copy('The first place is yours to claim. Play a round on your watch to join.', '还没有成绩。在手表上完成一局，争取第一个上榜。') }}</div><div v-else class="board-scroll" tabindex="0" :aria-label="copy('Top 100 rankings', '前 100 名排行榜')"><table><thead><tr><th>{{ copy('Rank', '排名') }}</th><th>{{ copy('Player', '玩家') }}</th><th>{{ copy('Best', '最好成绩') }}</th></tr></thead><tbody><tr v-for="(row, index) in (expanded ? board.entries : board.entries.slice(0, 5))" :key="index" :class="{ mine: row.me }"><td class="rank"><span :class="{ winner: row.rank === 1 }">{{ row.rank }}</span></td><td>{{ row.player }} <span v-if="row.me">{{ copy('(you)', '（你）') }}</span></td><td class="score">{{ score(row.score, row.elapsedMs) }}</td></tr></tbody></table></div>
             <button v-if="board.entries.length > 5" class="more" :aria-expanded="expanded" @click="expanded = !expanded">
               {{ expanded ? copy('Show top 5 ↑', '仅显示前五位 ↑') : copy('View full leaderboard ↓', '展开排行榜 ↓') }}
             </button>
-            <p v-if="board.myRank != null" class="my-score">{{ copy('Your rank', '你的排名') }} #{{ board.myRank }} · {{ score(board.myScore ?? 0) }}</p></template>
+            <p v-if="board.myRank != null" class="my-score">{{ copy('Your rank', '你的排名') }} #{{ board.myRank }} · {{ score(board.myScore ?? 0, board.myElapsedMs) }}</p></template>
           <router-link v-if="game.key === 'pocket-dive'" class="primary" :to="path('/games/link')">{{ copy('Show my name', '展示个人名字') }} ↗</router-link><p v-if="expanded" class="fine footnote">{{ copy('Refresh to see the latest rankings. Scores are reported by players’ watches.', '可手动刷新最新排行榜。成绩由玩家手表上报。') }}</p>
         </section>
       </div>

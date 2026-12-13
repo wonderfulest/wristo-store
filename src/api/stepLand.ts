@@ -3,7 +3,7 @@ export interface StepPlot { id: number; name: string; nameEn: string; x: number;
 export interface StepConstruction {plotId: number; item: string; kind: string; nickname: string; createdAt: number}
 export interface StepWorld {
   bound: boolean; day: string; tomorrow: string; serverTime: number; endsAt: number; members: number; plots: StepPlot[]
-  steps: number; lastSync: number; myRank: number; myTodayPlot: number; myTomorrowPlot: number; latestItem: string; bookings: {plotId:number; participants:number}[]
+  steps: number; lastSync: number; myRank: number; totalSteps: number; myTodayPlot: number; myTomorrowPlot: number; latestItem: string; bookings: {plotId:number; participants:number}[]
   myBookings: {plotId:number; day:string}[]; myWins: {plotId:number}[]; myBuilds: {plotId:number;kind:string}[]
   buildings: StepConstruction[]; history: StepConstruction[]; results: {plotId:number;steps:number;nickname:string|null}[]
 }

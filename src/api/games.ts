@@ -8,7 +8,7 @@ export interface Game {
 }
 export interface GameBoard {
   gameKey: string; mode: string; rulesVersion: number; metric: string; participants: number
-  entries: { rank: number; player: string; score: number; me: boolean }[]; myRank: number | null; myScore: number | null; cacheSeconds: number
+  entries: { rank: number; player: string; score: number; elapsedMs?: number; me: boolean }[]; myRank: number | null; myScore: number | null; myElapsedMs?: number; cacheSeconds: number
 }
 export const getGames = (): Promise<Game[]> => api.get('/public/games')
 export const getGame = (key: string): Promise<Game> => api.get(`/public/games/${encodeURIComponent(key)}`)
