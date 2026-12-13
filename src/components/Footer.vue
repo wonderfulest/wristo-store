@@ -1,7 +1,10 @@
 <template>
-  <footer class="footer">
+  <footer class="footer" :class="{ compact }">
     <div class="storefront-container footer-container">
-      <div class="footer-main" :class="{ 'footer-main--without-community': !showCommunity }">
+      <button v-if="compact" class="footer-toggle" :aria-expanded="expanded" aria-controls="footer-links" @click="expanded = !expanded">
+        {{ t('footer.quickLinks') }} {{ expanded ? '−' : '+' }}
+      </button>
+      <div v-show="!compact || expanded" id="footer-links" class="footer-main" :class="{ 'footer-main--without-community': !showCommunity }">
         <div class="footer-brand-column">
           <a class="footer-brand" :href="localizedPath('/')" aria-label="Wristo">
             <img src="https://cdn.wristo.io/brands/wristo-logo/svg/wristo-mark.svg" alt="" width="36" height="36" />
@@ -33,7 +36,7 @@
           <address><span class="company-name">WuKong OÜ</span>Harju maakond, Tallinn, Kesklinna linnaosa,<br />Ahtri tn 12, 15551, Estonia</address>
         </div>
       </div>
-      <div class="footer-bottom">
+      <div v-show="!compact || expanded" class="footer-bottom">
         <p class="footer-copyright">© {{ currentYear }} WuKong OÜ. {{ t('footer.rights') }}</p>
       </div>
       <slot />
@@ -42,13 +45,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppDownloadLinks from '@/components/AppDownloadLinks.vue'
 import { useCompanionAppsStore } from '@/store/companionApps'
 import { useI18n } from '@/i18n'
 import { addLocaleToPath, stripLocaleFromPath, useLocaleStore } from '@/store/locale'
+defineProps<{ compact?: boolean }>()
 const route = useRoute()
+const expanded = ref(false)
+watch(() => route.path, () => { expanded.value = false })
 const isCodePage = computed(() => stripLocaleFromPath(route.path).replace(/\/$/, '') === '/code')
 // Temporarily hide the WhatsApp section while keeping its content for later.
 const communityEnabled = false
@@ -104,4 +110,7 @@ const localizedPath = (path: string) => addLocaleToPath(path, localeStore.curren
   .footer-community { grid-column: 1 / -1; grid-row: 3; border-top: 1px solid #d8e0d9; padding-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .footer a { transition: none; } }
+.footer.compact { padding: 0 0 env(safe-area-inset-bottom); }
+.footer-toggle { display: block; margin: auto; padding: 8px 16px; background: transparent; border: 0; color: inherit; cursor: pointer; font-size: 13px; line-height: 20px; }
+.compact .footer-bottom { padding-bottom: 16px; }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div class="layout-root" :class="{ discovery }">
+  <div class="layout-root" :class="{ discovery, compact }">
     <StoreNavigation v-if="discovery" />
     <Header v-else />
     <main
@@ -12,7 +12,7 @@
       always-visible
       :show-page-actions="showFloatingActions"
     />
-    <Footer />
+    <Footer :compact="compact" />
   </div>
 </template>
 
@@ -26,6 +26,11 @@ import FloatingActions from '@/components/FloatingActions/FloatingActions.vue'
 
 const route = useRoute()
 
+const compact = computed(() => [
+  'CodeInput', 'ActivatePurchase', 'AlreadyPurchased', 'Success', 'AutoUnlock',
+  'PreferencesSuccess', 'Unsubscribe', 'NotFound', 'GarminStoreBridge',
+  'GameLink', 'GameScan', 'UtilityLink', 'StepLandLink', 'auth-callback',
+].includes(String(route.name).replace(/Localized$/, '')))
 const discovery = computed(() => ['Explore', 'UserProfile'].includes(String(route.name).replace(/Localized$/, '')))
 const showFloatingActions = computed(() => route.meta.showFloatingActions === true)
 const contentSizedMain = computed(() => route.meta.contentSizedMain === true)
@@ -34,6 +39,7 @@ const contentSizedMain = computed(() => route.meta.contentSizedMain === true)
 <style scoped>
 .layout-root {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--color-canvas);
@@ -54,6 +60,15 @@ const contentSizedMain = computed(() => route.meta.contentSizedMain === true)
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+.compact .layout-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 0 auto;
+}
+.compact .layout-main > :deep(*:first-child) {
+  min-height: 0;
 }
 
 .layout-main--content-sized {

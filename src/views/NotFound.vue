@@ -400,4 +400,8 @@ function goContact() {
     bottom: 38px;
   }
 }
+@media (max-width: 640px) {
+  .not-found { padding-block: 12px; }
+  .nf-visual { display: none; }
+}
 </style>

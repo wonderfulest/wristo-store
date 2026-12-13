@@ -7,7 +7,7 @@ try {
   const ios = 'https://apps.apple.com/app/example'
   const android = 'https://play.google.com/store/apps/details?id=example'
   for (const [width, apps] of [[320, { ios, android }], [390, { ios, android }], [375, { ios }], [1280, { ios, android }], [390, {}]]) {
-    const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 844 } })
+    const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : width === 1280 ? 720 : 844 } })
     page.setDefaultTimeout(5000)
     await page.route('**/*', route => {
       const url = route.request().url()
@@ -29,6 +29,8 @@ try {
     const input = page.locator('#watch-code')
     await input.waitFor()
     assert.equal(await input.inputValue(), '012345')
+    const slots = page.locator('.digits .slots span')
+    assert.deepEqual(await slots.allTextContents(), [...'012345'])
     const links = page.locator('.download-panel a')
     if (apps.ios) {
       await links.first().waitFor()
@@ -50,6 +52,7 @@ try {
       const remaining = await page.evaluate(() => Number(localStorage.getItem('wristo.code.appPromptUntil')) - Date.now())
       assert.ok(Math.abs(remaining - 604800000) < 5000)
       await page.reload()
+      await page.locator('footer .footer-toggle').click()
       await page.locator('footer .app-download-link').first().waitFor()
       assert.equal(await panel.isVisible(), false)
       await page.evaluate(() => localStorage.setItem('wristo.code.appPromptUntil', '1'))
@@ -57,7 +60,22 @@ try {
       await panel.waitFor()
     } else {
       assert.equal(await panel.isVisible(), false)
+      await input.fill('')
+      await input.pressSequentially('012345')
+      assert.deepEqual(await slots.allTextContents(), [...'012345'])
+      assert.equal(await input.evaluate(el => el.scrollLeft), 0)
+      await page.locator('.help-link-inline').click()
+      await page.locator('.code-help-dialog').waitFor()
+      await page.keyboard.press('Escape')
+      await page.locator('.code-help-dialog').waitFor({ state: 'hidden' })
+      await page.locator('.code-form .outline').click()
+      await page.waitForURL(/activate\?code=012345/)
+      await page.goBack()
+      await input.waitFor()
     }
+    await page.locator('#watch-code').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, 'code page overflow at ' + width)
     await page.close()
   }
 } finally {

@@ -667,4 +667,13 @@ function handleResendCode() {
     padding: 14px 16px;
   }
 }
+@media (max-height: 960px) {
+  .already-purchased-page { padding-block: 10px; }
+  .content-container { gap: 12px; padding-block: 18px; }
+  .code-logo { display: none; }
+  .header-section, .input-group { gap: 4px; }
+  .title { max-width: none; font-size: clamp(1.6rem, 4vw, 2rem); }
+  .activation-form { gap: 10px; }
+  .email-input, .code-input { min-height: 48px; padding-block: 8px; }
+}
 </style> 
