@@ -49,15 +49,23 @@ try {
       await panel.waitFor({ state: 'hidden' })
       await page.waitForSelector('#watch-code:focus')
       assert.equal(await input.inputValue(), '012345')
-      const remaining = await page.evaluate(() => Number(localStorage.getItem('wristo.code.appPromptUntil')) - Date.now())
-      assert.ok(Math.abs(remaining - 604800000) < 5000)
-      await page.reload()
-      await page.locator('footer .footer-toggle').click()
-      await page.locator('footer .app-download-link').first().waitFor()
-      assert.equal(await panel.isVisible(), false)
-      await page.evaluate(() => localStorage.setItem('wristo.code.appPromptUntil', '1'))
+      await page.evaluate(() => localStorage.setItem('wristo.code.appPromptUntil', String(Date.now() + 604800000)))
       await page.reload()
       await panel.waitFor()
+      await page.goto(base + '/')
+      await panel.waitFor()
+      if (process.env.PREVIEW_DIR) await page.screenshot({ animations: 'disabled', path: process.env.PREVIEW_DIR + '/' + width + '-home.png' })
+      if (width === 320) {
+        await panel.locator('.skip').click()
+        await page.goto(base + '/code')
+      }
+      await panel.locator('.never').click()
+      await panel.waitFor({ state: 'hidden' })
+      for (const path of ['/', '/code']) {
+        await page.goto(base + path)
+        await links.first().waitFor({ state: 'attached' })
+        assert.equal(await panel.isVisible(), false)
+      }
     } else {
       assert.equal(await panel.isVisible(), false)
       await input.fill('')

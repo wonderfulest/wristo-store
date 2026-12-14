@@ -114,7 +114,7 @@
         </div>
       </section>
     </div>
-    <CodeDownloadDialog v-if="!route.query._ptxn" @dismiss="codeInput?.focus()" />
+    <AppDownloadDialog code-entry v-if="!route.query._ptxn" @dismiss="codeInput?.focus()" />
     <SmartwatchCodeHelpModal v-model="showCodeHelpModal" />
   </div>
 </template>
@@ -130,7 +130,7 @@ import { useUserStore } from '@/store/user'
 import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import { useI18n } from '@/i18n'
 import SmartwatchCodeHelpModal from '@/components/SmartwatchCodeHelpModal.vue'
-import CodeDownloadDialog from '@/components/CodeDownloadDialog.vue'
+import AppDownloadDialog from '@/components/AppDownloadDialog.vue'
 import type { PurchaseData } from '@/types/purchase'
 import type { CheckPurchaseResponse } from '@/types/purchase-check'
 import { buildSsoLoginUrl } from '@/utils/ssoRedirect'
