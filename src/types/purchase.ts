@@ -9,6 +9,7 @@ export interface PurchaseRequest {
 
 export interface PurchaseData {
   activated?: boolean
+  emailVerificationRequired?: boolean
   product: ProductBaseVO
   bundles: Bundle[]
   request: PurchaseRequest

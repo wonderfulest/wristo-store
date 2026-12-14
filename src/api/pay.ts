@@ -4,8 +4,8 @@ import type { PurchaseRecord } from '@/types/purchase'
 import type { CheckPurchaseRequest, CheckPurchaseResponse } from '@/types/purchase-check'
 
 // 根据智能手表代码查询购买信息
-export const purchaseByCode = (code: string): Promise<PurchaseData> => {
-  return instance.post('/public/trials/v1/purchase', { code })
+export const purchaseByCode = (code: string, proof?: { email: string; emailCode: string }): Promise<PurchaseData> => {
+  return instance.post('/public/trials/v1/purchase', { code, ...proof })
 }
 
 // 获取用户购买记录列表
@@ -37,3 +37,5 @@ export const checkPurchaseByToken = (code: string): Promise<CheckPurchaseRespons
 export const continuePurchase = (txnId: string): Promise<string> => {
   return instance.post('/public/trials/v1/purchase/continue', { txnId })
 }
+export const sendFreeCode = (email: string, watchCode: string): Promise<{ delivered: boolean }> =>
+  instance.post('/public/purchase/checkout/email/free/send', { email, watchCode })

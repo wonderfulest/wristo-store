@@ -48,6 +48,21 @@
             />
           </div>
 
+          <template v-if="needsEmail">
+            <label>{{ t('code.freeEmail') }}
+              <input v-model.trim="email" type="email" class="coupon-input" autocomplete="email"
+                placeholder="name@example.com" required maxlength="254" :readonly="loading"
+                @input="sent = false; emailCode = ''; error = ''" />
+            </label>
+            <template v-if="sent">
+              <label aria-live="polite">{{ t('code.freeSent', { email }) }}
+                <input v-model="emailCode" class="coupon-input" inputmode="numeric" autocomplete="one-time-code"
+                  maxlength="6" pattern="[0-9]{6}" required :readonly="loading" />
+              </label>
+              <button type="button" class="btn outline" :disabled="loading" @click="sendVerification">{{ t('receipt.resend') }}</button>
+            </template>
+          </template>
+
           <div
             v-if="showCouponInput"
             class="input-group"
@@ -78,10 +93,10 @@
           </div>
 
           <button type="submit" class="btn primary" :disabled="loading" :aria-busy="loading">
-            {{ loading ? t('code.checking') : t('code.continue') }}
+            {{ loading ? t('code.checking') : needsEmail ? t(sent ? 'code.freeUnlock' : 'code.freeSend') : t('code.continue') }}
             <el-icon aria-hidden="true"><Loading v-if="loading" class="is-loading" /><Right v-else /></el-icon>
           </button>
-          <button type="button" class="btn outline" :disabled="loading" @click="handleAlreadyPurchased">
+          <button v-if="!needsEmail" type="button" class="btn outline" :disabled="loading" @click="handleAlreadyPurchased">
             <el-icon aria-hidden="true"><ShoppingBag /></el-icon>
             {{ t('code.alreadyPurchased') }}
           </button>
@@ -108,7 +123,7 @@
 import { pasteWatchCode } from '@/utils/watchCode'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { purchaseByCode, checkPurchaseByToken, continuePurchase } from '@/api/pay'
+import { sendFreeCode, purchaseByCode, checkPurchaseByToken, continuePurchase } from '@/api/pay'
 import { activationFeedback } from '@/utils/activationFeedback'
 import { useShopOptionsStore } from '@/store/shopOptions'
 import { useUserStore } from '@/store/user'
@@ -123,6 +138,10 @@ import { Right, CircleCheckFilled, Loading, QuestionFilled, ShoppingBag, User, W
 
 const codeInput = ref<HTMLInputElement>()
 const code = ref('')
+const needsEmail = ref(false)
+const email = ref('')
+const emailCode = ref('')
+const sent = ref(false)
 const coupon = ref('')
 const error = ref('')
 const showManageActivations = ref(false)
@@ -157,6 +176,21 @@ const handleAutoUnlock = (purchaseResult: CheckPurchaseResponse) => {
   }
 }
 
+async function sendVerification() {
+  loading.value = true
+  error.value = ''
+  try {
+    const result = await sendFreeCode(email.value, code.value)
+    sent.value = result.delivered
+    emailCode.value = ''
+    if (!result.delivered) error.value = t('receipt.failed', { email: email.value })
+  } catch {
+    error.value = t('receipt.retry')
+  } finally {
+    loading.value = false
+  }
+}
+
 const handleContinue = async () => {
   if (loading.value) return
   if (code.value.length !== 6) {
@@ -169,6 +203,17 @@ const handleContinue = async () => {
   loading.value = true
   
   try {
+    if (needsEmail.value) {
+      if (!sent.value) return await sendVerification()
+      const result = await purchaseByCode(code.value, { email: email.value, emailCode: emailCode.value })
+      if (result.activated) {
+        clearMessages()
+        success.value = t('code.successDefault')
+      } else {
+        error.value = t('code.freeInvalid')
+      }
+      return
+    }
     // 如果用户已登录，先检查购买状态
     if (isLoggedIn.value) {
       try {
@@ -198,6 +243,10 @@ const handleContinue = async () => {
     
     // 正常流程：获取产品信息并跳转到购买页面
     const purchaseData: PurchaseData = await purchaseByCode(code.value)
+    if (purchaseData.emailVerificationRequired) {
+      needsEmail.value = true
+      return
+    }
     if (purchaseData.activated) {
       success.value = t('code.successDefault')
       return
@@ -214,7 +263,9 @@ const handleContinue = async () => {
       router.push({ path: localizedPath('/purchase-options'), query: { source: 'code' } })
     }
   } catch (e: unknown) {
-    if (e && typeof e === 'object' && 'code' in e && 'msg' in e && typeof (e as any).msg === 'string') {
+    if (needsEmail.value && (e as { code?: number })?.code === 400) {
+      error.value = t('code.freeInvalid')
+    } else if (e && typeof e === 'object' && 'code' in e && 'msg' in e && typeof (e as any).msg === 'string') {
       error.value = (e as any).msg
     } else {
       error.value = t('code.errorNetwork')
@@ -225,6 +276,9 @@ const handleContinue = async () => {
 }
 
 const clearMessages = () => {
+  needsEmail.value = false
+  sent.value = false
+  emailCode.value = ''
   if (error.value) {
     error.value = ''
   showManageActivations.value = false
