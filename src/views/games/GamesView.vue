@@ -40,10 +40,16 @@ const description = (g: Game) => zh.value ? g.descriptionZh : g.description
 const modeLabel = (m: string) => game.value?.key === 'pocket-muyu' ? (m === 'challenge60' ? copy('60-second challenge', '60 秒敲击挑战') : copy('Lifetime merit', '累计功德')) : m === 'touch' ? copy('Touch', '触屏') : m === 'buttons' ? copy('Buttons', '按键') : copy('All time', '总榜')
 function score(value: number, elapsedMs?: number) {
   const metric = board.value?.metric
+  if (metric === 'trailPoints') {
+    const time = elapsedMs == null ? '' : ' · ' + (elapsedMs / 1000).toFixed(3) + ' s'
+    const bonus = elapsedMs == null ? 0 : Math.floor(60000000 / (60000 + elapsedMs))
+    return (value + bonus / 1000).toFixed(3) + copy(' pts', ' 分') + time
+  }
   if (metric === 'shots') {
     const time = elapsedMs == null ? '' : ' · ' + (elapsedMs / 1000).toFixed(3) + ' s'
     return value + copy(value === 1 ? ' shot' : ' shots', ' 杆') + time
   }
+  if (metric === 'cycles60') return value + copy(value === 1 ? ' cycle' : ' cycles', ' 次往返')
   if (metric === 'lengthMm') return `${(value / 10).toFixed(1)} cm`
   const units: Record<string, string> = { distanceM: 'm', errorMs: 'ms', steps: copy('steps', '轮'), hits: copy('hits', '次'), nights: copy('nights', '晚'), dodges: copy('dodges', '次'), gold: copy('gold', '金币'), stars: copy('stars', '星'), merit: copy('merit', '功德'), taps60: copy('taps', '次'), floors: copy('floors', '层'), altitude: copy('steps', '步') }
   return `${value.toLocaleString()} ${units[metric || ''] || copy('pts', '分')}`
