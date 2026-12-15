@@ -45,9 +45,9 @@ onBeforeUnmount(() => window.removeEventListener(GARMIN_INSTALL_REQUEST_EVENT, h
 </script>
 
 <template>
-  <WristoDialog sheet :model-value="!!request" :title="t('installationSteps.title')"
+  <WristoDialog sheet :model-value="!!request" :title="t('activation.setupHelp')"
     width="520px" class="install-dialog" @update:model-value="close">
-    <GarminInstallationSteps compact show-open-action @open="continueInstall"
+    <GarminInstallationSteps show-open-action @open="continueInstall"
       @installed="finishInstall" @trouble="openHelp" />
   </WristoDialog>
 </template>

@@ -16,6 +16,7 @@
         <h1>{{ t('activation.title') }}</h1>
         <p class="desc">{{ t('activation.description') }}</p>
 
+        <GarminGuideBanner class="code-banner" :code="activationCode ? watchDisplay : '123456'" />
         <form class="activation-form code-form" @submit.prevent="handleActivation">
           <div class="input-group">
             <label for="purchase-email">{{ t('activation.emailLabel') }}</label>
@@ -63,6 +64,10 @@
               />
             </div>
           </div>
+          <button type="button" class="help-link-inline" @click="showCodeHelpModal = true">
+            <el-icon aria-hidden="true"><QuestionFilled /></el-icon>
+            {{ t('activation.codeMissing') }}
+          </button>
           <button type="submit" class="btn primary activation-btn commerce-primary-action" :disabled="loading || !isFormValid" :aria-busy="loading">
             {{ loading ? t('activation.submitting') : t('activation.submit') }}
             <el-icon aria-hidden="true"><Loading v-if="loading" class="is-loading" /><Right v-else /></el-icon>
@@ -77,24 +82,21 @@
             <el-icon class="message-icon" aria-hidden="true"><CircleCheckFilled /></el-icon>
             <div class="message-text">{{ successMessage }}</div>
           </div>
-          <button type="button" class="btn outline help-link-inline" @click="showCodeHelpModal = true">
-            <el-icon aria-hidden="true"><QuestionFilled /></el-icon>
-            {{ t('activation.codeMissing') }}
-          </button>
-          <button type="button" class="btn install-guide" @click="showGuide = true">
-            <el-icon aria-hidden="true"><QuartzWatch /></el-icon>
-            {{ t('activation.setupHelp') }}
-          </button>
         </form>
         <p class="sync-note">
           <el-icon aria-hidden="true"><Refresh /></el-icon>
           {{ t('activation.syncNote') }}
         </p>
+        <div class="install-entry">
+          {{ t('activation.notInstalled') }}
+          <button type="button" class="install-guide" @click="showGuide = true">
+            {{ t('activation.setupHelp') }} ›
+          </button>
+        </div>
       </section>
     </div>
-    <WristoDialog v-model="showGuide" sheet width="680px" :title="t('activation.setupHelp')">
-      <GarminInstallationSteps compact @installed="focusActivationCode" @trouble="goToInstallHelp" />
-      <p class="guide-tip"><strong>{{ t('activation.tipTitle') }}</strong> {{ t('activation.tipDescription') }}</p>
+    <WristoDialog v-model="showGuide" sheet width="520px" :title="t('activation.setupHelp')">
+      <GarminInstallationSteps action="back" @installed="focusActivationCode" @trouble="goToInstallHelp" />
     </WristoDialog>
     <SmartwatchCodeHelpModal v-model="showCodeHelpModal" />
   </div>
@@ -112,8 +114,9 @@ import SmartwatchCodeHelpModal from '@/components/SmartwatchCodeHelpModal.vue'
 import type { CheckPurchaseResponse } from '@/types/purchase-check'
 import { useUserStore } from '@/store/user'
 import WristoDialog from '@/components/overlay/WristoDialog.vue'
-import { Loading, Message, QuestionFilled, Refresh, Right, CircleCheckFilled, QuartzWatch, WarningFilled } from '@element-plus/icons-vue'
+import { Loading, Message, QuestionFilled, Refresh, Right, CircleCheckFilled, WarningFilled } from '@element-plus/icons-vue'
 import { useI18n } from '@/i18n'
+import GarminGuideBanner from '@/components/GarminGuideBanner.vue'
 import GarminInstallationSteps from '@/components/GarminInstallationSteps.vue'
 import { BizErrorCode } from '@/constant/errorCode'
 
@@ -280,7 +283,21 @@ label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
 .slots span { font-size: 26px; background: #f8fbfa; color: #142622; }
 .btn.primary:disabled { opacity: 1; background: #507f77; cursor: not-allowed; }
 .activation-form:invalid .primary { background: #507f77; }
-.help-link-inline { min-height: 44px; padding-block: 12px; }
+.help-link-inline { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-block: -8px; }
+.install-guide, .help-link-inline {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #007362;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.install-guide:hover, .help-link-inline:hover { text-decoration: underline; }
+.install-guide { min-height: 44px; }
+.install-entry { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; margin-top: 20px; padding-top: 10px; border-top: 1px solid #e5ebe9; font-size: 14px; color: #566864; }
+.code-banner { margin-top: 18px; }
 .sync-note {
   display: flex;
   align-items: flex-start;
@@ -289,16 +306,18 @@ label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
   line-height: 1.5;
   color: #576963;
   text-align: left;
-  border-top: 1px solid #e7eeeb;
+
   margin: 23px 0 0;
   padding-top: 19px;
 }
 .sync-note .el-icon { font-size: 20px; color: #007d69; }
-.guide-tip { margin: 16px 0 0; font-size: 14px; }
 @media (max-width: 760px) {
   .panel { padding: 10px 22px 0; }
-  .watch { width: 84px; }
-  .product { margin-top: 34px; }
+  .product, .code-logo { display: none; }
+  .panel { text-align: left; }
+  h1 { font-size: 25px; }
+  .desc { margin: 0; text-wrap: wrap; }
+  .input-group + .input-group { margin-top: 6px; }
   .activation-form { margin-top: 16px; }
   .input-group { margin-bottom: 6px; }
   label { font-size: 14px; margin-bottom: 7px; }

@@ -9,30 +9,15 @@
         <h1 id="payment-success-title">{{ t('paymentSuccess.title') }}</h1>
         <p class="success-message">{{ t('paymentSuccess.summary') }}</p>
 
-        <GarminInstallationSteps @installed="goToActivation" @trouble="goToInstallHelp" />
+        <GarminInstallationSteps action="continue" @installed="goToActivation" @trouble="goToInstallHelp" />
 
-        <div class="action-buttons" :aria-label="t('paymentSuccess.actionsAria')">
-          <button type="button" class="primary-action commerce-primary-action" @click="goToActivation">
-            <el-icon aria-hidden="true"><Lock /></el-icon>
-            <span>{{ t('paymentSuccess.openActivation') }}</span>
-            <el-icon class="button-arrow" aria-hidden="true"><ArrowRight /></el-icon>
-          </button>
-          <button v-if="isLoggedIn" type="button" class="secondary-action" @click="goToPurchases">
-            <el-icon aria-hidden="true"><Tickets /></el-icon>
-            <span>{{ t('paymentSuccess.viewPurchases') }}</span>
-          </button>
-          <button type="button" class="ghost-action" @click="goHome">
-            <el-icon aria-hidden="true"><House /></el-icon>
-            <span>{{ t('paymentSuccess.returnHome') }}</span>
-          </button>
-        </div>
       </div>
 
-      <aside class="order-panel commerce-panel" :aria-label="t('paymentSuccess.orderSummary')">
-        <div class="panel-heading">
+      <details :open="expandOrder" class="order-panel commerce-panel" :aria-label="t('paymentSuccess.orderSummary')">
+        <summary class="panel-heading">
           <p class="summary-eyebrow">{{ t('paymentSuccess.orderSummary') }}</p>
           <h2>{{ t('paymentSuccess.purchaseDetails') }}</h2>
-        </div>
+        </summary>
 
         <dl class="order-info">
           <div class="info-row">
@@ -60,7 +45,17 @@
           <el-icon aria-hidden="true"><CircleCheckFilled /></el-icon>
           <span>{{ t('paymentSuccess.emailNotice') }}</span>
         </div>
-      </aside>
+        <div class="action-buttons" :aria-label="t('paymentSuccess.actionsAria')">
+          <button v-if="isLoggedIn" type="button" class="secondary-action" @click="goToPurchases">
+            <el-icon aria-hidden="true"><Tickets /></el-icon>
+            <span>{{ t('paymentSuccess.viewPurchases') }}</span>
+          </button>
+          <button type="button" class="ghost-action" @click="goHome">
+            <el-icon aria-hidden="true"><House /></el-icon>
+            <span>{{ t('paymentSuccess.returnHome') }}</span>
+          </button>
+        </div>
+      </details>
     </section>
 
     <section v-if="!isLoggedIn" class="account-panel commerce-panel" aria-labelledby="account-title">
@@ -100,11 +95,9 @@
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  ArrowRight,
   CircleCheckFilled,
   CreditCard,
   House,
-  Lock,
   Tickets,
   UserFilled,
 } from '@element-plus/icons-vue'
@@ -116,6 +109,7 @@ import { useI18n } from '@/i18n'
 import GarminInstallationSteps from '@/components/GarminInstallationSteps.vue'
 
 const router = useRouter()
+const expandOrder = typeof window !== 'undefined' && window.matchMedia('(min-width: 921px)').matches
 const store = useShopOptionsStore()
 const userStore = useUserStore()
 const { t, locale } = useI18n()
@@ -169,7 +163,7 @@ function goToActivation() {
 }
 
 function goToInstallHelp() {
-  router.push('/support/install-sync')
+  router.push(addLocaleToPath('/support/install-sync', locale.value))
 }
 
 function goToPurchases() {
@@ -263,15 +257,15 @@ function goToLogin() {
   margin: 0;
   max-width: 620px;
   color: #0f172a;
-  font-family: var(--font-display);
-  font-size: clamp(2.35rem, 5vw, 4.2rem);
+  font-family: inherit;
+  font-size: clamp(26px, 3vw, 40px);
   line-height: 1;
   letter-spacing: 0;
 }
 
 .success-message {
   max-width: 620px;
-  margin: 18px 0 0;
+  margin: 8px 0 20px;
   color: var(--color-muted);
   font-size: 1.08rem;
   line-height: 1.7;
@@ -381,10 +375,11 @@ function goToLogin() {
 
 .order-panel {
   padding: 28px;
-  align-self: stretch;
+  align-self: start;
 }
 
 .panel-heading {
+  cursor: pointer;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--color-line);
 }
@@ -491,6 +486,12 @@ function goToLogin() {
 }
 
 @media (max-width: 640px) {
+  .confirmation-panel, .order-panel { padding: 18px 14px; }
+  .success-eyebrow, .summary-eyebrow { display: none; }
+  .success-mark { width: 42px; height: 42px; border-radius: 50%; margin-bottom: 12px; background: #def6ed; color: #007961; box-shadow: none; font-size: 24px; }
+  .success-message { font-size: 15px; line-height: 1.4; }
+  .panel-heading h2 { display: inline; font-size: 16px; }
+  .order-panel:not([open]) .panel-heading { padding: 0; border: none; }
   .success-page {
     --commerce-page-mobile-padding-block: 24px 0;
     --commerce-page-mobile-gutter: 14px;

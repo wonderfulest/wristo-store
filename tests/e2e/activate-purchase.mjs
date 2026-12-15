@@ -37,6 +37,8 @@ try {
     await page.keyboard.press('Escape')
     await page.locator('.code-help-dialog').waitFor({ state: 'hidden' })
     await page.locator('.install-guide').click()
+    assert.equal(await page.locator('.installation-card li').count(), 4)
+    assert.equal(await page.locator('.installed-action').innerText(), 'Back to activation')
     await page.locator('.installed-action').click()
     await page.locator('.installation-card').waitFor({ state: 'hidden' })
     await page.locator('#activation-code:focus').waitFor()

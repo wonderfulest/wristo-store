@@ -472,7 +472,7 @@ test('post-purchase surfaces share the complete Garmin installation journey', as
   ])
 
   for (const key of [
-    'installationSteps.purchased',
+    'installationSteps.find',
     'installationSteps.openConnectIq',
     'installationSteps.tapInstall',
     'installationSteps.waitForSync',

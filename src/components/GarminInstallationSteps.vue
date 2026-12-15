@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import GarminGuideBanner from './GarminGuideBanner.vue'
 import { useI18n } from '@/i18n'
 
-withDefaults(defineProps<{
-  showOpenAction?: boolean
-  compact?: boolean
-}>(), {
-  showOpenAction: false,
-  compact: false,
-})
+withDefaults(
+  defineProps<{
+    showOpenAction?: boolean
+    action?: 'continue' | 'back'
+  }>(),
+  {
+    showOpenAction: false,
+  },
+)
 
 defineEmits<{
   (event: 'open'): void
@@ -17,172 +20,128 @@ defineEmits<{
 
 const { t } = useI18n()
 const steps = [
-  'installationSteps.purchased',
-  'installationSteps.openConnectIq',
-  'installationSteps.tapInstall',
-  'installationSteps.waitForSync',
-  'installationSteps.selectWatchFace',
+  ['installationSteps.openConnectIq', 'installationSteps.find'],
+  ['installationSteps.tapInstall', 'installationSteps.choose'],
+  ['installationSteps.waitForSync', 'installationSteps.nearby'],
+  ['installationSteps.selectWatchFace', 'installationSteps.list'],
 ] as const
 </script>
 
 <template>
-  <section class="installation-card" :class="{ 'installation-card--compact': compact }" :aria-label="t('installationSteps.title')">
-    <div class="installation-heading">
-      <p>{{ t('installationSteps.eyebrow') }}</p>
-      <h2>{{ t('installationSteps.title') }}</h2>
-      <span>{{ t('installationSteps.description') }}</span>
-    </div>
-
-    <ol class="installation-list">
-      <li v-for="(step, index) in steps" :key="step">
-        <span class="step-number" aria-hidden="true">{{ index + 1 }}</span>
-        <span>{{ t(step) }}</span>
+  <section class="installation-card" :aria-label="t('installationSteps.title')">
+    <GarminGuideBanner />
+    <ol>
+      <li v-for="[title, hint] in steps" :key="title">
+        <strong>{{ t(title) }}</strong>
+        <span>{{ t(hint) }}</span>
       </li>
     </ol>
-
-    <button v-if="showOpenAction" type="button" class="open-action" @click="$emit('open')">
+    <button
+      v-if="showOpenAction"
+      type="button"
+      class="primary"
+      @click="$emit('open')"
+    >
       {{ t('installationSteps.openAction') }}
     </button>
-
-    <div class="completion-step" :aria-label="t('installationSteps.completionAria')">
-      <span class="step-number" aria-hidden="true">6</span>
-      <div class="completion-actions">
-        <button type="button" class="installed-action" @click="$emit('installed')">
-          {{ t('installationSteps.installed') }}
-        </button>
-        <button type="button" class="trouble-action" @click="$emit('trouble')">
-          {{ t('installationSteps.trouble') }}
-        </button>
-      </div>
-    </div>
+    <button
+      type="button"
+      class="installed-action"
+      :class="{ primary: !showOpenAction }"
+      @click="$emit('installed')"
+    >
+      {{
+        t(
+          action === 'continue'
+            ? 'installationSteps.continue'
+            : action === 'back'
+              ? 'installationSteps.back'
+              : 'installationSteps.installed',
+        )
+      }}
+      <span v-if="action === 'continue'" aria-hidden="true"> →</span>
+    </button>
+    <button type="button" @click="$emit('trouble')">
+      {{ t('installationSteps.trouble') }} ›
+    </button>
   </section>
 </template>
 
 <style scoped>
 .installation-card {
-  padding: 22px;
-  border: 1px solid rgba(15, 107, 104, 0.18);
-  border-radius: 12px;
-  background: linear-gradient(145deg, rgba(237, 249, 246, 0.94), rgba(255, 255, 255, 0.98));
-  color: #123331;
+  text-align: left;
+  color: #132b28;
+  width: 100%;
 }
-
-.installation-heading p {
-  margin: 0 0 6px;
-  color: #0f6b68;
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.installation-heading h2 {
-  margin: 0;
-  font-size: 1.3rem;
-  line-height: 1.25;
-}
-
-.installation-heading span {
-  display: block;
-  margin-top: 7px;
-  color: #526966;
-  line-height: 1.5;
-}
-
-.installation-list {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin: 20px 0 0;
+ol {
+  margin: 22px 0;
   padding: 0;
   list-style: none;
+  counter-reset: step;
 }
-
-.installation-list li {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #36514e;
-  font-size: 0.84rem;
-  font-weight: 700;
-  line-height: 1.35;
+li {
+  position: relative;
+  padding: 3px 0 0 42px;
+  font-size: 15px;
+  line-height: 1.4;
 }
-
-.step-number {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
-  display: inline-grid;
+li + li {
+  margin-top: 18px;
+}
+li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
   place-items: center;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: #0f6b68;
-  color: #fff;
-  font-size: 0.75rem;
+  color: #006e5e;
+  background: #e5f6f1;
+  font-size: 13px;
+  font-weight: 700;
 }
-
-.open-action,
-.installed-action,
-.trouble-action {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 800;
+li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 31px;
+  bottom: -15px;
+  width: 2px;
+  background: #d9eee8;
+}
+li span {
+  display: block;
+  margin-top: 3px;
+  color: #576965;
+  font-size: 14px;
+}
+button {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  color: #007362;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
-
-.open-action {
-  width: 100%;
-  margin-top: 18px;
-  border: 1px solid #0f6b68;
-  background: #0f6b68;
-  color: #fff;
+button:hover {
+  text-decoration: underline;
 }
-
-.completion-step {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
+.primary {
+  background: #007969;
+  color: white;
+  border-radius: 14px;
+  min-height: 49px;
+  font-size: 16px;
 }
-
-.completion-actions {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 10px;
-}
-
-.installed-action {
-  border: 1px solid #0f6b68;
-  background: #fff;
-  color: #0f6b68;
-}
-
-.trouble-action {
-  border: 1px solid #d7e1df;
-  background: transparent;
-  color: #526966;
-}
-
-.installation-card--compact {
-  padding: 18px;
-}
-
-.installation-card--compact .installation-list {
-  grid-template-columns: 1fr;
-  margin-top: 16px;
-}
-
-@media (max-width: 760px) {
-  .installation-list {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 420px) {
-  .completion-actions {
-    grid-template-columns: 1fr;
-  }
+.primary:hover {
+  background: #006957;
+  text-decoration: none;
 }
 </style>
