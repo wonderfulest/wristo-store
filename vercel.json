@@ -52,6 +52,11 @@
     }
   ],
   "rewrites": [
+    { "source": "/blog/best-analog-garmin-watch-faces", "destination": "/blog/best-analog-garmin-watch-faces.html" },
+    { "source": "/blog/best-large-digit-garmin-watch-faces", "destination": "/blog/best-large-digit-garmin-watch-faces.html" },
+    { "source": "/blog/best-watch-faces-for-garmin-venu-3-and-3s", "destination": "/blog/best-watch-faces-for-garmin-venu-3-and-3s.html" },
+    { "source": "/blog/best-data-rich-garmin-watch-faces", "destination": "/blog/best-data-rich-garmin-watch-faces.html" },
+    { "source": "/blog/best-christmas-garmin-watch-faces", "destination": "/blog/best-christmas-garmin-watch-faces.html" },
     { "source": "/blog/best-garmin-watch-faces-for-running", "destination": "/blog/best-garmin-watch-faces-for-running.html" },
     { "source": "/blog/garmin-watch-face-compatibility-guide", "destination": "/blog/garmin-watch-face-compatibility-guide.html" },
     { "source": "/blog/how-to-create-your-own-garmin-watch-face", "destination": "/blog/how-to-create-your-own-garmin-watch-face.html" },

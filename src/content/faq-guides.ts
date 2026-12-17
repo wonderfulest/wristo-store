@@ -40,10 +40,10 @@ const localizedFaqGuideSectionTitles: Record<string, Partial<Record<SupportedLoc
     it: 'Attivazione e acquisti',
     ja: '有効化と購入',
     ko: '활성화 및 구매',
-    nl: 'Activering en aanköpen',
+    nl: 'Activering en aankopen',
     pl: 'Aktywacja i zakupy',
     'pt-br': 'Ativação e compras',
-    sv: 'Aktivering och kop',
+    sv: 'Aktivering och köp',
     zh: '激活与购买',
   },
   'settings-and-display': {
