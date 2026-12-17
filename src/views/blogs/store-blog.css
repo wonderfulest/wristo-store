@@ -73,3 +73,17 @@
   .store-blog :is(th,td) { font-size: 14px; padding: 10px 6px; }
   .store-blog tr > :last-child { display: none; }
 }
+.store-blog .guide-note { font-size: 14px; margin-top: 14px; color: var(--color-muted); }
+.store-blog .guide-faq :is(ol,ul) { padding-left: 1.4em; margin: 16px 0; }
+.store-blog .guide-faq li { margin-bottom: 10px; }
+.store-blog .guide-faq h2 + p { margin-top: 16px; }
+.store-blog .guide-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,400px),1fr)); gap: 20px; margin-top: 24px; }
+.store-blog .guide-grid a { display: flex; gap: 20px; padding: 24px; align-items: center; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+.store-blog .guide-grid a:hover { box-shadow: var(--shadow-md); text-decoration: none; }
+.store-blog .guide-grid img { width: 24%; border-radius: 50%; background: black; }
+.store-blog .guide-grid h2 { font-size: 22px; color: var(--color-ink); }
+.store-blog .guide-grid p { margin-top: 10px; font-size: 15px; font-weight: 400; color: var(--color-muted); }
+@media (max-width: 480px) {
+  .store-blog .guide-grid a { padding: 18px; gap: 14px; align-items: start; }
+  .store-blog .guide-grid h2 { font-size: 19px; }
+}

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getFaqGuideTocTree, buildFaqGuidePath } from '@/content/faq-guides'
 import { applySeo } from '@/seo'
-import BlogPost from './BlogPost.vue'
+import { normalizeLocale } from '@/store/locale'
+import { supportHome } from '@/content/support-home'
 
 const route = useRoute()
+const lang = computed(() => normalizeLocale(route.params.lang))
+const copy = computed(() => supportHome[lang.value])
 const query = ref('')
 const category = ref('')
 const icons = [
@@ -14,55 +17,50 @@ const icons = [
   'M4 7h4m4 0h8M4 17h9m4 0h3M8 5h4v4H8zM13 15h4v4h-4z',
   'M20 10a8 8 0 0 0-14-3L4 10m0-5v5h5m-5 4a8 8 0 0 0 14 3l2-3m0 5v5h-5',
 ]
-const groups = getFaqGuideTocTree('zh').filter((n) => n.children?.length)
-const guides = groups.flatMap((group) =>
-  (group.children || []).flatMap((node) => {
-    const post = node.post
-    const tr =
-      post?.translations.find((t) => t.lang === 'zh') ||
-      post?.translations.find((t) => t.lang === 'en')
-    return tr?.slug
-      ? [
-          {
-            group: group.title,
-            title: node.title,
-            summary: tr.summary || '',
-            url: buildFaqGuidePath('zh', tr.slug),
-          },
-        ]
-      : []
-  }),
+const groups = computed(() =>
+  getFaqGuideTocTree(lang.value).filter((n) => n.children?.length),
 )
-const questions = [
-  [
-    '如何将表盘安装到 Garmin 手表？',
-    '在 Wristo 选择表盘，跳转到 Connect IQ 商店，选择手表并安装。打开 Garmin Connect 同步后，在手表上切换表盘。',
-    'install-sync',
-  ],
-  [
-    '在哪里输入手表上的激活码？',
-    '打开激活页面，输入购买邮箱和手表显示的 6 位激活码，完成后同步 Garmin Connect。',
-    'activation-code',
-  ],
-  [
-    '已经购买，为什么手表仍提示激活？',
-    '请先确认登录邮箱与购买时一致，再用手表当前显示的激活码恢复授权并同步。',
-    'activation-code',
-  ],
-  [
-    '如何更改表盘颜色和数据字段？',
-    '在 Connect IQ 中打开已安装的表盘，进入设置，调整可用的颜色和数据字段，保存并同步。',
-    'settings-data-units',
-  ],
-  [
-    '天气数据没有更新，怎么办？',
-    '检查手机蓝牙和网络连接，确认 Garmin Connect 可以在后台运行并使用定位，再手动同步。',
-    'bluetooth-online-data-sync',
-  ],
+const guides = computed(() =>
+  groups.value.flatMap((group) =>
+    (group.children || []).flatMap((node) => {
+      const post = node.post
+      const tr =
+        post?.translations.find((t) => t.lang === lang.value) ||
+        post?.translations.find((t) => t.lang === 'en')
+      return tr?.slug
+        ? [
+            {
+              group: group.title,
+              title: node.title,
+              summary: tr.summary || '',
+              url: buildFaqGuidePath(lang.value, tr.slug),
+            },
+          ]
+        : []
+    }),
+  ),
+)
+const guideSlugs = [
+  'install-sync',
+  'activation-code',
+  'activation-code',
+  'settings-data-units',
+  'bluetooth-online-data-sync',
 ]
+const questions = computed(() =>
+  copy.value.questions.map(([title, answer], index) => [
+    title,
+    answer,
+    guideSlugs[index],
+  ]),
+)
+watch(lang, () => {
+  query.value = ''
+  category.value = ''
+})
 const keyword = computed(() => query.value.trim().toLowerCase())
 const results = computed(() =>
-  guides.filter((g) =>
+  guides.value.filter((g) =>
     category.value
       ? g.group === category.value
       : keyword.value &&
@@ -75,7 +73,7 @@ const results = computed(() =>
 const matches = computed(() =>
   category.value
     ? []
-    : questions.filter(([title, answer]) =>
+    : questions.value.filter(([title, answer]) =>
         (title + answer).toLowerCase().includes(keyword.value),
       ),
 )
@@ -85,29 +83,29 @@ function select(title: string) {
 }
 </script>
 <template>
-  <BlogPost v-if="route.params.lang !== 'zh'" />
   <main
-    v-else
+    :key="lang"
+    :lang="lang"
     @vue:mounted="
       applySeo({
-        title: '支持中心 | Wristo',
-        description: '查找 Garmin 表盘安装、激活、购买、设置和同步指南。',
-        path: '/zh/support',
+        title: copy.title + ' | Wristo',
+        description: groups.map((group) => group.title).join(' · '),
+        path: buildFaqGuidePath(lang, undefined),
       })
     "
   >
     <section>
       <div>
         <small>WRISTO SUPPORT</small>
-        <h1>有什么可以帮你？</h1>
+        <h1>{{ copy.heading }}</h1>
         <aside>
           <svg viewBox="0 0 24 24">
             <circle cx="10" cy="10" r="7" />
             <path d="m15 15 6 6" /></svg
           ><input
             type="search"
-            aria-label="搜索帮助"
-            placeholder="搜索安装、激活、同步等问题"
+            :aria-label="copy.search"
+            :placeholder="copy.search"
             v-model="query"
             @input="category = ''"
           />
@@ -120,7 +118,7 @@ function select(title: string) {
         </svg>
       </figure>
     </section>
-    <nav aria-label="帮助分类">
+    <nav :aria-label="copy.topics">
       <button
         v-for="(group, j) in groups"
         :key="group.id"
@@ -133,23 +131,26 @@ function select(title: string) {
       </button>
     </nav>
     <h2 aria-live="polite">
-      {{ category || (keyword ? '搜索结果' : '常见问题') }}
+      {{ category || (keyword ? copy.results : copy.faq) }}
     </h2>
     <details v-for="[title, answer, slug] in matches" :key="title">
       <summary>{{ title }}<span aria-hidden="true">＋</span></summary>
       <p>
         {{ answer }}
-        <RouterLink :to="buildFaqGuidePath('zh', slug)">查看指南 →</RouterLink>
+        <RouterLink :to="buildFaqGuidePath(lang, slug)"
+          >{{ copy.guide }} →</RouterLink
+        >
       </p>
     </details>
     <RouterLink class="guide" v-for="g in results" :key="g.url" :to="g.url"
       >{{ g.title }}<span>›</span></RouterLink
     >
     <p v-if="!matches.length && !results.length">
-      没有找到相关内容，请换个关键词或联系支持团队。
+      {{ copy.empty }}
     </p>
     <footer>
-      还需要帮助？<RouterLink to="/zh/contact">联系支持团队 ↗</RouterLink>
+      {{ copy.more
+      }}<RouterLink :to="`/${lang}/contact`">{{ copy.contact }} ↗</RouterLink>
     </footer>
   </main>
 </template>
@@ -217,6 +218,7 @@ figure {
   aspect-ratio: 170/236;
   background: url(/images/activation-venu3.png) center/contain no-repeat;
   transform: rotate(17deg);
+  mix-blend-mode: multiply;
   filter: drop-shadow(10px 15px 12px #06372738);
   display: grid;
   place-items: center;
@@ -431,6 +433,43 @@ a:hover {
   button {
     font-size: 13px;
     padding: 12px 4px;
+  }
+}
+main:not(:lang(zh)) button {
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.3;
+}
+i {
+  flex: none;
+}
+@media (max-width: 850px) {
+  main:not(:lang(zh)) h1 {
+    max-width: calc(100% - 84px);
+    line-height: 1.15;
+  }
+  main:not(:lang(zh)) button {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  main:not(:lang(zh)) figure {
+    top: -30px;
+  }
+}
+main nav button {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+footer {
+  flex-wrap: wrap;
+}
+@media (min-width: 851px) {
+  section div {
+    max-width: 64%;
+  }
+  aside {
+    max-width: 100%;
   }
 }
 </style>

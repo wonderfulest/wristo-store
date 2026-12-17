@@ -12,5 +12,33 @@
     "title": "Wristo Blog",
     "description": "Explore Garmin watch face guides and recommendations from Wristo.",
     "image": "https://cdn.wristo.io/products/244993/raw-e325606c71559c86a25ce31aaa3db51d80f0de24506c02534a7baa01eb65fc89.png"
+  },
+  {
+    "path": "/blog/best-garmin-watch-faces-for-running",
+    "file": "best-garmin-watch-faces-for-running.html",
+    "title": "Best Garmin Watch Faces for Running | Wristo",
+    "description": "Compare five Garmin watch faces for runners by time visibility, daily steps, weather and price, including a free option for Forerunner 265 and 965.",
+    "image": "https://cdn.wristo.io/products/244993/raw-e325606c71559c86a25ce31aaa3db51d80f0de24506c02534a7baa01eb65fc89.png"
+  },
+  {
+    "path": "/blog/garmin-watch-face-compatibility-guide",
+    "file": "garmin-watch-face-compatibility-guide.html",
+    "title": "Garmin Watch Face Compatibility Guide | Wristo",
+    "description": "Check a Garmin watch face against your exact model, case size and display variant using Wristo listings and Garmin Connect IQ.",
+    "image": "https://cdn.wristo.io/products/244993/raw-e325606c71559c86a25ce31aaa3db51d80f0de24506c02534a7baa01eb65fc89.png"
+  },
+  {
+    "path": "/blog/how-to-create-your-own-garmin-watch-face",
+    "file": "how-to-create-your-own-garmin-watch-face.html",
+    "title": "How to Create Your Own Garmin Watch Face | Wristo",
+    "description": "Build a simple Garmin watch face in Wristo Studio on desktop, from choosing a device to checking a saved design and testing a PRG on your watch.",
+    "image": "https://cdn.wristo.io/products/244996/raw-77ffa8ffc8edc45075923360ceb8d6678fe9846fb5427943349c43a7e8abd23d.png"
+  },
+  {
+    "path": "/blog/free-vs-premium-garmin-watch-faces",
+    "file": "free-vs-premium-garmin-watch-faces.html",
+    "title": "Free vs Premium Garmin Watch Faces | Wristo",
+    "description": "Compare two free Wristo watch faces with paid digital and analog designs. Check prices, device support and activation before choosing.",
+    "image": "https://cdn.wristo.io/products/237704/raw-f899b29dcdee1526787bff1804b8240213f4351e92aea179518b2dd5b65f6ad3.png"
   }
 ]

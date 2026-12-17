@@ -54,6 +54,7 @@ const hiddenFaqGuideRouteSlugs = new Set([
 ])
 
 import { writeDeviceGuides } from './device-guides.mjs'
+const blogPages = JSON.parse(await readFile(path.join(rootDir, 'src/content/blog/pages.json'), 'utf8'))
 let guides = []
 async function main() {
   const measurement = process.env.VITE_WRISTO_GA_MEASUREMENT_ID || 'G-J92MYN3NVY'
@@ -380,6 +381,9 @@ async function writeLlms(routes) {
     `- Top watch faces: ${siteUrl}/top`,
     `- Bundles: ${siteUrl}/bundle-products`,
     `- FAQ: ${siteUrl}/support`,
+    '## Watch face guides',
+    ...blogPages.filter(page => page.path !== '/blog').map(page => `- [${page.title.split(' |')[0]}](${siteUrl}${page.path})`),
+    '',
     '## Device guides',
     ...guides.map(g => `- [${g.title}](${siteUrl}${g.route})`),
     '',
@@ -509,16 +513,23 @@ main().catch((error) => {
 // Keep the editorial content readable before the shared Vue layout mounts.
 async function writeBlogPages() {
   const source = path.join(rootDir, 'src/content/blog')
-  const [shell, manifest] = await Promise.all([
-    readFile(path.join(distDir, 'app.html'), 'utf8'),
-    readFile(path.join(source, 'pages.json'), 'utf8'),
-  ])
-  const pages = JSON.parse(manifest)
+  const shell = await readFile(path.join(distDir, 'app.html'), 'utf8')
+  const pages = blogPages
   await mkdir(path.join(distDir, 'blog'), { recursive: true })
   await Promise.all(pages.map(async page => {
     const content = await readFile(path.join(source, page.file), 'utf8')
     const url = escapeXml(siteUrl + page.path)
+    const schema = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': page.path === '/blog' ? 'Blog' : 'BlogPosting',
+      headline: page.title.split(' |')[0],
+      description: page.description,
+      image: page.image,
+      url: siteUrl + page.path,
+      publisher: { '@type': 'Organization', name: 'Wristo' },
+    }).replaceAll('<', '\\u003c')
     const html = shell
+      .replace('</head>', () => `<script type="application/ld+json">${schema}</script></head>`)
       .replace(/<title>.*?<\/title>/, () => `<title>${escapeXml(page.title)}</title>`)
       .replace(/(<link rel="canonical" href=")[^"]*/, (_, prefix) => prefix + url)
       .replace(/(<meta (?:property|name)="(?:og:|twitter:)?(title|description|image|url|type)" content=")[^"]*/g,

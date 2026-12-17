@@ -52,6 +52,10 @@
     }
   ],
   "rewrites": [
+    { "source": "/blog/best-garmin-watch-faces-for-running", "destination": "/blog/best-garmin-watch-faces-for-running.html" },
+    { "source": "/blog/garmin-watch-face-compatibility-guide", "destination": "/blog/garmin-watch-face-compatibility-guide.html" },
+    { "source": "/blog/how-to-create-your-own-garmin-watch-face", "destination": "/blog/how-to-create-your-own-garmin-watch-face.html" },
+    { "source": "/blog/free-vs-premium-garmin-watch-faces", "destination": "/blog/free-vs-premium-garmin-watch-faces.html" },
     { "source": "/blog", "destination": "/blog/index.html" },
     { "source": "/blog/best-garmin-watch-faces-for-fenix-8", "destination": "/blog/best-garmin-watch-faces-for-fenix-8.html" },
     {
