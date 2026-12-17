@@ -44,7 +44,6 @@
       
       <!-- Desktop navigation -->
       <nav class="nav-area desktop-nav">
-        <router-link :to="localizedPath('/')" class="nav-link">{{ t('nav.home') }}</router-link>
         <el-dropdown @command="handleSelectSeries" trigger="hover" popper-class="category-nav-popper">
           <button type="button" class="nav-link nav-button dropdown-trigger">
             {{ t('nav.categories') }}
@@ -56,6 +55,12 @@
                 <span>Explore categories</span>
                 <strong>{{ seriesList.length }} collections</strong>
               </div>
+              <el-dropdown-item command="/games" class="category-dropdown-item">
+                <span class="category-dropdown-thumb-wrap">
+                  <Icon icon="solar:gamepad-line-duotone" width="22" aria-hidden="true" />
+                </span>
+                {{ t('nav.games') }}
+              </el-dropdown-item>
               <el-dropdown-item
                 v-for="series in seriesList"
                 :key="series.id"
@@ -75,12 +80,21 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-        <router-link :to="localizedPath('/games')" class="nav-link">{{ t('nav.games') }}</router-link>
-        <!-- <router-link to="/support" class="nav-link">FAQ</router-link> -->
         <router-link :to="localizedPath('/code')" class="nav-link">{{ t('nav.code') }}</router-link>
         <button type="button" class="nav-link nav-button" @click="openStudioCreate">{{ t('studioPromo.nav') }}</button>
         <!-- <router-link to="/top" class="nav-link">Top</router-link> -->
-        <router-link :to="faqPath" class="nav-link">{{ t('nav.faq') }}</router-link>
+        <el-dropdown trigger="click" @command="openResource">
+          <button type="button" class="nav-link nav-button dropdown-trigger resources-trigger">
+            {{ t('nav.resources') }}
+            <el-icon style="margin-left: 4px"><arrow-down /></el-icon>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="guides">{{ t('nav.watchFaceGuides') }}</el-dropdown-item>
+              <el-dropdown-item command="help">{{ t('nav.helpCenter') }}</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </nav>
 
       <router-link :to="localizedPath('/search')" class="header-search-link" :aria-label="t('nav.search')">
@@ -260,6 +274,10 @@
             <el-icon><ArrowLeft /></el-icon>
             {{ t('nav.categories') }}
           </button>
+          <router-link :to="localizedPath('/games')" class="mobile-dropdown-link" @click="closeMobileMenu">
+            <Icon icon="solar:gamepad-line-duotone" width="22" height="22" aria-hidden="true" />
+            <span>{{ t('nav.games') }}</span>
+          </router-link>
           <router-link
             v-for="series in seriesList"
             :key="series.id"
@@ -291,10 +309,6 @@
           />
 
           <h2>{{ t('nav.discoverFaces') }}</h2>
-          <router-link :to="localizedPath('/')" class="mobile-nav-link" @click="closeMobileMenu">
-            <Icon icon="solar:home-2-line-duotone" width="22" height="22" aria-hidden="true" />
-            <span>{{ t('nav.home') }}</span>
-          </router-link>
           <button ref="categoryTrigger" type="button" class="mobile-nav-link" @click="toggleCategoriesDropdown">
             <Icon icon="solar:widget-6-linear" width="22" aria-hidden="true" />
             {{ t('nav.categories') }}
@@ -323,16 +337,15 @@
               <Icon icon="solar:pen-new-square-line-duotone" width="22" height="22" aria-hidden="true" />
               <span>{{ t('studioPromo.nav') }}</span>
             </button>
-            <router-link :to="localizedPath('/games')" class="mobile-nav-link" @click="closeMobileMenu">
-              <Icon icon="solar:gamepad-line-duotone" width="22" height="22" aria-hidden="true" />
-              <span>{{ t('nav.games') }}</span>
-            </router-link>
-            <router-link :to="faqPath" class="mobile-nav-link" @click="closeMobileMenu">
-              <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17h.1" />
-              </svg>
-              <span>{{ t('nav.faq') }}</span>
-            </router-link>
+            <details class="mobile-resources">
+              <summary class="mobile-nav-link">
+                <Icon icon="solar:book-linear" width="22" height="22" aria-hidden="true" />
+                {{ t('nav.resources') }}
+                <el-icon class="resource-arrow"><arrow-down /></el-icon>
+              </summary>
+              <a href="/blog" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.watchFaceGuides') }}</a>
+              <router-link :to="faqPath" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.helpCenter') }}</router-link>
+            </details>
           </div>
 
           <div class="mobile-account">
@@ -427,6 +440,11 @@ const isCategoriesOpen = ref(false);
 // Device selection state
 import { selectedDevice } from '@/composables/selectedDevice'
 
+function openResource(command: string) {
+  if (command === 'guides') window.location.assign('/blog')
+  else if (command === 'help') router.push(faqPath.value)
+}
+
 const faqPath = computed(() => {
   return buildFaqGuidePath(localeStore.currentLocale, undefined)
 })
@@ -439,7 +457,7 @@ const formatCategoryAppCount = (count?: number | null) => {
 }
 
 const handleSelectSeries = (slug: string) => {
-  router.push(localizedPath(`/categories/${slug}`));
+  router.push(localizedPath(slug === '/games' ? '/games' : `/categories/${slug}`));
 };
 
 const updateUserInfo = () => {
@@ -1496,6 +1514,12 @@ defineExpose({
   line-height: 18px;
   color: #596f69;
 }
+.mobile-resources { grid-column: 1 / -1; }
+.mobile-resources summary { cursor: pointer; list-style: none; }
+.mobile-resources summary::-webkit-details-marker { display: none; }
+.mobile-resources .resource-arrow { margin-left: auto; }
+.mobile-resources[open] .resource-arrow { transform: rotate(180deg); }
+.mobile-resources a.mobile-nav-link { padding-left: 50px; }
 .mobile-nav-link,
 .mobile-dropdown-link,
 .mobile-action-btn,

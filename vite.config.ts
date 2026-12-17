@@ -1,6 +1,15 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Connect } from 'vite'
+import { rewrites } from './vercel.json'
+
+const blogRewrites = rewrites.filter(rule => rule.source.startsWith('/blog'))
+const serveBlog: Connect.NextHandleFunction = (req, _res, next) => {
+  const url = new URL(req.url || '/', 'http://localhost')
+  const rule = blogRewrites.find(item => item.source === url.pathname.replace(/\/$/, ''))
+  if (rule) req.url = rule.destination + url.search
+  next()
+}
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'url'
 
@@ -40,7 +49,11 @@ export default defineConfig(({ mode }) => {
       {
         name: 'store-spa-shell',
         enforce: 'post',
+        configureServer(server) {
+          server.middlewares.use(serveBlog)
+        },
         configurePreviewServer(server) {
+          server.middlewares.use(serveBlog)
           // Match filesystem-first production routing, including extensionless directory URLs.
           server.middlewares.use((request, _response, next) => {
             const url = new URL(request.url || '/', 'http://localhost')

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 const readSource = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('Header keeps Studio bundle-gated while FAQ is public on desktop and mobile', async () => {
+test('Header keeps Studio bundle-gated in the navigation', async () => {
   const source = await readSource('../src/components/Header.vue')
 
   assert.match(
@@ -16,18 +16,20 @@ test('Header keeps Studio bundle-gated while FAQ is public on desktop and mobile
     source,
     /<button\s+v-if="canShowBundleEntries"[^>]*class="nav-link nav-button"[^>]*>\s*\{\{ t\('nav\.studio'\) \}\}\s*<\/button>/,
   )
-  assert.match(
-    source,
-    /<router-link\s+:to="faqPath"\s+class="nav-link">\{\{ t\('nav\.faq'\) \}\}<\/router-link>/,
-  )
+
   assert.match(
     source,
     /<button\s+v-if="canShowBundleEntries"[^>]*class="mobile-nav-link mobile-nav-button"[^>]*>[\s\S]*?\{\{ t\('nav\.studio'\) \}\}[\s\S]*?<\/button>/,
   )
-  assert.match(
-    source,
-    /<router-link\s+:to="faqPath"\s+class="mobile-nav-link"[^>]*>[\s\S]*?\{\{ t\('nav\.faq'\) \}\}[\s\S]*?<\/router-link>/,
-  )
+})
+
+test('Resources links to guides and localized help on desktop and mobile', async () => {
+  const source = await readSource('../src/components/Header.vue')
+  assert.equal(source.match(/t\('nav\.resources'\)/g)?.length, 2)
+  assert.match(source, /command="guides".*nav\.watchFaceGuides/)
+  assert.match(source, /command="help".*nav\.helpCenter/)
+  assert.match(source, /href="\/blog".*nav\.watchFaceGuides/)
+  assert.match(source, /:to="faqPath".*nav\.helpCenter/)
   assert.doesNotMatch(source, /<router-link\s+v-if="canShowBundleEntries"[^>]*:to="faqPath"/)
 })
 

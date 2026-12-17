@@ -176,7 +176,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: `/:lang(${langPattern})/support`,
     name: 'FAQGuidesLang',
-    component: () => import('@/views/blogs/BlogPost.vue'),
+    component: () => import('@/views/blogs/SupportHome.vue'),
   },
   {
     path: '/support/checkout',
