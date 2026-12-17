@@ -32,7 +32,6 @@
     </div>
     <HomeHighlights />
     <PremiumSuiteCard class="premium-suite-section" />
-    <AppDownloadDialog />
   </main>
 </template>
 
@@ -55,7 +54,6 @@ import { onMounted, ref, watch } from 'vue'
 import { getHotProducts, getNewProducts } from '@/api/product'
 import type { ProductBaseVO } from '@/types'
 import PremiumSuiteCard from '@/components/PremiumSuiteCard.vue'
-import AppDownloadDialog from '@/components/AppDownloadDialog.vue'
 import HomeIntro from '@/views/home/components/HomeIntro.vue'
 import HomeHighlights from '@/views/home/components/HomeHighlights.vue'
 import HomePromotions from '@/views/home/components/HomePromotions.vue'

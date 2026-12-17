@@ -114,6 +114,7 @@ const baseRoutes: RouteRecordRaw[] = [
   { 
     path: '/code', 
     name: 'CodeInput', 
+    meta: { ownsDownloadPrompt: true },
     component: () => import('@/views/shop/CodeInput.vue') 
   },
   {

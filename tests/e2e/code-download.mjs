@@ -49,21 +49,25 @@ try {
       await panel.waitFor({ state: 'hidden' })
       await page.waitForSelector('#watch-code:focus')
       assert.equal(await input.inputValue(), '012345')
-      await page.evaluate(() => localStorage.setItem('wristo.code.appPromptUntil', String(Date.now() + 604800000)))
       await page.reload()
-      await panel.waitFor()
-      await page.goto(base + '/')
-      await panel.waitFor()
-      if (process.env.PREVIEW_DIR) await page.screenshot({ animations: 'disabled', path: process.env.PREVIEW_DIR + '/' + width + '-home.png' })
-      if (width === 320) {
-        await panel.locator('.skip').click()
+      await input.waitFor()
+      assert.equal(await panel.isVisible(), false)
+      const detail = '/app/244487?utm_source=Pinterest&utm_medium=organic'
+      for (const entry of [detail, '/zh/code', '/']) {
+        await page.evaluate(() => localStorage.removeItem('wristo.appDownload.shown'))
+        await page.goto(base + entry)
+        await panel.waitFor()
+        assert.equal(await panel.count(), 1)
+        await panel.locator(entry === '/' ? '.never' : '.skip').click()
+        await panel.waitFor({ state: 'hidden' })
         await page.goto(base + '/code')
+        await input.waitFor()
+        assert.equal(await panel.isVisible(), false)
       }
-      await panel.locator('.never').click()
-      await panel.waitFor({ state: 'hidden' })
-      for (const path of ['/', '/code']) {
+      await page.evaluate(() => localStorage.removeItem('wristo.appDownload.shown'))
+      for (const path of ['/', detail, '/code']) {
         await page.goto(base + path)
-        await links.first().waitFor({ state: 'attached' })
+        await panel.waitFor({ state: 'attached' })
         assert.equal(await panel.isVisible(), false)
       }
     } else {

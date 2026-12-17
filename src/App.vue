@@ -16,6 +16,7 @@ import ptBr from 'element-plus/dist/locale/pt-br.mjs'
 import sv from 'element-plus/dist/locale/sv.mjs'
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 import ChinaSitePrompt from './components/ChinaSitePrompt.vue'
+import AppDownloadDialog from './components/AppDownloadDialog.vue'
 import Layout from './components/Layout.vue'
 import { useLocaleStore, type SupportedLocale } from './store/locale'
 const localeStore = useLocaleStore()
@@ -42,6 +43,8 @@ const elementLocale = computed(() => elementLocales[localeStore.currentLocale] |
 <template>
   <el-config-provider :locale="elementLocale">
     <ChinaSitePrompt />
+    <!-- CodeInput owns its prompt so dismissal restores input focus. -->
+    <AppDownloadDialog v-if="$route.matched.length && !$route.meta.ownsDownloadPrompt && !$route.query._ptxn" />
     <Layout>
       <router-view />
     </Layout>

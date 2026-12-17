@@ -31,9 +31,11 @@ const dialog = ref<HTMLDialogElement>()
 const downloads = useCompanionAppsStore()
 const storageKey = 'wristo.appDownload.optOut'
 
+const shownKey = 'wristo.appDownload.shown'
+
 onMounted(async () => {
   try {
-    if (localStorage.getItem(storageKey) === 'true') return
+    if (localStorage.getItem(shownKey) === 'true' || localStorage.getItem(storageKey) === 'true') return
   } catch {
     // Storage may be disabled in private browsing.
   }
@@ -41,7 +43,13 @@ onMounted(async () => {
   // A slow config response should never interrupt code entry.
   if (downloads.hasLinks && !document.activeElement?.matches('input, textarea, select, [contenteditable], dialog[open] *')) {
     dialog.value?.showModal?.()
-    dialog.value?.focus()
+    if (!dialog.value?.open) return
+    dialog.value.focus()
+    try {
+      localStorage.setItem(shownKey, 'true')
+    } catch {
+      // Browsers with storage disabled cannot persist the visit.
+    }
   }
 })
 
