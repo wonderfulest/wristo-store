@@ -76,9 +76,9 @@ export const getNewProducts = (limit = 30, weight?: number): Promise<ProductBase
   })
 }
 
-export const getSeries = (): Promise<Series[]> => {
+export const getSeries = (recommend = false): Promise<Series[]> => {
   return instance.get('/public/categories/all', {
-    params: { populate: 'image' }
+    params: { populate: 'image', ...(recommend ? { recommend: true } : {}) }
   })
 }
 

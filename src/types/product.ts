@@ -325,6 +325,8 @@ export interface ImageVO {
 }
 
 export interface Series {
+  recommended?: boolean
+  tagSlug?: string
   id: number
   name: string
   slug: string

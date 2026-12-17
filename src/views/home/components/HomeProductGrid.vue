@@ -9,6 +9,12 @@
         </button>
       </div>
       <DeviceSelector v-model="chooseDevice" />
+      <nav v-if="picks.length" class="device-picks" :aria-label="t('nav.categories')">
+        <RouterLink v-for="item in picks" :key="item.id"
+          :to="addLocaleToPath(item.slug.startsWith('pick-tag-')
+            ? '/explore/tag/' + encodeURIComponent(item.tagSlug!)
+            : '/categories/' + encodeURIComponent(item.slug), locale)">{{ item.name }}</RouterLink>
+      </nav>
       <div class="catalog-products__toolbar">
         <div class="catalog-products__tabs" role="tablist" :aria-label="t('home.catalogTabs')">
           <button
@@ -74,7 +80,7 @@
       </div>
     </div>
     <div class="storefront-container"><HomeVideoDialog /></div>
-    <HomeCategoryDialog v-model="categoryDialogVisible" />
+    <HomeCategoryDialog :key="selectedDevice?.id ?? user.userInfo?.device?.id" v-model="categoryDialogVisible" />
   </section>
 </template>
 
@@ -112,6 +118,19 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const chooseDevice = ref(false)
 const user = useUserStore()
+import { getSeries } from '@/api/product'
+import type { Series } from '@/types'
+const picks = ref<Series[]>([])
+watch(() => [selectedDevice.value?.id ?? user.userInfo?.device?.id, locale.value], async (_, __, cleanup) => {
+  let active = true
+  cleanup(() => { active = false })
+  picks.value = []
+  try {
+    const list = (await getSeries(true)).filter(item => item.slug && item.slug !== 'whole' && item.isActive !== 0 && item.appCount !== 0)
+    const recommended = list.filter(item => item.recommended)
+    if (active) picks.value = recommended.length ? recommended : list.slice(0, 8)
+  } catch { /* The full category browser remains available. */ }
+}, { immediate: true })
 const sortOptions = ['latest', 'popular'] as const
 const onTabKeydown = (event: KeyboardEvent, current: typeof sortOptions[number]) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -169,6 +188,9 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <style scoped>
+.device-picks { display:flex; gap:8px; overflow-x:auto; padding:4px 0 16px; }
+.device-picks a { flex:none; color:var(--color-ink); border:1px solid var(--color-line); padding:10px 16px; border-radius:24px; font-size:14px; text-decoration:none; }
+.device-picks a:hover, .device-picks a:focus-visible { background:#225343; color:white; }
 .catalog-products { padding: clamp(28px, 5vw, 64px) 0; background: #f7f8f5; }
 .catalog-products__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .catalog-products__tabs { display: flex; gap: 28px; }

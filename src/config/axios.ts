@@ -28,7 +28,7 @@ instance.interceptors.request.use(config => {
   }
   config.headers['X-Lang'] = localeStore.currentLocale
 
-  if (/^\/public\/products(\/|$)/.test(config.url || '')) {
+  if (config.url === '/public/categories/all' || /^\/public\/products(\/|$)/.test(config.url || '')) {
     const deviceId = selectedDevice.value?.id ?? userStore.userInfo?.device?.id
     if (deviceId) config.params = { device: deviceId, ...config.params }
   }
