@@ -55,12 +55,6 @@
                 <span>Explore categories</span>
                 <strong>{{ seriesList.length }} collections</strong>
               </div>
-              <el-dropdown-item command="/games" class="category-dropdown-item">
-                <span class="category-dropdown-thumb-wrap">
-                  <Icon icon="solar:gamepad-line-duotone" width="22" aria-hidden="true" />
-                </span>
-                {{ t('nav.games') }}
-              </el-dropdown-item>
               <el-dropdown-item
                 v-for="series in seriesList"
                 :key="series.id"
@@ -91,6 +85,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="guides">{{ t('nav.watchFaceGuides') }}</el-dropdown-item>
+              <el-dropdown-item command="games">{{ t('nav.games') }}</el-dropdown-item>
               <el-dropdown-item command="help">{{ t('nav.helpCenter') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -274,10 +269,6 @@
             <el-icon><ArrowLeft /></el-icon>
             {{ t('nav.categories') }}
           </button>
-          <router-link :to="localizedPath('/games')" class="mobile-dropdown-link" @click="closeMobileMenu">
-            <Icon icon="solar:gamepad-line-duotone" width="22" height="22" aria-hidden="true" />
-            <span>{{ t('nav.games') }}</span>
-          </router-link>
           <router-link
             v-for="series in seriesList"
             :key="series.id"
@@ -344,6 +335,7 @@
                 <el-icon class="resource-arrow"><arrow-down /></el-icon>
               </summary>
               <a href="/blog" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.watchFaceGuides') }}</a>
+              <router-link :to="localizedPath('/games')" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.games') }}</router-link>
               <router-link :to="faqPath" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.helpCenter') }}</router-link>
             </details>
           </div>
@@ -442,6 +434,7 @@ import { selectedDevice } from '@/composables/selectedDevice'
 
 function openResource(command: string) {
   if (command === 'guides') window.location.assign('/blog')
+  else if (command === 'games') router.push(localizedPath('/games'))
   else if (command === 'help') router.push(faqPath.value)
 }
 
@@ -457,7 +450,7 @@ const formatCategoryAppCount = (count?: number | null) => {
 }
 
 const handleSelectSeries = (slug: string) => {
-  router.push(localizedPath(slug === '/games' ? '/games' : `/categories/${slug}`));
+  router.push(localizedPath(`/categories/${slug}`));
 };
 
 const updateUserInfo = () => {
