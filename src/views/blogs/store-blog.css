@@ -1,0 +1,10 @@
+.store-blog { max-width: 808px; margin: 0 auto; padding: 36px 24px 64px; display: flow-root; font-size: 17px; line-height: 1.65; }
+.store-blog p, .store-blog h3 { margin: 1em 0; }
+.store-blog a { color: #075da6; text-underline-offset: 3px; }
+.store-blog h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; letter-spacing: -.04em; }
+.store-blog h2 { clear: both; margin-top: 2rem; border-top: 1px solid #dae3ec; padding-top: 1.5rem; line-height: 1.3; }
+.store-blog img { width: 190px; display: block; background: black; border-radius: 50%; margin: 1rem auto; }
+.store-blog table { border-collapse: collapse; font-size: .9rem; width: 100%; overflow-wrap: anywhere; }
+.store-blog th, .store-blog td { text-align: left; padding: .55em; border-bottom: 1px solid #dae3ec; }
+.store-blog th { background: #edf4fb; }
+@media (min-width: 680px) { .store-blog p img { float: left; margin: 0 28px 24px 0; } }

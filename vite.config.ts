@@ -49,9 +49,6 @@ export default defineConfig(({ mode }) => {
       {
         name: 'store-spa-shell',
         enforce: 'post',
-        configureServer(server) {
-          server.middlewares.use(serveBlog)
-        },
         configurePreviewServer(server) {
           server.middlewares.use(serveBlog)
           // Match filesystem-first production routing, including extensionless directory URLs.

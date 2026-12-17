@@ -1,3 +1,4 @@
+import blogPages from '@/content/blog/pages.json'
 import type { RouteLocationGeneric, RouteRecordRaw } from 'vue-router'
 import { SUPPORTED_LOCALES } from '@/store/locale'
 import { isCartEnabled } from '@/config/features'
@@ -376,6 +377,12 @@ const baseRoutes: RouteRecordRaw[] = [
     name: 'PreferencesSuccess',
     component: () => import('@/views/email/PreferencesSuccess.vue')
   },
+  ...blogPages.map(page => ({
+    path: page.path,
+    name: 'StoreBlog-' + page.file,
+    component: () => import('@/views/blogs/StoreBlog.vue'),
+    props: { file: page.file },
+  })),
   /**
    * Legacy Blog redirects
    */
@@ -385,16 +392,15 @@ const baseRoutes: RouteRecordRaw[] = [
     redirect: (to) => {
       const lang = Array.isArray(to.params.lang) ? to.params.lang[0] : to.params.lang
       const slug = Array.isArray(to.params.slug) ? to.params.slug[0] : to.params.slug
+      const page = blogPages.find(item => item.path === `/blog/${slug}`)
+      if (page) return page.path
       return `/${encodeURIComponent(String(lang))}/support/${encodeURIComponent(String(slug))}`
     }
   },
   {
     path: '/:lang/blog',
     name: 'BlogTreeLang',
-    redirect: (to) => {
-      const lang = Array.isArray(to.params.lang) ? to.params.lang[0] : to.params.lang
-      return `/${encodeURIComponent(String(lang))}/support`
-    }
+    redirect: '/blog'
   },
   {
     path: '/blog/:slug',
@@ -403,11 +409,6 @@ const baseRoutes: RouteRecordRaw[] = [
       const slug = Array.isArray(to.params.slug) ? to.params.slug[0] : to.params.slug
       return `/support/${encodeURIComponent(String(slug))}`
     }
-  },
-  {
-    path: '/blog',
-    name: 'BlogTree',
-    redirect: '/support'
   },
   {
     path: '/:pathMatch(.*)*',

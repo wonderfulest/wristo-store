@@ -1,3 +1,4 @@
+import blogPages from '@/content/blog/pages.json'
 import collections from '@/content/collections.json'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { BlogPostVO, BlogPostTranslationVO, ProductVO } from '@/types'
@@ -141,6 +142,8 @@ export function absoluteUrl(pathOrUrl = '/'): string {
 export function getRouteSeo(route: RouteLocationNormalizedLoaded): SeoConfig {
   const path = route.path
   const canonicalMatchPath = stripLocaleFromPath(path)
+  const blog = blogPages.find(page => page.path === canonicalMatchPath.replace(/\/$/, ''))
+  if (blog) return { ...blog, type: blog.path === '/blog' ? 'website' : 'article' }
   if (canonicalMatchPath === '/utilities' || canonicalMatchPath.startsWith('/utilities/')) {
     const products: Record<string, [string, string]> = {
       'last-time': ['Last Time', 'Remember when you last did everyday tasks. Personalize Last Time for your Garmin watch.'],

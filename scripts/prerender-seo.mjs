@@ -64,7 +64,8 @@ async function main() {
     discoverRoutes(),
     loadLocalizedStaticRoutes(),
   ])
-  const routes = uniqueRoutes(['/blog', '/blog/best-garmin-watch-faces-for-fenix-8', ...staticRoutes, ...localizedStaticRoutes, ...discoveredRoutes])
+  const blogRoutes = await writeBlogPages()
+  const routes = uniqueRoutes([...blogRoutes, ...staticRoutes, ...localizedStaticRoutes, ...discoveredRoutes])
   const prerenderRouteList = selectPrerenderRoutes(uniqueRoutes(staticRoutes), orderedUniqueRoutes(localizedStaticRoutes), orderedUniqueRoutes(discoveredRoutes), maxPrerenderRoutes)
 
   const robots = await readFile(path.join(rootDir, 'public/robots.txt'), 'utf8')
@@ -503,3 +504,30 @@ main().catch((error) => {
   console.error(error)
   process.exit(1)
 })
+
+
+// Keep the editorial content readable before the shared Vue layout mounts.
+async function writeBlogPages() {
+  const source = path.join(rootDir, 'src/content/blog')
+  const [shell, manifest] = await Promise.all([
+    readFile(path.join(distDir, 'app.html'), 'utf8'),
+    readFile(path.join(source, 'pages.json'), 'utf8'),
+  ])
+  const pages = JSON.parse(manifest)
+  await mkdir(path.join(distDir, 'blog'), { recursive: true })
+  await Promise.all(pages.map(async page => {
+    const content = await readFile(path.join(source, page.file), 'utf8')
+    const url = escapeXml(siteUrl + page.path)
+    const html = shell
+      .replace(/<title>.*?<\/title>/, () => `<title>${escapeXml(page.title)}</title>`)
+      .replace(/(<link rel="canonical" href=")[^"]*/, (_, prefix) => prefix + url)
+      .replace(/(<meta (?:property|name)="(?:og:|twitter:)?(title|description|image|url|type)" content=")[^"]*/g,
+        (_, prefix, key) => {
+          const values = { ...page, url: siteUrl + page.path, type: page.path === '/blog' ? 'website' : 'article' }
+          return prefix + escapeXml(values[key])
+        })
+      .replace('<div id="app"></div>', () => `<div id="app"><article class="store-blog" lang="en">${content}</article></div>`)
+    await writeFile(path.join(distDir, 'blog', page.file), html)
+  }))
+  return pages.map(page => page.path)
+}
