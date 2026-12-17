@@ -1,10 +1,75 @@
-.store-blog { max-width: 808px; margin: 0 auto; padding: 36px 24px 64px; display: flow-root; font-size: 17px; line-height: 1.65; }
-.store-blog p, .store-blog h3 { margin: 1em 0; }
-.store-blog a { color: #075da6; text-underline-offset: 3px; }
-.store-blog h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; letter-spacing: -.04em; }
-.store-blog h2 { clear: both; margin-top: 2rem; border-top: 1px solid #dae3ec; padding-top: 1.5rem; line-height: 1.3; }
-.store-blog img { width: 190px; display: block; background: black; border-radius: 50%; margin: 1rem auto; }
-.store-blog table { border-collapse: collapse; font-size: .9rem; width: 100%; overflow-wrap: anywhere; }
-.store-blog th, .store-blog td { text-align: left; padding: .55em; border-bottom: 1px solid #dae3ec; }
-.store-blog th { background: #edf4fb; }
-@media (min-width: 680px) { .store-blog p img { float: left; margin: 0 28px 24px 0; } }
+.store-blog {
+  width: min(1080px, 91%);
+  margin: 36px auto 72px;
+  color: var(--color-ink);
+  font: 16px/1.65 var(--font-body);
+}
+.store-blog:has(.guide-intro) { max-width: 920px; }
+.store-blog :is(h1,h2,h3,p) { margin: 0; }
+.store-blog :is(h1,h2) { line-height: 1.14; letter-spacing: -.035em; text-wrap: balance; }
+.store-blog h1 { font-size: clamp(32px, 4vw, 48px); margin-bottom: 24px; }
+.store-blog h2 { font-size: clamp(23px, 3vw, 30px); }
+.store-blog a { color: var(--color-brand-strong); font-weight: 700; text-decoration: none; }
+.store-blog a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.store-blog .kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--color-brand); }
+.store-blog .featured-guide, .store-blog .guide-intro {
+  padding: clamp(24px, 4vw, 52px);
+  background: linear-gradient(112deg, #eff9f6, #c3f3df);
+  border-radius: var(--radius-lg);
+}
+.store-blog .featured-guide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px;
+  color: inherit;
+  font-weight: 400;
+  transition: box-shadow .2s;
+}
+.store-blog .featured-guide:hover { box-shadow: var(--shadow-md); text-decoration: none; }
+.store-blog .featured-guide h2 { font-size: clamp(30px, 3vw, 42px); margin: 12px 0 18px; }
+.store-blog .featured-guide p { margin-bottom: 24px; }
+.store-blog .dial-art { display: flex; align-items: center; justify-content: center; }
+.store-blog .dial-art img, .store-blog .face-preview img {
+  display: block;
+  border-radius: 50%;
+  background: black;
+  box-shadow: var(--shadow-lg);
+  aspect-ratio: 1;
+}
+.store-blog .dial-art img { width: 35%; }
+.store-blog .dial-art img:nth-child(2) { width: 46%; margin: 0 -8%; z-index: 1; }
+.store-blog .back-link { display: inline-block; margin-bottom: 18px; }
+.store-blog .guide-intro h1 { margin: 10px 0 20px; }
+.store-blog .guide-intro p { max-width: 76ch; }
+.store-blog .guide-intro p:last-child { font-size: 14px; margin-top: 14px; color: #48615b; }
+.store-blog section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  margin-top: 22px;
+  padding: clamp(20px, 3vw, 36px);
+  scroll-margin-top: calc(var(--header-height, 76px) + 18px);
+}
+.store-blog table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 15px; }
+.store-blog :is(th,td) { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--color-line); }
+.store-blog th { background: var(--color-surface-soft); font-size: 14px; }
+.store-blog tr:last-child td { border: none; }
+.store-blog .face-pick { display: grid; grid-template-columns: 28% 1fr; align-items: center; gap: 5%; }
+.store-blog .face-preview { background: var(--color-surface-soft); border-radius: var(--radius-md); padding: 10%; }
+.store-blog .face-preview img { width: 100%; }
+.store-blog .face-pick h2 span { font-size: 16px; color: var(--color-brand); vertical-align: middle; margin-right: 6px; }
+.store-blog .face-pick h3 { font-size: 16px; margin: 6px 0 12px; color: var(--color-brand); }
+.store-blog .guide-actions { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-top: 20px; font-size: 14px; }
+.store-blog .guide-button { display: inline-flex; background: var(--color-brand); color: white; border-radius: 32px; padding: 11px 18px; font: 700 14px/22px var(--font-body); }
+.store-blog .guide-button:hover, .store-blog .featured-guide:hover .guide-button { background: var(--color-brand-hover); text-decoration: none; }
+.store-blog .guide-faq h3 { margin: 24px 0 8px; font-size: 18px; }
+@media (max-width: 700px) {
+  .store-blog { margin: 22px auto 44px; }
+  .store-blog .featured-guide, .store-blog .face-pick { grid-template-columns: 1fr; gap: 22px; }
+  .store-blog .dial-art { grid-row: 1; max-width: 340px; margin: auto; }
+  .store-blog .face-preview { padding: 18px; }
+  .store-blog .face-preview img { width: 156px; margin: auto; }
+  .store-blog :is(th,td) { font-size: 14px; padding: 10px 6px; }
+  .store-blog tr > :last-child { display: none; }
+}
