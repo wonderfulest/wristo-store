@@ -53,12 +53,18 @@ const hiddenFaqGuideRouteSlugs = new Set([
   'mina-lcd',
 ])
 
+import { writeDeviceGuides } from './device-guides.mjs'
+let guides = []
 async function main() {
+  const measurement = process.env.VITE_WRISTO_GA_MEASUREMENT_ID || 'G-J92MYN3NVY'
+  if (!/^G-[A-Z0-9]+$/i.test(measurement)) throw Error('Invalid GA measurement ID')
+  guides = await writeDeviceGuides(distDir, siteUrl, `<script async src="https://www.googletagmanager.com/gtag/js?id=${measurement}"></script>
+<script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${measurement}')</script>`)
   const [discoveredRoutes, localizedStaticRoutes] = await Promise.all([
     discoverRoutes(),
     loadLocalizedStaticRoutes(),
   ])
-  const routes = uniqueRoutes([...staticRoutes, ...localizedStaticRoutes, ...discoveredRoutes])
+  const routes = uniqueRoutes(['/blog', '/blog/best-garmin-watch-faces-for-fenix-8', ...staticRoutes, ...localizedStaticRoutes, ...discoveredRoutes])
   const prerenderRouteList = selectPrerenderRoutes(uniqueRoutes(staticRoutes), orderedUniqueRoutes(localizedStaticRoutes), orderedUniqueRoutes(discoveredRoutes), maxPrerenderRoutes)
 
   const robots = await readFile(path.join(rootDir, 'public/robots.txt'), 'utf8')
@@ -342,7 +348,7 @@ async function prerenderRoutes(routes) {
 }
 
 async function writeSitemap(routes) {
-  const body = routes
+  const body = [...routes, ...guides.map(g => g.route)]
     .map((route) => {
       const priority = route === '/' ? '1.0' : route.startsWith('/app/') ? '0.8' : '0.7'
       const changefreq = route === '/' || route.startsWith('/app/') ? 'weekly' : 'monthly'
@@ -373,7 +379,8 @@ async function writeLlms(routes) {
     `- Top watch faces: ${siteUrl}/top`,
     `- Bundles: ${siteUrl}/bundle-products`,
     `- FAQ: ${siteUrl}/support`,
-    `- FAQ guides: ${siteUrl}/support`,
+    '## Device guides',
+    ...guides.map(g => `- [${g.title}](${siteUrl}${g.route})`),
     '',
     '## Indexed routes',
     ...routes.slice(0, 200).map((route) => `- ${siteUrl}${route}`),

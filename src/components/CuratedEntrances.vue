@@ -9,6 +9,7 @@
         <span>{{ collection.products.length }} selected faces <span aria-hidden="true">↗</span></span>
       </RouterLink>
     </div>
+    <p>Device guides · <a href="/garmin-fenix-8-watch-faces.html">Fenix 8</a> · <a href="/garmin-forerunner-970-watch-faces.html">Forerunner 970</a></p>
   </section>
 </template>
 <script setup lang="ts">

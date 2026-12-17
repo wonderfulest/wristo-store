@@ -17,11 +17,12 @@ export const useGA = (app: any) => {
     }
     ;(window as any).gtag = gtag
     gtag('js', new Date())
-    gtag('config', measurementId)
+
   } else {
     gtag = (window as any).gtag
-    gtag('config', measurementId)
   }
+
+  gtag('config', measurementId, { send_page_view: false })
 
   app.config.globalProperties.$gtag = {
     event(name: string, params: Record<string, any> = {}) {

@@ -191,9 +191,21 @@ async function sendVerification() {
   }
 }
 
+function trackWatchStep(step: string, appId?: number) {
+  try {
+    if (!(window as any).wristoPrivateSetup) {
+      ;(window as any).gtag?.('event', 'watch_activation_step', {
+        step, ...(appId ? { app_id: String(appId) } : {})
+      })
+    }
+  } catch { /* Analytics must never block activation. */ }
+}
+
 const handleContinue = async () => {
   if (loading.value) return
   if (code.value.length !== 6) {
+    codeInput.value?.focus()
+    trackWatchStep('invalid_length')
     error.value = t('code.errorLength')
     return
   }
@@ -242,6 +254,7 @@ const handleContinue = async () => {
     }
     
     // 正常流程：获取产品信息并跳转到购买页面
+    trackWatchStep('lookup')
     const purchaseData: PurchaseData = await purchaseByCode(code.value)
     if (purchaseData.emailVerificationRequired) {
       needsEmail.value = true
@@ -251,6 +264,7 @@ const handleContinue = async () => {
       success.value = t('code.successDefault')
       return
     }
+    trackWatchStep('options', purchaseData.request?.appid)
     store.setData(purchaseData)
     if (coupon.value.trim()) {
       // 将口令码保存到全局 discountCode，后续 PurchaseOptions / Checkout 统一使用
@@ -314,6 +328,8 @@ function pasteCode(event: ClipboardEvent) {
     code.value = digits
   }, () => {
     clearMessages()
+    codeInput.value?.focus()
+    trackWatchStep('invalid_length')
     error.value = t('code.errorLength')
   })
 }
@@ -328,6 +344,7 @@ const handleLearnMore = () => {
 
 // 如果 URL 中带有 _ptxn，则请求后端获取 6 位代码并自动继续
 onMounted(async () => {
+  trackWatchStep(route.query._ptxn ? 'resume' : route.query.code ? 'prefilled' : 'manual')
   const initialCode = route.query.code as string | undefined
   if (initialCode) {
     const six = (initialCode || '').toString().replace(/\D/g, '').slice(0, 6)

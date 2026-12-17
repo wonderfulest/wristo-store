@@ -52,6 +52,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/best-garmin-watch-faces-for-fenix-8", "destination": "/blog/best-garmin-watch-faces-for-fenix-8.html" },
     {
       "source": "/.well-known/apple-app-site-association",
       "destination": "/.well-known/apple-app-site-association"

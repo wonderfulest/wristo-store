@@ -91,16 +91,17 @@ router.beforeEach((to, from, next) => {
 router.afterEach((to, _from, failure) => {
   if (/\/games\/step-land\/link$/.test(to.path)) return
   if (/\/utilities\/link$/.test(to.path) && 'q' in to.query) return
-  if (!failure) trackConversion('website_visit', useUserStore().token || '')
-  console.log('page_view', to.fullPath, document.title)
-  const gtag = (window as any).gtag as undefined | ((...args: any[]) => void)
-  if (gtag) {
-    console.log('gtag event', to.fullPath, document.title)
-    gtag('event', 'page_view', {
-      page_path: to.fullPath,
-      page_title: document.title
-    })
+  if (failure || (window as any).wristoPrivateSetup) return
+  trackConversion('website_visit', useUserStore().token || '')
+  const gtag = (window as any).gtag
+  if (!gtag) return
+  const url = new URL(to.path, window.location.origin)
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid']) {
+    const value = to.query[key]
+    if (typeof value === 'string') url.searchParams.set(key, value)
   }
+  gtag('set', { page_location: url.href })
+  gtag('event', 'page_view', { page_path: to.path, page_title: document.title })
 })
 
 
