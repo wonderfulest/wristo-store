@@ -23,15 +23,14 @@ test('Header keeps Studio bundle-gated in the navigation', async () => {
   )
 })
 
-test('Resources links to guides, games and localized help on desktop and mobile', async () => {
+test('Resources hides the blog and links to games and localized help on desktop and mobile', async () => {
   const source = await readSource('../src/components/Header.vue')
   assert.equal(source.match(/t\('nav\.resources'\)/g)?.length, 2)
   assert.match(source, /command="games".*nav\.games/)
   assert.match(source, /<details class="mobile-resources">[^]*?localizedPath\('\/games'\).*nav\.games/)
   assert.equal(source.match(/nav\.games/g)?.length, 2)
-  assert.match(source, /command="guides".*nav\.watchFaceGuides/)
+  assert.doesNotMatch(source, /nav\.watchFaceGuides|\/blog|command="guides"/)
   assert.match(source, /command="help".*nav\.helpCenter/)
-  assert.match(source, /href="\/blog".*nav\.watchFaceGuides/)
   assert.match(source, /:to="faqPath".*nav\.helpCenter/)
   assert.doesNotMatch(source, /<router-link\s+v-if="canShowBundleEntries"[^>]*:to="faqPath"/)
 })

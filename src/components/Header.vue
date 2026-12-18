@@ -84,7 +84,6 @@
           </button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="guides">{{ t('nav.watchFaceGuides') }}</el-dropdown-item>
               <el-dropdown-item command="games">{{ t('nav.games') }}</el-dropdown-item>
               <el-dropdown-item command="help">{{ t('nav.helpCenter') }}</el-dropdown-item>
             </el-dropdown-menu>
@@ -334,7 +333,6 @@
                 {{ t('nav.resources') }}
                 <el-icon class="resource-arrow"><arrow-down /></el-icon>
               </summary>
-              <a href="/blog" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.watchFaceGuides') }}</a>
               <router-link :to="localizedPath('/games')" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.games') }}</router-link>
               <router-link :to="faqPath" class="mobile-nav-link" @click="closeMobileMenu">{{ t('nav.helpCenter') }}</router-link>
             </details>
@@ -433,8 +431,7 @@ const isCategoriesOpen = ref(false);
 import { selectedDevice } from '@/composables/selectedDevice'
 
 function openResource(command: string) {
-  if (command === 'guides') window.location.assign('/blog')
-  else if (command === 'games') router.push(localizedPath('/games'))
+  if (command === 'games') router.push(localizedPath('/games'))
   else if (command === 'help') router.push(faqPath.value)
 }
 
