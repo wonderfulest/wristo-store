@@ -109,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { webFacePrice } from '@/utils/watchFacePrice'
 import { ref, onBeforeMount, onBeforeUnmount, onMounted, computed } from 'vue'
 import PurchaseCard from '@/components/PurchaseCard.vue'
 import { useShopOptionsStore } from '@/store/shopOptions'
@@ -194,7 +195,7 @@ const discountInfo = computed(() => {
   const priceId = getPriceIdForCheckout.value
   if (!priceId) return null
   const info = store.discountsByPriceId?.[priceId]
-  if (!info || Number(info.originalPrice) !== Number(product.value?.price)) return null
+  if (!info || Number(info.originalPrice) !== (isBundle.value ? Number(product.value?.price) : webFacePrice(product.value?.price))) return null
   return info
 })
 
@@ -236,14 +237,14 @@ const bundleDiscount = computed(() => {
 
 const productCurrentPrice = computed(() => {
   if (isBundle.value) return 0
-  const base = Number((product.value as ProductVO)?.price) || 0
+  const base = webFacePrice((product.value as ProductVO)?.price)
   if (discountInfo.value?.valid) return Number(discountInfo.value.finalPrice)
   return base
 })
 
 const productOriginalPrice = computed(() => {
     if (isBundle.value) return 0
-    const base = Number((product.value as ProductVO)?.price) || 0
+    const base = webFacePrice((product.value as ProductVO)?.price)
     if (discountInfo.value?.valid) return Number(discountInfo.value.originalPrice)
     return base
 })
@@ -383,7 +384,7 @@ function loadPaddle() {
                             store.setOrder({
                                 referenceId: eventData.data.id || `PADDLE_${Date.now()}`,
                                 productName: isBundle.value ? (product.value as Bundle).bundleName : (product.value as ProductBaseVO).name,
-                                amount: product.value?.price,
+                                amount: isBundle.value ? product.value?.price : webFacePrice(product.value?.price),
                                 paymentSource: 'paddle',
                                 paddleOrder: eventData.data
                             })

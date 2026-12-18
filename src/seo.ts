@@ -1,3 +1,4 @@
+import { webFacePrice } from '@/utils/watchFacePrice'
 import blogPages from '@/content/blog/pages.json'
 import collections from '@/content/collections.json'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
@@ -333,7 +334,7 @@ export function faqPageSchema(items: Array<{ question: string; answer: string }>
 }
 
 function productSchema(product: ProductVO, path: string): JsonLdObject {
-  const price = typeof product.price === 'number' ? product.price.toFixed(2) : undefined
+  const price = typeof product.price === 'number' ? webFacePrice(product.price).toFixed(2) : undefined
   const image = getProductImageUrl(product)
   return {
     '@context': 'https://schema.org',

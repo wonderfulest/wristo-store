@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { webFacePrice } from '@/utils/watchFacePrice'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import type { ProductBaseVO } from '@/types'
@@ -71,7 +72,7 @@ onBeforeUnmount(() => { revision += 1 })
       <article v-for="item in items" :key="item.appId" class="designer-product-card">
         <button type="button" class="designer-product-open" @click="openProduct(item)">
           <img :src="getProductImageUrl(item)" :alt="item.name" loading="lazy" />
-          <span class="designer-product-copy"><strong>{{ item.name }}</strong><span v-if="typeof item.price === 'number' && Number.isFinite(item.price)">${{ item.price.toFixed(2) }}</span></span>
+          <span class="designer-product-copy"><strong>{{ item.name }}</strong><span v-if="typeof item.price === 'number' && Number.isFinite(item.price)">${{ webFacePrice(item.price).toFixed(2) }}</span></span>
         </button>
       </article>
     </div>

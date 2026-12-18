@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { webFacePrice } from '@/utils/watchFacePrice'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { onMounted, onBeforeUnmount, ref, computed, nextTick, watch } from 'vue'
@@ -212,7 +213,7 @@ const getDiscountInfoByPriceId = (priceId: string) => {
   const info = store.discountsByPriceId?.[priceId]
   const item = bundles.value.find(b => getPriceIdForBundle(b) === priceId)
     || (getPriceIdForProduct(product.value) === priceId ? product.value : null)
-  if (!info || !item || Number(info.originalPrice) !== Number(item.price)) return null
+  if (!info || !item || Number(info.originalPrice) !== (item === product.value ? webFacePrice(item.price) : Number(item.price))) return null
   return info
 }
 
@@ -260,12 +261,12 @@ const buyProductText = computed(() => {
 // 价格计算 - 产品
 const productOriginalPrice = computed(() => {
   if (!product.value) return 0
-  return parseFloat(String(product.value.price))
+  return webFacePrice(product.value.price)
 })
 
 const productCurrentPrice = computed(() => {
   if (!product.value) return 0
-  const base = parseFloat(String(product.value.price))
+  const base = webFacePrice(product.value.price)
   const priceId = getPriceIdForProduct(product.value)
   const discountInfo = getDiscountInfoByPriceId(priceId)
   if (discountInfo?.valid) return Number(discountInfo.finalPrice)
@@ -289,7 +290,7 @@ const getBundleOriginalPrice = (bundleItem: Bundle) => {
   // 如果没有折扣 和 appTotalPrice，返回bundle里所有产品的价格总和
   let bundlePrice = 0
   for (const product of bundleItem.products) {
-    bundlePrice += parseFloat(String(product.price))
+    bundlePrice += webFacePrice(product.price)
   }
   return bundlePrice
 }
@@ -448,7 +449,7 @@ const runDiscountChecks = () => {
   const shouldCheckByQueryPriceId = !!priceIdFromQuery.value
   const productMatchesQuery = !shouldCheckByQueryPriceId || priceIdFromQuery.value === productPriceId
   if (productPriceId && productMatchesQuery) {
-    requests.push({ priceId: productPriceId, discountCode: discountCodeFromQuery.value, basePrice: parseFloat(String(product.value?.price || 0)) })
+    requests.push({ priceId: productPriceId, discountCode: discountCodeFromQuery.value, basePrice: webFacePrice(product.value?.price) })
   }
   for (const b of bundles.value) {
     const pid = getPriceIdForBundle(b)

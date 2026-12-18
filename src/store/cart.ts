@@ -1,3 +1,4 @@
+import { webFacePrice } from '@/utils/watchFacePrice'
 import { defineStore } from 'pinia'
 import type { ProductBaseVO, ProductVO } from '@/types/product'
 import { getProductImageUrl } from '@/utils/productImage'
@@ -22,7 +23,7 @@ interface State {
 const toCartItem = (product: CartProduct): CartItem => ({
   appId: product.appId,
   name: product.name,
-  price: product.price ?? 0,
+  price: webFacePrice(product.price),
   imageUrl: getProductImageUrl(product),
   garminStoreUrl: product.garminStoreUrl,
   designId: product.designId,

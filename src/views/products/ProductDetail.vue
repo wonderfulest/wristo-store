@@ -220,6 +220,7 @@
 </template>
 
 <script setup lang="ts">
+import { webFacePrice } from '@/utils/watchFacePrice'
 import { recordDownloadClick } from '@/api/download-clicks'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
@@ -306,7 +307,7 @@ const mobileActionState = computed(() => resolveMobileProductActionState({
 const productPriceLabel = computed(() =>
   product.value?.price == null ? '' : product.value.price === 0
     ? t('product.badge.free')
-    : `$${product.value?.price?.toFixed(2) ?? '0.00'}`,
+    : `$${webFacePrice(product.value.price).toFixed(2)}`,
 )
 const mobilePriceLabel = computed(() =>
   hasPremiumAccess.value

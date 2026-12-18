@@ -38,7 +38,7 @@
                 <div class="product-info">
                   <div class="product-name">{{ localized(product).name }}</div>
                   <div v-if="!hasBundleEntitlement" class="product-footer">
-                    <div class="product-price">${{ product.price.toFixed(2) }}</div>
+                    <div class="product-price">${{ webFacePrice(product.price).toFixed(2) }}</div>
                     <button
                       v-if="isCartEnabled"
                       class="cart-toggle"
@@ -62,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import { webFacePrice } from '@/utils/watchFacePrice'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { Icon } from '@iconify/vue';

@@ -53,7 +53,7 @@
         <div class="product-name">{{ localized(product || {}).name }}</div>
       </div>
       <div v-if="product?.appId" class="face-tools">
-        <span v-if="canBuyNow">${{ Number(product.price).toFixed(2) }}</span>
+        <span v-if="canBuyNow">${{ webFacePrice(product.price).toFixed(2) }}</span>
         <span v-if="showcase && product.price === 0">{{ t('product.badge.free') }}</span>
         <SaveFace v-if="!showcase" :product="product" />
         <button
@@ -95,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import { webFacePrice } from '@/utils/watchFacePrice'
 import SaveFace from './SaveFace.vue'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
