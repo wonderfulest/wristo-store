@@ -86,3 +86,20 @@ test('long product snippets preserve whole English words and unspaced text', asy
     assert.ok(html.includes('og:description" content="' + expected + '"'))
   }
 })
+
+test('English editorial is visible in first HTML and ignored after image or locale changes', async () => {
+  const face = {...product, garminImageUrl:'https://cdn.wristo.io/42.png'}
+  const row = { id:42, name:face.name, image:face.garminImageUrl, title:'Ice & Fire guide', description:'Ice and Fire preview', body:'Light <dark> & details' }
+  const render = (path, copy) => productPreview(new Request('https://www.wristo.io'+path), async url => {
+    if (String(url).endsWith('/app.html')) return new Response(shell)
+    if (String(url).endsWith('/face-copy/42.json')) return Response.json({42:copy})
+    return Response.json({data:face})
+  }).then(res=>res.text())
+  const page = await render('/app/42',row)
+  assert.ok(page.includes('<title>Ice &amp; Fire guide</title>'))
+  assert.ok(page.includes('<p>Light &lt;dark&gt; &amp; details</p>'))
+  assert.ok(page.includes('"description":"Ice and Fire preview"'))
+  for (const html of [await render('/app/42',{...row,image:'old'}),await render('/de/app/42',row)]) {
+    assert.ok(!html.includes('Ice and Fire preview'))
+  }
+})

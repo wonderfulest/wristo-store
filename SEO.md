@@ -27,3 +27,7 @@ For optional prerendering, the default snapshot budget is 80 pages, including co
 - Use the verified Search Console property to submit the sitemap and inspect representative URLs. Search Console ownership and submissions are separate from this code change.
 - Record indexed-page counts, search impressions/clicks, source/referrer traffic and the existing visit → Studio → design → download conversion funnel. Compare periods using the same definitions; do not infer an AI recommendation from a direct visit.
 - Check real crawler responses and CDN/firewall logs after release. Public robots access is allowed, but this alone does not prove a crawler can reach the CDN.
+
+## English face copy
+
+The SEO build reads WRISTO_SEO_COPY or ../generated/seo-dual/wristo.json and splits matching catalog entries into 100 static JSON files. Set the variable explicitly for builds that require the snapshot. A checkout without the default file retains the existing product summaries. The renderer checks the name and image URL against the product before displaying copy. Run SEO_SNAPSHOT_DIR=../generated/seo-dual node scripts/check-editorial.mjs after building to replay the saved public cards through the middleware. This is a local replay, not a live endpoint check.
