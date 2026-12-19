@@ -1,4 +1,4 @@
-import { productPreview } from './scripts/product-preview.ts'
+import { productPreview } from './scripts/product-preview'
 import { geolocation, next } from '@vercel/functions'
 
 export default async function middleware(request: Request) {

@@ -1,6 +1,6 @@
-import { webFacePrice } from '../src/utils/watchFacePrice.ts'
-import { productCard } from '../src/utils/productCard.ts'
-import { localizeProduct } from '../src/utils/productLocalization.ts'
+import { webFacePrice } from '../src/utils/watchFacePrice'
+import { productCard } from '../src/utils/productCard'
+import { localizeProduct } from '../src/utils/productLocalization'
 
 const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
   .replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;')
