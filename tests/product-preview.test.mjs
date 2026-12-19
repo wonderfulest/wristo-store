@@ -52,3 +52,16 @@ test('bad IDs, private products, unrelated routes and outages fall through', asy
   assert.equal(await productPreview(new Request('https://www.wristo.io/app/42'), async () => { throw Error() }), undefined)
   assert.equal((await preview(product, '/app/42', 'HEAD')).body, null)
 })
+
+test('neutral fallback gets a single canonical and safe product data', async () => {
+  const neutral = shell.replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g, '')
+  const response = await productPreview(new Request('https://www.wristo.io/app/42?utm_source=garminface'),
+    async url => String(url).endsWith('/app.html') ? new Response(neutral)
+      : Response.json({ data: { ...product, name: 'Ice </script>', price: 1 } }))
+  const html = await response.text()
+  assert.equal(html.match(/rel="canonical"/g).length, 1)
+  const schema = JSON.parse(html.match(/data-seo-jsonld="true">(.+?)<\/script>/)[1])
+  assert.equal(schema.url, 'https://www.wristo.io/app/42')
+  assert.equal(schema.offers.price, '1.99')
+  assert.equal(schema.name, 'Ice </script>')
+})

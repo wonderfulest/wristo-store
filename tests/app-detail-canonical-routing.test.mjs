@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import test from 'node:test'
 
 const readSource = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -18,24 +18,17 @@ test('app detail is canonical and legacy product URLs redirect permanently', asy
   assert.match(prerender, /const route = `\/app\/\$\{encodeURIComponent\(String\(appId\)\)\}`/)
 
   const redirects = JSON.parse(vercel).redirects
-  assert.deepEqual(redirects.slice(0, 2), [
+  assert.deepEqual(redirects.filter(rule => rule.source.endsWith('/product/:id')), [
     { source: '/product/:id', destination: '/app/:id', permanent: true },
     { source: '/:lang/product/:id', destination: '/:lang/app/:id', permanent: true },
   ])
 })
 
 test('storefront navigation emits app detail URLs instead of legacy product URLs', async () => {
-  const sources = await Promise.all([
-    'src/components/ProductCard.vue',
-    'src/components/storefront/SimilarProductsFeed.vue',
-    'src/views/home/HomeLegacy.vue',
-    'src/views/products/BundleDetail.vue',
-    'src/views/products/Categories.vue',
-    'src/views/user-center/CartList.vue',
-    'src/views/user-center/PurchaseRecords.vue',
-  ].map(readSource))
-
-  for (const source of sources) {
-    assert.doesNotMatch(source, /\/product\/\$\{/)
-  }
+  const files = await readdir(new URL('../src/', import.meta.url), { recursive: true })
+  const views = files.filter(file => file.endsWith('.vue'))
+  assert(views.includes('components/ProductCard.vue'))
+  await Promise.all(views.map(async file => {
+    assert.doesNotMatch(await readSource('src/' + file), /\/product\/\$\{/, file)
+  }))
 })

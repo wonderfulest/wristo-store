@@ -514,7 +514,7 @@ main().catch((error) => {
 // Keep the editorial content readable before the shared Vue layout mounts.
 async function writeBlogPages() {
   const source = path.join(rootDir, 'src/content/blog')
-  const shell = await readFile(path.join(distDir, 'app.html'), 'utf8')
+  const shell = await readFile(path.join(distDir, 'index.html'), 'utf8')
   const pages = blogPages
   await mkdir(path.join(distDir, 'blog'), { recursive: true })
   await Promise.all(pages.map(async page => {
