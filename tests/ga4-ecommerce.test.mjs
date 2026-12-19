@@ -83,25 +83,31 @@ test('fully discounted purchase records zero revenue rather than falling back to
   e.data.totals = {total:0,tax:0}; e.data.items[0].totals = {total:0,tax:0}
   await h.track(e); assert.equal(h.calls[0][2].value,0); assert.equal(h.calls[0][2].items[0].price,0)
 })
-test('both Paddle initialization paths await analytics before business callbacks', async () => {
-  for (const path of ['utils/paddle.ts','views/StudioMembership.vue']) {
-    const source = readFileSync(new URL(`../src/${path}`, import.meta.url),'utf8')
-    const callback = source.match(/eventCallback: async \(event: any\) => \{[\s\S]*?\n    \}/)?.[0]
-    if (path === 'utils/paddle.ts') {
-      assert.match(source, /await trackPaddleEvent\(event\)/)
-      assert.match(source, /eventCallback: trackedCallback/)
-      continue
-    }
-    assert.ok(callback, path)
-    let release; const sequence = []
-    const context = vm.createContext({ trackPaddleEvent: () => new Promise(r => {release=r}),
-      eventCallback: e => sequence.push(e.name), handlePaddleEvent: e => sequence.push(e.name) })
-    const expression = callback.replace('eventCallback: ', '')
-    const js = ts.transpileModule(`const callback = ${expression}; globalThis.callback = callback`, {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
-    vm.runInContext(js,context)
-    const pending = context.callback(fixture()); assert.equal(sequence.length,0)
-    release(); await pending; assert.deepEqual(sequence,['checkout.completed'])
+test('all checkout flows rebind the shared handler before opening', () => {
+  for (const path of ['views/StudioMembership.vue', 'views/shop/Checkout.vue', 'views/shop/CheckoutSubscription.vue', 'composables/useCartCheckout.ts']) {
+    const source = readFileSync(new URL('../src/' + path, import.meta.url), 'utf8')
+    const bind = source.lastIndexOf('initializePaddle(')
+    assert.ok(bind > source.indexOf('await requireCheckoutAdmission()') && bind < source.indexOf('Paddle.Checkout.open('), path)
   }
+})
+
+test('slow analytics cannot reorder close before completion or process the same payment twice', async () => {
+  const source = readFileSync(new URL('../src/utils/paddle.ts', import.meta.url), 'utf8')
+    .replace("import { trackPaddleEvent } from './paddleAnalytics'", '')
+    .replaceAll('import.meta.env.VITE_WRISTO_PADDLE_CLIENT_TOKEN', "'fixture'")
+    .replaceAll('import.meta.env.VITE_WRISTO_PADDLE_ENVIRONMENT', "'sandbox'")
+  let release, notify
+  const events = []
+  const context = { exports:{}, trackPaddleEvent: event => event.name === 'checkout.completed'
+    ? new Promise(resolve => { release = resolve }) : Promise.reject(Error('analytics offline')) }
+  vm.runInNewContext(ts.transpile(source, {module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}), context)
+  context.exports.initializePaddle({Initialized:true,Update(options){notify = options.eventCallback}}, event => events.push(event.name))
+  const pending = [notify(fixture()),notify(fixture('checkout.closed')),notify(fixture())]
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(events, [])
+  release()
+  await Promise.all(pending)
+  assert.deepEqual(events, ['checkout.completed','checkout.closed'])
 })
 
 test('production purchase sends Ads conversion with dynamic revenue and deduplicates', async () => {

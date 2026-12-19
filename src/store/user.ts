@@ -9,12 +9,13 @@ export const useUserStore = defineStore('user', {
   }),
   actions: {
     async logout() {
+      const token = this.token
       try {
         await logoutApi()
-      } catch (e) {
-        // 可选：错误处理
-        console.error('logout error', e)
+      } catch {
+        // Local logout also works when the session has expired.
       }
+      if (token !== this.token) return
       this.token = ''
       this.userInfo = null
       // 路由跳转请在组件中处理
@@ -28,18 +29,20 @@ export const useUserStore = defineStore('user', {
       }
     },
     async getUserInfo() {
+      const token = this.token
       try {
         const userInfo = await getUserInfoApi()
+        if (token !== this.token) return null
         this.userInfo = userInfo
         return userInfo
-      } catch (e) {
-        console.error('获取用户信息失败', e)
+      } catch {
         return null
       }
     },
     async updateUserInfo(payload: { username: string, nickname: string, avatar: string }) {
+      const token = this.token
       const res: boolean = await updateUserInfoApi(payload)
-      // 更新成功后重新获取用户信息
+      if (!res || token !== this.token) return false
       await this.getUserInfo()
       return res
     }

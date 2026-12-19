@@ -68,12 +68,14 @@ instance.interceptors.response.use(
     const isPublicApi = reqUrl.includes('/public/')
     const status = error.response?.status
     if (status === 401 || status === 403) {
-      if (isPublicApi) {
+      if (isPublicApi || status === 403) {
         // 对公开接口不做登录重定向，仅提示错误
         const msg = localizeApiMessage(error.response?.data?.msg, 'Permission denied')
         ElMessage.error(msg)
       } else {
         const userStore = useUserStore()
+        const sent = error.config?.headers?.Authorization
+        if (sent !== (userStore.token ? `Bearer ${userStore.token}` : undefined)) return Promise.reject(error)
         userStore.token = ''
         userStore.userInfo = null
         ElMessage.error('登录已过期，请重新登录')

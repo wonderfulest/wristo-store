@@ -154,7 +154,7 @@ import { hasPremiumEntitlement } from '@/utils/entitlements'
 import type { CheckPurchaseRequest, CheckPurchaseResponse, PurchaseCallbackRequest, PurchaseSuccessResponseVO } from '@/types/purchase-check'
 import { checkPurchase } from '@/api/pay'
 import { PurchaseOrigin } from '@/constant/purchaseOrigin'
-import { initializePaddle } from '@/utils/paddle'
+import { initializePaddle, loadPaddle } from '@/utils/paddle'
 import { useI18n } from '@/i18n'
 import { activationFeedback } from '@/utils/activationFeedback'
 import { addLocaleToPath } from '@/store/locale'
@@ -284,91 +284,76 @@ onMounted(() => {
         isEmailConfirmed.value = true
         showConfirmEmail.value = false
     }
-    loadPaddle()
 })
 
-function loadPaddle() {
-    if (typeof window !== "undefined" && !window.Paddle) {
-        const script = document.createElement("script")
-        script.src = "https://cdn.paddle.com/paddle/v2/paddle.js"
-        script.async = true
-        script.onload = () => {
-            initializePaddle(
-                window.Paddle,
-                async function(data: any) {
-                    if (data.name === 'checkout.completed') {
-                        const eventData = data as PaddleCheckoutCompletedEvent;
-                        
-                        loading.value = false
-                        
-                        // Sync to backend
-                        const orderData: PurchaseCallbackRequest = {
-                            transaction_id: eventData.data.transaction_id,
-                        }
-                        
-                        try {
-                            const purchaseResponse: PurchaseSuccessResponseVO = await purchaseCallback(orderData)
-                      
-                            // Save order info to store
-                            store.setOrder({
-                                referenceId: purchaseResponse?.txnId || eventData.data.id || `PADDLE_${Date.now()}`,
-                                productName: purchaseResponse?.productName || subscription.value.name,
-                                amount: purchaseResponse?.grandTotal ? parseFloat(purchaseResponse?.grandTotal) : subscription.value.discountPrice || subscription.value.originalPrice,
-                                paymentSource: 'paddle',
-                                currencyCode: purchaseResponse?.currencyCode || 'USD',
-                                paddleOrder: eventData.data
-                            })
-                            
-                            // Force redirect to success page, override Paddle default
-                            setTimeout(() => {
-                                window.location.href = '/payment/success'
-                            }, 1000)
-                        } catch (error) {
-                            console.warn('Payment completed but purchase sync failed')
-                            store.setOrder({
-                                referenceId: eventData.data.id || `PADDLE_${Date.now()}`,
-                                productName: subscription.value.name,
-                                amount: subscription.value.discountPrice || subscription.value.originalPrice,
-                                paymentSource: 'paddle',
-                                currencyCode: 'USD',
-                                paddleOrder: eventData.data
-                            })
-                            setTimeout(() => {
-                                window.location.href = '/payment/success'
-                            }, 1000)
-                        }
-                    }
-                    if (data.name === 'checkout.closed') {
-                        loading.value = false
-                    }
-                    if (data.name === 'checkout.error') {
-                        loading.value = false
-                        ElMessageBox.alert('Payment failed. Please try again.', 'Error')
-                    }
-                    if (data.name === 'checkout.items.updated') {
-                        const items = data.data.items || [];
-                        const hasInvalidQuantity = items.some((item: any) => item.quantity > maxQuantity.value);
+const handlePaddleEvent = async (data: any) => {
+    if (data.name === 'checkout.completed') {
+        const eventData = data as PaddleCheckoutCompletedEvent;
 
-                        if (hasInvalidQuantity) {
-                            if (window.Paddle && window.Paddle.Checkout) {
-                                // Since we can't directly update the open checkout window,
-                                // we will close it and reopen with the correct quantity.
-                                window.Paddle.Checkout.close();
+        loading.value = false
 
-                                // Notify user that quantity has been reset
-                                ElMessageBox.alert('You can only purchase one item at a time. The quantity will be reset to 1.', 'Quantity Limit')
-                                  .finally(() => {
-                                      // Reopen checkout window with default quantity 1
-                                      handlePayment(true);
-                                  });
-                            }
-                        }
-                    }
-                }
-            )
+        // Sync to backend
+        const orderData: PurchaseCallbackRequest = {
+            transaction_id: eventData.data.transaction_id,
         }
-        document.body.appendChild(script)
-    } else {
+
+        try {
+            const purchaseResponse: PurchaseSuccessResponseVO = await purchaseCallback(orderData)
+
+            // Save order info to store
+            store.setOrder({
+                referenceId: purchaseResponse?.txnId || eventData.data.id || `PADDLE_${Date.now()}`,
+                productName: purchaseResponse?.productName || subscription.value.name,
+                amount: purchaseResponse?.grandTotal ? parseFloat(purchaseResponse?.grandTotal) : subscription.value.discountPrice || subscription.value.originalPrice,
+                paymentSource: 'paddle',
+                currencyCode: purchaseResponse?.currencyCode || 'USD',
+                paddleOrder: eventData.data
+            })
+
+            // Force redirect to success page, override Paddle default
+            setTimeout(() => {
+                window.location.href = '/payment/success'
+            }, 1000)
+        } catch (error) {
+            console.warn('Payment completed but purchase sync failed')
+            store.setOrder({
+                referenceId: eventData.data.id || `PADDLE_${Date.now()}`,
+                productName: subscription.value.name,
+                amount: subscription.value.discountPrice || subscription.value.originalPrice,
+                paymentSource: 'paddle',
+                currencyCode: 'USD',
+                paddleOrder: eventData.data
+            })
+            setTimeout(() => {
+                window.location.href = '/payment/success'
+            }, 1000)
+        }
+    }
+    if (data.name === 'checkout.closed') {
+        loading.value = false
+    }
+    if (data.name === 'checkout.error') {
+        loading.value = false
+        ElMessageBox.alert('Payment failed. Please try again.', 'Error')
+    }
+    if (data.name === 'checkout.items.updated') {
+        const items = data.data.items || [];
+        const hasInvalidQuantity = items.some((item: any) => item.quantity > maxQuantity.value);
+
+        if (hasInvalidQuantity) {
+            if (window.Paddle && window.Paddle.Checkout) {
+                // Since we can't directly update the open checkout window,
+                // we will close it and reopen with the correct quantity.
+                window.Paddle.Checkout.close();
+
+                // Notify user that quantity has been reset
+                ElMessageBox.alert('You can only purchase one item at a time. The quantity will be reset to 1.', 'Quantity Limit')
+                  .finally(() => {
+                      // Reopen checkout window with default quantity 1
+                      handlePayment(true);
+                  });
+            }
+        }
     }
 }
 
@@ -435,6 +420,7 @@ const openSubscriptionCheckout = async (isRetry: boolean) => {
     
     emailError.value = ''
     
+    await loadPaddle()
     if (typeof window !== "undefined" && window.Paddle) {
         try {
             await requirePremiumPurchaseEligibility()
@@ -444,6 +430,7 @@ const openSubscriptionCheckout = async (isRetry: boolean) => {
             return
         }
         if (disposed || accountEmail.value !== checkPurchaseRequest.email) return
+        initializePaddle(window.Paddle, handlePaddleEvent)
         window.Paddle.Checkout.open({
             settings: {
                 displayMode: 'overlay',

@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { requireCheckoutAdmission, createCartCheckout, purchaseCallback } from '@/api/purchase'
 import type { CartCheckoutItemRequest } from '@/api/purchase'
-import { initializePaddle } from '@/utils/paddle'
+import { initializePaddle, loadPaddle } from '@/utils/paddle'
 import { useLocaleStore } from '@/store/locale'
 import { translate } from '@/i18n'
 
@@ -12,7 +12,6 @@ declare global {
   }
 }
 
-let paddleScriptPromise: Promise<void> | null = null
 let activeCheckout:
   | {
       transactionId: string
@@ -45,52 +44,6 @@ const buildCheckoutSettings = (options: CartCheckoutOptions) => {
     ...(options.frameInitialHeight ? { frameInitialHeight: options.frameInitialHeight } : {}),
     ...(options.frameStyle ? { frameStyle: options.frameStyle } : {}),
   }
-}
-
-const loadPaddle = () => {
-  if (typeof window === 'undefined') return Promise.reject(new Error('Window is not available'))
-  if (window.Paddle) return Promise.resolve()
-  if (paddleScriptPromise) return paddleScriptPromise
-
-  paddleScriptPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js'
-    script.async = true
-    script.onload = () => {
-      try {
-        initializePaddle(
-          window.Paddle,
-          async (data: any) => {
-            const currentCheckout = activeCheckout
-            if (!currentCheckout) return
-            if (data.name === 'checkout.completed') {
-              try {
-                await purchaseCallback({ transaction_id: currentCheckout.transactionId })
-              } catch (error) {
-                console.warn('Payment completed but purchase sync failed')
-              } finally {
-                currentCheckout.onSuccess?.()
-                window.location.href = '/payment/success'
-                currentCheckout.setLoading(false)
-                activeCheckout = null
-              }
-            }
-            if (data.name === 'checkout.closed' || data.name === 'checkout.error') {
-              currentCheckout.setLoading(false)
-              activeCheckout = null
-            }
-          }
-        )
-        resolve()
-      } catch (error) {
-        reject(error)
-      }
-    }
-    script.onerror = () => reject(new Error('Paddle failed to load'))
-    document.body.appendChild(script)
-  })
-
-  return paddleScriptPromise
 }
 
 export function useCartCheckout() {
@@ -149,6 +102,28 @@ export function useCartCheckout() {
         loading.value = false
         return
       }
+      const current = activeCheckout
+      if (!current || current.transactionId !== checkoutData.transactionId) return
+      initializePaddle(window.Paddle, async event => {
+        if (activeCheckout !== current) return
+        const transaction = event.data?.transaction_id || event.data?.transactionId
+        if (transaction && transaction !== current.transactionId) return
+        if (event.name === 'checkout.completed') {
+          try {
+            await purchaseCallback({ transaction_id: current.transactionId })
+          } catch {
+            console.warn('Payment completed but purchase sync failed')
+          }
+          if (activeCheckout !== current) return
+          activeCheckout = null
+          current.setLoading(false)
+          current.onSuccess?.()
+          window.location.href = '/payment/success'
+        } else if (event.name === 'checkout.closed' || event.name === 'checkout.error') {
+          current.setLoading(false)
+          activeCheckout = null
+        }
+      })
       window.Paddle.Checkout.open(checkoutOptions)
     } catch (error: any) {
       console.error('Cart checkout failed')

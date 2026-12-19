@@ -94,7 +94,7 @@
           <el-button
             class="plan-action"
             :type="isSelectedPlan(plan) ? 'primary' : 'default'"
-            :disabled="isPlanActionDisabled(plan)"
+            :disabled="loadingPlanCode !== null || isPlanActionDisabled(plan)"
             :loading="loadingPlanCode === plan.code"
             @click.stop="handleCheckout(plan)"
           >
@@ -138,8 +138,8 @@
 </template>
 
 <script setup lang="ts">
-import { trackPaddleEvent } from '@/utils/paddleAnalytics'
-import { computed, onMounted, ref } from 'vue'
+import { getPaddleClientToken, initializePaddle, loadPaddle } from '@/utils/paddle'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -156,10 +156,10 @@ const userStore = useUserStore()
 const { locale, t } = useI18n()
 const plansSectionRef = ref<HTMLElement | null>(null)
 const backendPlans = ref<StudioMembershipPlan[]>([])
+let disposed = false
+onUnmounted(() => { disposed = true })
 const loadingPlanCode = ref<string | null>(null)
 const selectedPlanCode = ref<string | null>(null)
-let paddleReadyPromise: Promise<void> | null = null
-let paddleInitialized = false
 
 interface PlanCard {
   code: string
@@ -428,7 +428,7 @@ const isPlanActionDisabled = (plan: PlanCard) => {
 }
 
 const selectPlan = (plan: PlanCard) => {
-  if (isPlanActionDisabled(plan)) return
+  if (disposed || loadingPlanCode.value !== null || isPlanActionDisabled(plan)) return
   selectedPlanCode.value = plan.code
 }
 
@@ -484,8 +484,6 @@ const formatPrice = (plan: StudioMembershipPlan) => {
   return formatRecurringPrice(amount, plan.currencyCode, getRecurringPeriodKey(String(plan.level)))
 }
 
-const getPaddleClientToken = () => normalizeText(import.meta.env.VITE_WRISTO_PADDLE_CLIENT_TOKEN)
-const getPaddleEnvironment = () => normalizeText(import.meta.env.VITE_WRISTO_PADDLE_ENVIRONMENT)
 
 const loadPlans = async () => {
   const response = await membershipApi.getStudioPlans()
@@ -496,53 +494,6 @@ const redirectToStudioAfterCheckout = () => {
   const studioUrl = new URL('/pricing', getStudioUrl())
   studioUrl.searchParams.set('checkout', 'success')
   openStudioUrl(studioUrl.toString(), '_self')
-}
-
-const loadPaddle = () => {
-  if (paddleReadyPromise) return paddleReadyPromise
-
-  paddleReadyPromise = new Promise<void>((resolve, reject) => {
-    const token = getPaddleClientToken()
-    if (!token) {
-      reject(new Error('Paddle client token is missing'))
-      return
-    }
-
-    const win = window as any
-    if (win.Paddle) {
-      initializePaddle(win, token)
-      resolve()
-      return
-    }
-
-    const script = document.createElement('script')
-    script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js'
-    script.async = true
-    script.onload = () => {
-      initializePaddle(win, token)
-      resolve()
-    }
-    script.onerror = () => reject(new Error('Paddle failed to load'))
-    document.body.appendChild(script)
-  })
-
-  return paddleReadyPromise
-}
-
-const initializePaddle = (win: any, token: string) => {
-  if (paddleInitialized) return
-  const environment = getPaddleEnvironment()
-  if (environment && win.Paddle?.Environment?.set) {
-    win.Paddle.Environment.set(environment)
-  }
-  win.Paddle.Initialize({
-    token,
-    eventCallback: async (event: any) => {
-      await trackPaddleEvent(event)
-      return handlePaddleEvent(event)
-    },
-  })
-  paddleInitialized = true
 }
 
 const handlePaddleEvent = async (event: any) => {
@@ -568,7 +519,7 @@ const handlePaddleEvent = async (event: any) => {
 }
 
 const handleCheckout = async (plan: (typeof plans.value)[number]) => {
-  if (isPlanActionDisabled(plan)) {
+  if (disposed || loadingPlanCode.value !== null || isPlanActionDisabled(plan)) {
     if (hasActivePaidMembership.value && plan.code !== 'free' && plan.code !== currentLevel.value) {
       ElMessage.info(t('membership.alreadySubscribed'))
     }
@@ -587,6 +538,8 @@ const handleCheckout = async (plan: (typeof plans.value)[number]) => {
     ElMessage.warning(t('membership.emailRequired'))
     return
   }
+  const owner = userStore.token
+  const email = userStore.userInfo.email
   loadingPlanCode.value = plan.code
   try {
     await loadPaddle()
@@ -600,7 +553,15 @@ const handleCheckout = async (plan: (typeof plans.value)[number]) => {
       loadingPlanCode.value = null
       return
     }
-    win.Paddle.Checkout.open({
+    if (disposed || owner !== userStore.token || email !== userStore.userInfo?.email) {
+      loadingPlanCode.value = null
+      return
+    }
+    initializePaddle(win.Paddle, event => {
+      if (!disposed && owner === userStore.token) return handlePaddleEvent(event)
+      loadingPlanCode.value = null
+    })
+    await win.Paddle.Checkout.open({
       settings: {
         displayMode: 'overlay',
       },

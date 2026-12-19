@@ -127,7 +127,7 @@ import { useUserStore } from '@/store/user'
 import { requirePremiumPurchaseEligibility } from '@/api/subscription'
 import { hasPremiumEntitlement } from '@/utils/entitlements'
 import { getProductImageUrl } from '@/utils/productImage'
-import { initializePaddle } from '@/utils/paddle'
+import { initializePaddle, loadPaddle } from '@/utils/paddle'
 import { getBundleById } from '@/api/bundle'
 import { loadFreshBundleQuote } from '@/utils/bundlePricing'
 import { useI18n } from '@/i18n'
@@ -155,7 +155,6 @@ const loading = ref(false)
 const emailError = ref('')
 const maxQuantity = ref(1)
 const userSelectedQuantity = ref(1);
-let paddleScriptPromise: Promise<void> | null = null
 const receipt = ref<InstanceType<typeof CheckoutEmailConfirmation>>()
 const checkoutOpening = ref(false)
 
@@ -336,114 +335,77 @@ onBeforeUnmount(() => {
     }
 })
 
-function loadPaddle() {
-    if (typeof window === "undefined") {
-        return Promise.reject(new Error('Window is not available'))
-    }
-    if (window.Paddle) {
-        return Promise.resolve()
-    }
-    if (paddleScriptPromise) {
-        return paddleScriptPromise
-    }
-
-    paddleScriptPromise = new Promise((resolve, reject) => {
-        const script = document.createElement("script")
-        script.src = "https://cdn.paddle.com/paddle/v2/paddle.js"
-        script.async = true
-        script.onload = () => {
-            try {
-                initializePaddle(
-                window.Paddle,
-                async function(data: any) {
-                    if (data.name === 'checkout.completed') {
-                        const eventData = data as PaddleCheckoutCompletedEvent;
-                        loading.value = false
-                        try {
-                            if (isBundleTokenFlow.value) {
-                                const orderData: PurchaseCallbackRequest = {
-                                    transaction_id: eventData.data.transaction_id,
-                                }
-                                await purchaseCallback(orderData)
-                                const bundleId = (product.value as Bundle).bundleId
-                                const purchaseRecord: PurchaseRecordVO | null = await checkBundleByEmail({ email: email.value, bundleId })
-                                if (purchaseRecord) {
-                                    store.setPurchaseInfo(purchaseRecord)
-                                }
-                                setTimeout(() => {
-                                    window.location.href = '/auto-unlock'
-                                }, 600)
-                                return
-                            }
-
-                            // // 同步到后端
-                            // const orderData: PurchaseCallbackRequest = {
-                            //     transaction_id: eventData.data.transaction_id,
-                            // }
-                            // const res = await purchaseCallback(orderData) 
-
-                            // Save order info to store
-                            store.setOrder({
-                                referenceId: eventData.data.id || `PADDLE_${Date.now()}`,
-                                productName: isBundle.value ? (product.value as Bundle).bundleName : (product.value as ProductBaseVO).name,
-                                amount: isBundle.value ? product.value?.price : webFacePrice(product.value?.price),
-                                paymentSource: 'paddle',
-                                paddleOrder: eventData.data
-                            })
-                            
-                            // Force redirect to success page, override Paddle default
-                            setTimeout(() => {
-                                window.location.href = '/payment/success'
-                            }, 1000)
-                        } catch (error) {
-                            console.warn('Payment completed but purchase sync failed')
-                            setTimeout(() => {
-                                window.location.href = '/payment/success'
-                            }, 1000)
-                        }
-                    }
-                    if (data.name === 'checkout.closed') {
-                        loading.value = false
-                    }
-                    if (data.name === 'checkout.error') {
-                        loading.value = false
-                        ElMessageBox.alert(t('checkout.paymentFailed'), t('checkout.errorTitle'))
-                    }
-                    if (data.name === 'checkout.updated') {
-                        loading.value = false
-                    }
-                    if (data.name === 'checkout.items.updated') {
-                        loading.value = false
-                        const items = data.data.items || [];
-                        const hasInvalidQuantity = items.some((item: any) => item.quantity > maxQuantity.value);
-
-                        if (hasInvalidQuantity) {
-                            if (window.Paddle && window.Paddle.Checkout) {
-                                // Since we can't directly update the open checkout window,
-                                // we will close it and reopen with the correct quantity.
-                                window.Paddle.Checkout.close();
-
-                                // Notify user that quantity has been reset
-                                ElMessageBox.alert(t('checkout.quantityReset'), t('checkout.quantityLimitTitle'))
-                                  .finally(() => {
-                                      // Reopen checkout window with default quantity 1
-                                      handlePayment(true);
-                                  });
-                            }
-                        }
-                    }
+const handlePaddleEvent = async (data: any) => {
+    if (data.name === 'checkout.completed') {
+        const eventData = data as PaddleCheckoutCompletedEvent;
+        loading.value = false
+        try {
+            if (isBundleTokenFlow.value) {
+                const orderData: PurchaseCallbackRequest = {
+                    transaction_id: eventData.data.transaction_id,
                 }
-                )
-                resolve()
-            } catch (error) {
-                reject(error)
+                await purchaseCallback(orderData)
+                const bundleId = (product.value as Bundle).bundleId
+                const purchaseRecord: PurchaseRecordVO | null = await checkBundleByEmail({ email: email.value, bundleId })
+                if (purchaseRecord) {
+                    store.setPurchaseInfo(purchaseRecord)
+                }
+                setTimeout(() => {
+                    window.location.href = '/auto-unlock'
+                }, 600)
+                return
+            }
+
+            // Save order info to store
+            store.setOrder({
+                referenceId: eventData.data.id || `PADDLE_${Date.now()}`,
+                productName: isBundle.value ? (product.value as Bundle).bundleName : (product.value as ProductBaseVO).name,
+                amount: isBundle.value ? product.value?.price : webFacePrice(product.value?.price),
+                paymentSource: 'paddle',
+                paddleOrder: eventData.data
+            })
+
+            // Force redirect to success page, override Paddle default
+            setTimeout(() => {
+                window.location.href = '/payment/success'
+            }, 1000)
+        } catch (error) {
+            console.warn('Payment completed but purchase sync failed')
+            setTimeout(() => {
+                window.location.href = '/payment/success'
+            }, 1000)
+        }
+    }
+    if (data.name === 'checkout.closed') {
+        loading.value = false
+    }
+    if (data.name === 'checkout.error') {
+        loading.value = false
+        ElMessageBox.alert(t('checkout.paymentFailed'), t('checkout.errorTitle'))
+    }
+    if (data.name === 'checkout.updated') {
+        loading.value = false
+    }
+    if (data.name === 'checkout.items.updated') {
+        loading.value = false
+        const items = data.data.items || [];
+        const hasInvalidQuantity = items.some((item: any) => item.quantity > maxQuantity.value);
+
+        if (hasInvalidQuantity) {
+            if (window.Paddle && window.Paddle.Checkout) {
+                // Since we can't directly update the open checkout window,
+                // we will close it and reopen with the correct quantity.
+                window.Paddle.Checkout.close();
+
+                // Notify user that quantity has been reset
+                ElMessageBox.alert(t('checkout.quantityReset'), t('checkout.quantityLimitTitle'))
+                  .finally(() => {
+                      // Reopen checkout window with default quantity 1
+                      handlePayment(true);
+                  });
             }
         }
-        script.onerror = () => reject(new Error('Paddle failed to load'))
-        document.body.appendChild(script)
-    })
-
-    return paddleScriptPromise
+    }
 }
 
 const handlePayment = async (isRetry = false) => {
@@ -561,6 +523,7 @@ const handlePayment = async (isRetry = false) => {
           return
         }
         if (disposed) return
+        initializePaddle(window.Paddle, handlePaddleEvent)
         window.Paddle.Checkout.open(checkoutOptions)
         loading.value = false
     } else {
