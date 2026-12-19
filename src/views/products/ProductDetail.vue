@@ -16,7 +16,14 @@
           :fallback-image-url="productHeroImageUrl"
           :product-name="displayProduct?.name || t('product.previewAlt')"
         />
-        <FacePalette v-if="product?.appId" :key="product.appId" :app-id="product.appId" :image="product.heroFile?.url || productHeroImageUrl" :zh="localeStore.currentLocale.startsWith('zh')" />
+        <FacePalette
+          v-if="product?.appId"
+          :key="product.appId"
+          :title="displayProduct?.name || product.name"
+          :app-id="product.appId"
+          :image="product.heroFile?.url || product.garminImageUrl || productHeroImageUrl"
+          :zh="localeStore.currentLocale.startsWith('zh')"
+        />
         <button
           v-if="product?.appId && canShowBundleEntries"
           type="button"

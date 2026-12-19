@@ -8,48 +8,97 @@
     <span aria-hidden="true">›</span>
   </button>
   <Teleport to="body">
-    <dialog ref="dialog" class="palette-dialog">
-      <header><strong>{{ tr('表盘配色','Watch face colors') }}</strong><button @click="dialog?.close()" :aria-label="tr('关闭','Close')">×</button></header>
-      <p v-if="busy">{{ tr('正在读取颜色…','Loading colors…') }}</p>
-      <div v-show="!busy" class="palette-body">
+    <dialog ref="dialog" class="palette-dialog" :aria-label="tr('表盘配色','Watch face colors')" @close="restore">
+      <p v-if="busy" role="status">{{ tr('正在读取颜色…','Loading colors…') }}</p>
+      <div v-show="!busy" class="layout">
         <section>
+          <header><strong>{{ title }}</strong><small>#{{ appId }}</small></header>
           <canvas v-show="matched" ref="canvas" width="454" height="454"></canvas>
-          <img v-if="!matched && image" :src="image" alt="" />
-          <p>{{ matched ? tr('近似预览，部分元素可能不变','Approximate preview. Some elements may stay unchanged.') : tr('仅预览色块，原图不随配色变化','Swatch preview only. Original image remains unchanged.') }}</p>
-          <div class="strip"><i v-for="(c,i) in colors" :key="i" :style="{background:'#'+c}"></i></div>
+          <img v-if="!matched && image" :src="image" :alt="title" />
+          <footer>
+            <small>{{ matched ? tr('配色效果仅供参考','Approximate preview') : tr('仅预览色块，原图不变','Swatches only. Image unchanged.') }}</small>
+            <button v-if="matched" class="compare" @pointerdown="compare" @lostpointercapture="restore"
+              @pointerup="restore" @pointercancel="restore" @keydown.space.prevent="paint?.(initial)"
+              @keydown.enter.prevent="paint?.(initial)" @keyup="restore" @blur="restore"
+            >{{ tr('按住对比原色','Hold to compare') }}</button>
+          </footer>
+          <PaletteAppDownload :zh="zh" />
         </section>
-        <article>
-          <p v-if="!fromBuild">{{ manual ? tr('手动模式，请按手表设置增减颜色项。','Manual mode. Match the number of colors on your watch.') : tr('请核对手表上的颜色顺序和数量。','Check the color order and count on your watch.') }}</p>
-          <div class="actions">
+        <article v-if="colors.length">
+          <header><strong>{{ tr('表盘配色','Watch face colors') }}</strong></header>
+          <h3>{{ tr('配色方案','Presets') }}
             <button @click="set(randomColors(colors.length))">{{ tr('随机','Random') }}</button>
-            <button @click="set(initial)">{{ tr('重置','Reset') }}</button>
-            <template v-if="manual">
-              <button :disabled="colors.length===1" @click="set(colors.slice(0,-1))">−</button>
-              <button :disabled="colors.length>=128" @click="set([...colors,'FFFFFF'])">+</button>
-            </template>
+            <button @click="set(initial)">{{ tr('恢复原色','Reset') }}</button>
+          </h3>
+          <div class="presets">
+            <button v-for="preset in presets" :key="preset.en"
+              :aria-pressed="colors.every((c,i) => c === preset.tones[i % preset.tones.length])"
+              @click="set(colors.map((_,i) => preset.tones[i % preset.tones.length]))">
+              <span><i v-for="tone in preset.tones" :key="tone" :style="{background:'#'+tone}"></i></span>
+              {{ tr(preset.cn,preset.en) }}
+            </button>
           </div>
-          <label v-for="(color,i) in colors" :key="i">
-            <input type="color" :value="'#'+color" @input="edit(i, $event)" />
-            Color {{ i+1 }} <code>#{{ color }}</code>
-          </label>
-          <textarea v-model="draft" aria-label="Color Code" spellcheck="false" @input="message=''"></textarea>
-          <div class="actions">
+          <h3>{{ tr('调整颜色','Adjust colors') }}
+            <button v-if="manual" :disabled="colors.length===1" @click="set(colors.slice(0,-1))">−</button>
+            <small>{{ colors.length }} {{ tr('项','colors') }}</small>
+            <button v-if="manual" :disabled="colors.length>=128" @click="set([...colors,'FFFFFF'])">+</button>
+          </h3>
+          <p v-if="!fromBuild">{{ manual ? tr('手动模式，请按手表设置增减颜色项。','Manual mode. Match the color count on your watch.') : tr('请核对手表上的颜色顺序和数量。','Check the color order and count on your watch.') }}</p>
+          <div class="slots">
+            <button v-for="(color,i) in colors" :key="i" :aria-pressed="selected===i"
+              :aria-label="tr('颜色 ','Color ')+(i+1)+' #'+color" @click="selectSlot(i)">
+              <i :style="{background:'#'+color}"></i>{{ i+1 }}
+            </button>
+          </div>
+          <h3><label for="palette-hex">{{ tr('颜色 ','Color ') }}{{ selected+1 }}</label>
+            <span class="field">
+              <input type="color" :aria-label="tr('选择颜色','Pick color')" :value="'#'+colors[selected]" @input="edit(selected,$event)" />
+              #<input id="palette-hex" :value="hex" maxlength="7" spellcheck="false" :aria-invalid="invalid" @input="inputHex" />
+            </span>
+          </h3>
+          <p v-if="invalid" role="alert">{{ tr('请输入 6 位十六进制颜色值','Enter six HEX digits') }}</p>
+          <div class="choices">
+            <button v-for="tone in choices" :key="tone" :aria-label="'#'+tone" :aria-pressed="colors[selected]===tone" :style="{background:'#'+tone}" @click="choose(tone)"></button>
+          </div>
+          <details ref="advanced">
+            <summary>{{ tr('导入配色代码','Import color code') }}</summary>
+            <textarea v-model="draft" aria-label="Color Code" spellcheck="false" @input="message=''"></textarea>
             <button :disabled="!parsed" @click="parsed && set(parsed)">{{ tr('应用','Apply') }}</button>
-            <button :disabled="!parsed" @click="copy">{{ tr('复制代码','Copy code') }}</button>
+            <small v-if="!parsed">{{ tr('所需十六进制位数 ','Required HEX digits · ') + colors.length*6 }}</small>
+          </details>
+          <div class="instructions">
+            <b>{{ tr('网页配色如何应用到手表？','Apply colors to your Garmin') }}</b>
+            <ol>
+              <li>{{ tr('点击「复制配色代码」。如使用电脑，请将完整代码传到手机。','Copy the color code. If using a computer, send the full code to your phone.') }}</li>
+              <li>{{ tr('手机打开 Connect IQ Store → 我的设备 → 表盘 → ','On your phone, open Connect IQ Store → My Device → Watch Faces → ') }}<b>{{ title || '#' + appId }}</b>{{ tr(' → 设置。',' → Settings.') }}</li>
+              <li>{{ tr('粘贴到 Color Code，点击「保存」，等待手表同步。','Paste into Color Code, tap Save and wait for your watch to sync.') }}</li>
+            </ol>
+            <button class="guide-toggle" :aria-expanded="showGuide" aria-controls="palette-guide" @click="showGuide = !showGuide">
+              {{ tr('如何恢复原色？找不到 Color Code？','Restoring colors or missing Color Code?') }}
+              <span aria-hidden="true">{{ showGuide ? '−' : '+' }}</span>
+            </button>
+            <div v-show="showGuide" id="palette-guide">
+              <p>{{ tr('要恢复手表原有的配色设置，请清空 Color Code 并保存。网页上的「恢复原色」只重置预览。','To use your previous watch settings, clear Color Code and save. Reset on this page only changes the preview.') }}</p>
+              <p>{{ tr('找不到 Color Code？请检查表盘更新。只有设置中包含此项的版本支持代码配色。','Missing Color Code? Check for a watch face update. Only versions with this field support color codes.') }}</p>
+            </div>
           </div>
-          <p role="status">{{ parsed ? message : tr('请输入十六进制字符，位数为 ','Required HEX digits · ') + colors.length*6 }}</p>
-          <p>{{ tr('仅适用于设置中有 Color Code 的版本。请核对颜色项后粘贴保存，清空可恢复单项设置。','Only for versions with Color Code. Check the color slots before pasting. Clear the code to use individual colors.') }}</p>
+          <div class="dock">
+            <p v-if="message" role="status">{{ message }}</p>
+            <button class="copy" :disabled="invalid || !parsed" @click="copy">{{ tr('复制配色代码','Copy color code') }}</button>
+          </div>
         </article>
       </div>
+      <button class="close" @click="dialog?.close()" :aria-label="tr('关闭','Close')">×</button>
     </dialog>
   </Teleport>
 </template>
 <script setup lang="ts">
 import { computed, ref, onBeforeUnmount } from 'vue'
 import { masks, parseCode, randomColors, type Palette } from '@/utils/facePalette'
+import PaletteAppDownload from './PaletteAppDownload.vue'
 import http from '@/config/axios'
 
-const props = defineProps<{ appId: number|string; image: string; canvasImage?: string; zh: boolean }>()
+const props = defineProps<{ title?: string; appId: number|string; image: string; canvasImage?: string; zh: boolean }>()
 const tr = (cn:string,en:string) => props.zh ? cn : en
 const dialog = ref<HTMLDialogElement>()
 const canvas = ref<HTMLCanvasElement>()
@@ -57,12 +106,41 @@ const colors = ref<string[]>([])
 const draft = ref(''), message = ref('')
 const busy = ref(false), matched = ref(0), manual = ref(false), fromBuild = ref(false)
 const parsed = computed(() => parseCode(draft.value.trim(),colors.value.length))
+const presets = [
+  { cn:'冰川', en:'Glacier', tones:['B7E9FF','408BFF','80FFF1','EBFAFF','65CEFF','589AFF'] },
+  { cn:'日落', en:'Sunset', tones:['FFE1B4','FF504E','FFB679','FF9247','FFDB76','FF6488'] },
+  { cn:'极光', en:'Aurora', tones:['92FFD3','BB8FFF','52EEFF','96FF72','F4FF8E','FF80BE'] }
+]
+const choices = 'FFFFFF CAD4E2 242931 FF5158 FF8C36 FFD25A 91E75D 57FFB1 00E3FF 408BFF 9466FF FF80BE'.split(' ')
+const selected = ref(0)
+const hex = ref('')
+const invalid = computed(() => !/^[0-9A-F]{6}$/.test(hex.value))
+const advanced = ref<HTMLDetailsElement>()
+function selectSlot(i:number) {
+  selected.value = i
+  hex.value = colors.value[i]
+}
+function choose(tone:string) {
+  const next = colors.value.slice()
+  next[selected.value] = tone
+  set(next)
+}
+function inputHex(event:Event) {
+  hex.value = (event.target as HTMLInputElement).value.replace(/^#/, '').toUpperCase()
+  if (!invalid.value) choose(hex.value)
+}
+function compare(event:PointerEvent) {
+  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  paint?.(initial)
+}
+function restore() { paint?.(colors.value) }
 let generation = 0
 onBeforeUnmount(() => { generation++ })
 let initial: string[] = []
 let paint: ((values:string[])=>void) | undefined
 function set(values:string[]) {
   colors.value = values.slice()
+  selectSlot(Math.min(selected.value,values.length-1))
   draft.value = values.join('')
   message.value = ''
   paint?.(values)
@@ -72,13 +150,15 @@ function edit(i:number,event:Event) {
   next[i] = (event.target as HTMLInputElement).value.slice(1).toUpperCase()
   set(next)
 }
+const showGuide = ref(false)
 async function copy() {
   if (!parsed.value) return
   set(parsed.value)
   try {
     await navigator.clipboard.writeText(draft.value)
-    message.value = tr('已复制','Copied')
+    message.value = tr('代码已复制，请在 Connect IQ Store 中粘贴并保存。','Copied. Paste and save in Connect IQ Store.')
   } catch {
+    if (advanced.value) advanced.value.open = true
     dialog.value?.querySelector('textarea')?.select()
     message.value = tr('请手动复制','Select and copy manually')
   }
@@ -86,8 +166,7 @@ async function copy() {
 async function open() {
   const id = generation
   dialog.value?.showModal()
-  if (busy.value) return
-  if (colors.value.length) return
+  if (busy.value || colors.value.length) return
   busy.value = true
   const request: Promise<Palette> = http.get('/public/products/app/'+props.appId+'/palette')
   const data = await request.catch(() => null)
@@ -121,21 +200,73 @@ async function open() {
 .palette-launch:hover{background:#dae7ff}
 .swatches{display:flex;padding-left:5px}
 .swatches span{width:19px;height:19px;border-radius:50%;border:2px solid white;margin-left:-5px;box-shadow:0 0 0 1px #14294b14}
-.palette-dialog{box-sizing:border-box;width:min(780px,94vw);max-height:90dvh;overflow:auto;border:0;border-radius:20px;background:white;color:#152239;padding:20px;margin:auto;font:15px/1.5 system-ui}
+.palette-dialog{box-sizing:border-box;width:min(1064px,96vw);max-width:none;max-height:94dvh;border:none;border-radius:26px;background:white;color:#152236;padding:16px;margin:auto;font:15px/1.4 system-ui;overscroll-behavior:contain}
+.palette-dialog *{box-sizing:border-box}
 .palette-dialog::backdrop{background:#07132399}
-header,label,.actions,.strip{display:flex;align-items:center;gap:10px}
-header{justify-content:space-between;font-size:18px;position:sticky;top:-20px;z-index:2;background:white;padding:6px 0}
-.palette-body{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}
-section{box-sizing:border-box;text-align:center;background:#172536;padding:18px;color:white;border-radius:16px;position:sticky;top:48px}
-canvas,img{width:100%;max-width:36vh;aspect-ratio:1;object-fit:contain}
-p{font-size:13px;opacity:.8;margin:8px 0}
-.strip{gap:0;border-radius:6px;overflow:hidden}
-i{flex:1;height:22px}
-label{border-bottom:1px solid #e7ebf1;padding:7px 0}
-code{margin-left:auto}
-input{height:34px;border:none;background:none;cursor:pointer}
-textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #ccd4de;border-radius:10px;font:14px monospace;margin:12px 0;overflow-wrap:anywhere}
-button:disabled{opacity:.4}
-@media(max-width:640px){.palette-body{display:block}header{top:-14px}section{margin-bottom:12px;top:40px;padding:10px;z-index:1}canvas,img{max-width:21vh}.palette-dialog{padding:14px}.actions{flex-wrap:wrap}}
-@media(max-height:560px){section{position:static}}
+.palette-dialog button{padding:0;background:transparent;color:#245fee;font-size:14px}
+.palette-dialog button:disabled{opacity:.45;cursor:default}
+.layout{display:grid;grid-template-columns:47% 53%}
+header,footer,h3,.presets,.slots,.choices,.field{display:flex;align-items:center;justify-content:space-between;gap:12px}
+strong{font-size:23px;overflow-wrap:anywhere}
+small,p,summary{font-size:14px;font-weight:400;color:#64758a}
+section{background:radial-gradient(#40516a,#101620 75%);color:white;border-radius:20px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;align-self:start;height:min(760px,88dvh);gap:14px}
+section small{color:#c6ceda}
+canvas,img{display:block;align-self:center;width:min(100%,394px,calc(88dvh - 300px));aspect-ratio:1;object-fit:contain;min-height:0}
+.palette-dialog .compare{background:#ffffff18;color:white;border-radius:24px;padding:10px 16px;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.compare:active{outline:1px solid white}
+article{min-width:0;padding:24px 32px 12px}
+.palette-dialog .close{position:absolute;right:38px;top:36px;font-size:24px;width:36px;height:36px;color:#152236}
+h3{font-size:17px;margin:22px 0 14px;font-weight:600}
+h3>:first-child:not(label){margin-left:auto}
+.palette-dialog .presets button,.palette-dialog .slots button,.field{background:#f4f6fa;border-radius:12px;color:#152236;padding:12px}
+.presets button{flex:1}
+.presets span{display:flex;overflow:hidden;border-radius:6px;margin-bottom:7px}
+.presets i{flex:1;height:28px}
+.slots{overflow:auto;padding:5px;margin:-5px}
+.palette-dialog .slots button{flex:0 0 calc((100% - 60px)/6);padding:10px 0}
+.slots i,.palette-dialog .choices button{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px #10203022}
+.slots i{margin:0 auto 6px}
+.palette-dialog [aria-pressed=true]{outline:2px solid #245fee;outline-offset:2px;color:#245fee}
+.field{gap:2px;font:16px monospace}
+input{border:none;background:transparent;color:inherit;font:inherit;width:7ch}
+input[type=color]{width:28px;height:26px;cursor:pointer;padding:0;margin-right:8px}
+input::-webkit-color-swatch-wrapper{padding:1px}
+input::-webkit-color-swatch{border:none;border-radius:50%}
+.choices{gap:8px;flex-wrap:wrap}
+details{margin-top:16px}
+summary{cursor:pointer}
+textarea{width:100%;padding:10px;border:1px solid #ccd4de;border-radius:10px;font:14px monospace;margin:8px 0}
+.dock{border-top:1px solid #e0e6ef;margin-top:12px;background:white;padding-top:1px}
+.palette-dialog .guide-toggle{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;min-height:44px;font-weight:600}
+.guide-toggle span{font-size:20px}
+#palette-guide{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.instructions{margin-top:14px;background:#f3f7ff;border-radius:12px;padding:14px 16px 4px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.instructions ol{padding-left:21px;margin:8px 0 0}
+.instructions li{margin-bottom:8px}
+.instructions li::marker{color:#245fee;font-weight:600}
+.dock{padding-top:10px}
+.palette-dialog .copy{background:#245fee;color:white;width:100%;height:50px;font-size:16px;font-weight:600}
+button:hover{filter:brightness(.94)}
+@media(max-width:850px){
+.palette-dialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:0}
+.layout{display:block}
+section{height:auto;z-index:2;border-radius:0 0 20px 20px;padding:12px 18px;gap:6px}
+section header{padding-right:36px}
+strong{font-size:17px}
+canvas,img{width:min(22dvh,65vw)}
+.palette-dialog .close{position:fixed;top:7px;right:6px;z-index:3;color:white}
+article{padding:0 18px 8px}
+article header{display:none}
+h3{margin:14px 0 10px}
+.slots,.presets{gap:8px}
+.palette-dialog .slots button{flex-basis:max(40px,calc((100% - 40px)/6))}
+.palette-dialog .presets button{padding:8px}
+.choices{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;row-gap:12px}
+.instructions{font-size:13px;scroll-margin-top:42dvh}
+.dock{position:sticky;bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+small,p,summary{font-size:12px}
+p{margin:8px 0}
+.palette-dialog .compare{padding:7px 12px}
+}
+@media(max-height:610px){section,.dock{position:static}section{height:auto}canvas,img{width:min(100%,280px)}}
 </style>
