@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+import { build } from 'esbuild'
+
+const bundled = await build({ entryPoints: ['middleware.ts'], bundle: true, write: false,
+  platform: 'node', format: 'esm', external: ['@vercel/functions'] })
+// Bundle the renderer separately so tests never call the network.
+const module = await build({ entryPoints: ['scripts/product-preview.ts'], bundle: true, write: false, format: 'esm' })
+const { productPreview } = await import('data:text/javascript;base64,' + Buffer.from(module.outputFiles[0].contents).toString('base64'))
+const shell = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+const product = { appId: 42, name: 'Ice & "Fire"', rawImageUrl: 'https://cdn.wristo.io/42.png',
+  description: '## Features\nUnlock price: $2\n<p>A **digital** dial with a mountain skyline.</p>' }
+
+function preview(data, path = '/app/42?ref=private', method = 'GET') {
+  return productPreview(new Request('https://www.wristo.io' + path, { method }), async url => {
+    if (String(url) === 'https://www.wristo.io/app.html') return new Response(shell)
+    if (String(url) !== 'https://api.wristo.io/api/public/products/app/42?populate=image') throw Error('unexpected request')
+    return Response.json({ data })
+  })
+}
+
+test('first HTML has one escaped card per network and preserves the SPA', async () => {
+  assert.match(bundled.outputFiles[0].text, /productPreview/)
+  const html = await (await preview(product)).text()
+  for (const key of ['og', 'twitter']) {
+    assert.equal(html.split(key + ':title"').length, 2)
+    assert.ok(html.includes(key + ':title" content="Ice &amp; &quot;Fire&quot; Garmin Watch Face | Wristo"'))
+    assert.ok(html.includes(key + ':description" content="A digital dial with a mountain skyline."'))
+    assert.ok(html.includes(key + ':image" content="https://cdn.wristo.io/42.png"'))
+  }
+  assert.ok(html.includes('property="og:url" content="https://www.wristo.io/app/42"'))
+  assert.ok(html.includes('id="app"'))
+  assert.doesNotMatch(html, /ref=private|wristo-og-cover|Unlock price/)
+})
+
+test('localized links use the correct canonical and safe product fallback', async () => {
+  const html = await (await preview({ ...product, name: 'Misty Stag', rawImageUrl: 'javascript:bad',
+    description: '## PawDan Pet Watch Face\nPawDan is a cute pet-style watch face made for everyday Garmin wear.',
+    tags: [{name:'Forest', status:1}], fallbackImageUrl: 'https://cdn.wristo.io/stag.png' }, '/de/app/42/')).text()
+  assert.match(html, /Misty Stag for Garmin — Forest/)
+  assert.match(html, /stag\.png/)
+  assert.ok(html.includes('href="https://www.wristo.io/de/app/42"'))
+  assert.doesNotMatch(html, /PawDan|javascript:bad/)
+})
+
+test('bad IDs, private products, unrelated routes and outages fall through', async () => {
+  for (const data of [null, {...product, appId:43}, {...product, publiclyVisible:false}, {...product, isDeleted:true}])
+    assert.equal(await preview(data), undefined)
+  for (const path of ['/app/0', '/app/abc', '/account/app/42', '/app/42/settings'])
+    assert.equal(await preview(product, path), undefined)
+  assert.equal(await productPreview(new Request('https://www.wristo.io/app/42'), async () => { throw Error() }), undefined)
+  assert.equal((await preview(product, '/app/42', 'HEAD')).body, null)
+})

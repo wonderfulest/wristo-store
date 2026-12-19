@@ -165,7 +165,7 @@ test('Vercel middleware exposes only a private region result', async () => {
   assert.match(source, /countryCode/)
   assert.match(source, /mainlandChina:\s*countryCode\s*===\s*'CN'/)
   assert.match(source, /'Cache-Control':\s*'private, no-store'/)
-  assert.match(source, /matcher:\s*['"]\/_wristo\/visitor-region['"]/)
+  assert.match(source, /matcher:\s*\[\s*['"]\/_wristo\/visitor-region['"]/)
   assert.doesNotMatch(source, /ipAddress|x-forwarded-for|longitude|latitude|city/)
 })
 

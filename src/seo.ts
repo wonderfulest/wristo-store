@@ -1,3 +1,4 @@
+import { productCard } from '@/utils/productCard'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import blogPages from '@/content/blog/pages.json'
 import collections from '@/content/collections.json'
@@ -285,15 +286,9 @@ export function applySeo(config: SeoConfig): void {
 }
 
 export function productSeo(product: ProductVO, path: string): SeoConfig {
-  const image = getProductImageUrl(product)
-  const description = stripHtml(product.description) ||
-    `${product.name} is a Garmin Connect IQ watch face from Wristo with supported-device installation guidance.`
-
   return {
-    title: `${product.name} Garmin Watch Face | Wristo`,
-    description: truncate(description, 155),
+    ...productCard(product),
     path,
-    image,
     type: 'product',
     jsonLd: [productSchema(product, path)],
   }

@@ -1,6 +1,10 @@
-import { geolocation } from '@vercel/functions'
+import { productPreview } from './scripts/product-preview.ts'
+import { geolocation, next } from '@vercel/functions'
 
-export default function middleware(request: Request) {
+export default async function middleware(request: Request) {
+  if (new URL(request.url).pathname !== '/_wristo/visitor-region') {
+    return await productPreview(request) ?? next()
+  }
   const detectedCountry = geolocation(request).country
   const countryCode = detectedCountry?.toUpperCase() || null
 
@@ -18,5 +22,5 @@ export default function middleware(request: Request) {
 }
 
 export const config = {
-  matcher: '/_wristo/visitor-region',
+  matcher: ['/_wristo/visitor-region', '/app/:id', '/:lang/app/:id'],
 }
