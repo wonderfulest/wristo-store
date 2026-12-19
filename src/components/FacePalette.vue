@@ -167,12 +167,33 @@ async function copy() {
     message.value = tr('请手动复制','Select and copy manually')
   }
 }
-function loadPalette(): Promise<PaletteResponse> {
-  return http.get('/public/products/app/' + props.appId + '/palette?exact=true')
+async function loadPalette(withPreview = true): Promise<PaletteResponse> {
+  // Public pixels depend on appId only. Avoid forwarding cookies or login headers.
+  if (withPreview && ['www.wristo.io', 'wristo.io'].includes(location.hostname)) {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 15000)
+    try {
+      const response = await fetch(
+        'https://api.wristo.io/api/public/products/app/' + encodeURIComponent(props.appId) + '/palette?exact=true',
+        { credentials: 'omit', signal: controller.signal }
+      )
+      if (response.ok) {
+        const result = await response.json()
+        if (result.code === 0 && result.data) return result.data
+      }
+    } catch {
+      // Fall back to the storefront proxy if direct access fails.
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+  return http.get('/public/products/app/' + props.appId + '/palette?exact=' + withPreview)
 }
 
-async function prepareExact(data: PaletteResponse, id: number) {
-  let preview = data.preview
+async function prepareExact(data: PaletteResponse, id: number, first: Promise<PaletteResponse | null>) {
+  const result = await first
+  if (generation !== id || (result && (result.schema !== data.schema || result.colors?.join() !== data.colors.join()))) return
+  let preview = result?.preview
   // Same pending-render protocol as the mini-program. Keep the image usable while waiting.
   for (let attempt = 0; attempt < 14 && (preview?.pending || (!preview && attempt < 2)); attempt++) {
     await new Promise(resolve => setTimeout(resolve, Math.min(4000, 800 * (attempt + 1))))
@@ -208,15 +229,17 @@ async function open() {
   dialog.value?.showModal()
   if (busy.value || colors.value.length) return
   busy.value = true
-  const request = loadPalette()
-  const data = await request.catch(() => null)
+  // Keep editing independent of the larger pixel and mask download.
+  const metadata = loadPalette(false).catch(() => null)
+  const preview = loadPalette().catch(() => null)
+  const data = (await metadata) ?? (await preview)
   if (generation !== id) return
   manual.value = !data?.colors?.length
   fromBuild.value = !!data?.fromBuild
   initial = data?.colors?.length ? data.colors : ['FFFFFF']
   set(initial)
   busy.value = false
-  if (data?.colors?.length) void prepareExact(data, id)
+  if (data?.colors?.length) void prepareExact(data, id, preview)
   if (exact.value || !data?.regions?.length || !props.image) return
   const img = new Image()
   img.crossOrigin = 'anonymous'
