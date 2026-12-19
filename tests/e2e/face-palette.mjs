@@ -19,6 +19,7 @@ try {
     const dialog = page.locator('.palette-dialog')
     const canvas = dialog.locator('canvas')
     await canvas.waitFor()
+    await dialog.getByText('Adjustable colors only', {exact:true}).waitFor({timeout:60000})
     const getApp = dialog.locator('.get-app')
     await getApp.waitFor()
     if (host) {
@@ -40,6 +41,7 @@ try {
     assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth))
     await dialog.getByText('Glacier',{exact:true}).click()
     const glacier = await frame()
+    if (process.env.PALETTE_OUTPUT) await canvas.screenshot({path:process.env.PALETTE_OUTPUT+'/glacier-'+width+'.png'})
     assert.ok(glacier !== original)
     const compare = dialog.locator('.compare')
     await compare.hover()

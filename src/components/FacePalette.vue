@@ -16,7 +16,7 @@
           <canvas v-show="matched" ref="canvas" width="454" height="454"></canvas>
           <img v-if="!matched && image" :src="image" :alt="title" />
           <footer>
-            <small>{{ matched ? tr('配色效果仅供参考','Approximate preview') : tr('仅预览色块，原图不变','Swatches only. Image unchanged.') }}</small>
+            <small>{{ exact ? tr('仅预览可调颜色','Adjustable colors only') : matched ? tr('配色效果仅供参考','Approximate preview') : tr('仅预览色块，原图不变','Swatches only. Image unchanged.') }}</small>
             <button v-if="matched" class="compare" @pointerdown="compare" @lostpointercapture="restore"
               @pointerup="restore" @pointercancel="restore" @keydown.space.prevent="paint?.(initial)"
               @keydown.enter.prevent="paint?.(initial)" @keyup="restore" @blur="restore"
@@ -94,8 +94,9 @@
 </template>
 <script setup lang="ts">
 import { computed, ref, onBeforeUnmount } from 'vue'
-import { masks, parseCode, randomColors, type Palette } from '@/utils/facePalette'
+import { masks, parseCode, randomColors } from '@/utils/facePalette'
 import PaletteAppDownload from './PaletteAppDownload.vue'
+import { compilePreview, type PaletteResponse } from '@/utils/palettePreview'
 import http from '@/config/axios'
 
 const props = defineProps<{ title?: string; appId: number|string; image: string; canvasImage?: string; zh: boolean }>()
@@ -129,11 +130,14 @@ function inputHex(event:Event) {
   hex.value = (event.target as HTMLInputElement).value.replace(/^#/, '').toUpperCase()
   if (!invalid.value) choose(hex.value)
 }
+const exact = ref(false)
+let comparing = false
 function compare(event:PointerEvent) {
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  comparing = true
   paint?.(initial)
 }
-function restore() { paint?.(colors.value) }
+function restore() { comparing = false; paint?.(colors.value) }
 let generation = 0
 onBeforeUnmount(() => { generation++ })
 let initial: string[] = []
@@ -163,12 +167,48 @@ async function copy() {
     message.value = tr('请手动复制','Select and copy manually')
   }
 }
+function loadPalette(): Promise<PaletteResponse> {
+  return http.get('/public/products/app/' + props.appId + '/palette?exact=true')
+}
+
+async function prepareExact(data: PaletteResponse, id: number) {
+  let preview = data.preview
+  // Same pending-render protocol as the mini-program. Keep the image usable while waiting.
+  for (let attempt = 0; attempt < 14 && (preview?.pending || (!preview && attempt < 2)); attempt++) {
+    await new Promise(resolve => setTimeout(resolve, Math.min(4000, 800 * (attempt + 1))))
+    if (generation !== id) return
+    const next = await loadPalette().catch(() => null)
+    if (generation !== id) return
+    if (!next) continue
+    if (next.schema !== data.schema || next.colors?.join() !== data.colors.join()) return
+    preview = next.preview
+  }
+  if (!preview || preview.pending || !canvas.value) return
+  try {
+    const layers = compilePreview(preview, data.colors.length,
+      text => Uint8Array.from(atob(text), c => c.charCodeAt(0)).buffer)
+    const ctx = canvas.value.getContext('2d')
+    if (!layers.matched || !ctx) return
+    const frame = ctx.createImageData(454, 454)
+    const render = (values: string[]) => {
+      layers.paint(frame.data, values)
+      ctx.putImageData(frame, 0, 0)
+    }
+    render(comparing ? initial : colors.value)
+    paint = render
+    matched.value = layers.matched
+    exact.value = true
+  } catch {
+    // Invalid or incomplete layers must not replace the image fallback.
+  }
+}
+
 async function open() {
   const id = generation
   dialog.value?.showModal()
   if (busy.value || colors.value.length) return
   busy.value = true
-  const request: Promise<Palette> = http.get('/public/products/app/'+props.appId+'/palette')
+  const request = loadPalette()
   const data = await request.catch(() => null)
   if (generation !== id) return
   manual.value = !data?.colors?.length
@@ -176,13 +216,14 @@ async function open() {
   initial = data?.colors?.length ? data.colors : ['FFFFFF']
   set(initial)
   busy.value = false
-  if (!data?.regions?.length || !props.image) return
+  if (data?.colors?.length) void prepareExact(data, id)
+  if (exact.value || !data?.regions?.length || !props.image) return
   const img = new Image()
   img.crossOrigin = 'anonymous'
   img.src = props.canvasImage || props.image
   try {
     await img.decode()
-    if (generation !== id || !canvas.value || img.naturalWidth !== img.naturalHeight) return
+    if (generation !== id || exact.value || !canvas.value || img.naturalWidth !== img.naturalHeight) return
     const ctx = canvas.value.getContext('2d')!
     ctx.clearRect(0,0,454,454)
     ctx.drawImage(img,0,0,454,454)
@@ -191,7 +232,7 @@ async function open() {
     matched.value = layers.matched
     paint = values => { layers.paint(frame.data,values); ctx.putImageData(frame,0,0) }
     paint(colors.value)
-  } catch { matched.value = 0 }
+  } catch { if (!exact.value) matched.value = 0 }
 }
 </script>
 <style scoped>
