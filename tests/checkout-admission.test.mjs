@@ -51,3 +51,32 @@ test('paused checkout exits locally and clears loading before SDK error handling
     if (path.includes('useCartCheckout')) assert.equal(context.activeCheckout, null)
   }
 })
+
+test('subscription checkout blocks double clicks, releases failed attempts and stops after unmount', async () => {
+  const view = readFileSync(new URL('../src/views/shop/CheckoutSubscription.vue', import.meta.url), 'utf8')
+  const body = view.slice(view.indexOf('let disposed = false'), view.indexOf('</script>'))
+  let dispose, resolveCheck, calls = 0, opened = 0
+  const context = vm.createContext({
+    onBeforeUnmount(fn) { dispose = fn }, loading: {value: false}, userStore: {},
+    hasPremiumEntitlement: () => false, validateAllEmails: () => true, validateEmail: () => true,
+    email: {}, emailError: {}, accountEmail: {value:'test@example.invalid'}, request: {},
+    activationFeedback: () => ({}), userSelectedQuantity: {value:1}, maxQuantity: {value:1},
+    checkPurchase: () => { calls++; return new Promise(resolve => { resolveCheck = resolve }) },
+    ElMessageBox: {alert() {}}, t: key => key, subscription: {value:{}}, PurchaseOrigin: {},
+    requirePremiumPurchaseEligibility: async () => {}, requireCheckoutAdmission: async () => {},
+    window: {Paddle:{Checkout:{open(){opened++}}}},
+  })
+  const pay = vm.runInContext(ts.transpile(body, {target:ts.ScriptTarget.ES2022}) + ';handlePayment', context)
+  const initial = pay()
+  await pay()
+  assert.equal(calls, 1)
+  resolveCheck(Promise.reject(Error('offline')))
+  await initial
+  assert.equal(context.loading.value, false)
+  const next = pay()
+  dispose()
+  resolveCheck({isPurchase:false})
+  await next
+  assert.equal(calls, 2)
+  assert.equal(opened, 0)
+})

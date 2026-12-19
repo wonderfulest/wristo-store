@@ -67,7 +67,7 @@ const loadPaddle = () => {
               try {
                 await purchaseCallback({ transaction_id: currentCheckout.transactionId })
               } catch (error) {
-                console.warn('Payment completed but purchase sync failed:', error)
+                console.warn('Payment completed but purchase sync failed')
               } finally {
                 currentCheckout.onSuccess?.()
                 window.location.href = '/payment/success'
@@ -151,7 +151,7 @@ export function useCartCheckout() {
       }
       window.Paddle.Checkout.open(checkoutOptions)
     } catch (error: any) {
-      console.error('Cart checkout failed:', error)
+      console.error('Cart checkout failed')
       if (!error?.code && !error?.msg) {
         ElMessage.error(t('cart.error.checkoutFailed'))
       }

@@ -142,7 +142,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onBeforeMount, onMounted, computed } from 'vue'
+import { ref, onBeforeUnmount, onBeforeMount, onMounted, computed } from 'vue'
 import { useShopOptionsStore } from '@/store/shopOptions'
 import { ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
@@ -272,7 +272,6 @@ const getPlanType = (plan: SubscriptionPlan): string => {
 };
 
 onBeforeMount(() => {
-    console.log('store.selectedSubscription', store.selectedSubscription)
     if (!store.selectedSubscription) {
         router.push('/code')
         return
@@ -297,7 +296,6 @@ function loadPaddle() {
             initializePaddle(
                 window.Paddle,
                 async function(data: any) {
-                    console.log('Paddle event:', data)
                     if (data.name === 'checkout.completed') {
                         const eventData = data as PaddleCheckoutCompletedEvent;
                         
@@ -326,7 +324,7 @@ function loadPaddle() {
                                 window.location.href = '/payment/success'
                             }, 1000)
                         } catch (error) {
-                            console.warn('Payment completed but purchase sync failed:', error)
+                            console.warn('Payment completed but purchase sync failed')
                             store.setOrder({
                                 referenceId: eventData.data.id || `PADDLE_${Date.now()}`,
                                 productName: subscription.value.name,
@@ -371,12 +369,25 @@ function loadPaddle() {
         }
         document.body.appendChild(script)
     } else {
-        console.log('Paddle already loaded')
     }
 }
 
+let disposed = false
+onBeforeUnmount(() => { disposed = true })
+
 const handlePayment = async (isRetry = false) => {
-    if (loading.value || hasPremiumEntitlement(userStore.userInfo)) return
+    if (disposed || loading.value || hasPremiumEntitlement(userStore.userInfo)) return
+    loading.value = true
+    try {
+        const opened = await openSubscriptionCheckout(isRetry)
+        if (!opened) loading.value = false
+    } catch {
+        loading.value = false
+        if (!disposed) void ElMessageBox.alert(t('checkout.paddleLoadFailed'), t('checkout.errorTitle'))
+    }
+}
+
+const openSubscriptionCheckout = async (isRetry: boolean) => {
     // 验证邮箱
     if (!validateAllEmails()) {
         return
@@ -391,13 +402,13 @@ const handlePayment = async (isRetry = false) => {
         isSubscription: true,
     }
     const checkPurchaseResponse: CheckPurchaseResponse = await checkPurchase(checkPurchaseRequest)
+    if (disposed || accountEmail.value !== checkPurchaseRequest.email) return
         const feedback = activationFeedback(checkPurchaseResponse)
         if (feedback.manage) {
             await ElMessageBox.alert(t(feedback.key!), t('activations.policyTitle'), { confirmButtonText: t('activations.manage') })
             router.push(addLocaleToPath('/user/activation-records', locale.value))
             return
         }
-    console.log('checkPurchaseResponse', checkPurchaseResponse)
     if (checkPurchaseResponse.isPurchase) {
         // 存储购买和订阅信息到 store 中
         if (checkPurchaseResponse.subscription) {
@@ -423,10 +434,8 @@ const handlePayment = async (isRetry = false) => {
     }
     
     emailError.value = ''
-    loading.value = true
     
     if (typeof window !== "undefined" && window.Paddle) {
-        console.log('subscription.value', subscription.value)
         try {
             await requirePremiumPurchaseEligibility()
             await requireCheckoutAdmission()
@@ -434,6 +443,7 @@ const handlePayment = async (isRetry = false) => {
             loading.value = false
             return
         }
+        if (disposed || accountEmail.value !== checkPurchaseRequest.email) return
         window.Paddle.Checkout.open({
             settings: {
                 displayMode: 'overlay',
@@ -456,6 +466,7 @@ const handlePayment = async (isRetry = false) => {
                 code: request?.value?.purchaseCode,
             },
         })
+        return true
     } else {
         ElMessageBox.alert('Paddle failed to load, please refresh the page and try again.', 'Error')
         loading.value = false

@@ -283,7 +283,6 @@ function normalizeEmail(value: string) {
 }
 
 onBeforeMount(() => {
-    console.log('store.data', store.data)
     if (!store.selectedProduct) {
         router.push('/')
         return
@@ -305,7 +304,7 @@ const refreshBundleQuote = (): Promise<void> => {
     quoteRefreshing.value = true
     quoteRefreshPromise = loadFreshBundleQuote(selected.bundleId, discountCode, getBundleById, checkDiscount)
         .then(({ bundle, discount }) => {
-            if (!isBundle.value || (product.value as Bundle).bundleId !== selected.bundleId) throw new Error('Selection changed')
+            if (disposed || !isBundle.value || (product.value as Bundle).bundleId !== selected.bundleId) throw new Error('Selection changed')
             store.setSelectedProduct(bundle)
             store.setDiscountForPriceId(bundle.paddlePriceId!, discount)
         }).finally(() => { quoteRefreshing.value = false; quoteRefreshPromise = null })
@@ -326,7 +325,9 @@ onMounted(() => {
     }
 })
 
+let disposed = false
 onBeforeUnmount(() => {
+    disposed = true
     window.removeEventListener('focus', refreshVisibleQuote)
     document.removeEventListener('visibilitychange', refreshVisibleQuote)
     clearInterval(quoteRefreshTimer)
@@ -355,7 +356,6 @@ function loadPaddle() {
                 initializePaddle(
                 window.Paddle,
                 async function(data: any) {
-                    console.log('Paddle event:', data)
                     if (data.name === 'checkout.completed') {
                         const eventData = data as PaddleCheckoutCompletedEvent;
                         loading.value = false
@@ -396,7 +396,7 @@ function loadPaddle() {
                                 window.location.href = '/payment/success'
                             }, 1000)
                         } catch (error) {
-                            console.warn('Payment completed but purchase sync failed:', error)
+                            console.warn('Payment completed but purchase sync failed')
                             setTimeout(() => {
                                 window.location.href = '/payment/success'
                             }, 1000)
@@ -447,7 +447,7 @@ function loadPaddle() {
 }
 
 const handlePayment = async (isRetry = false) => {
-    if (checkoutOpening.value) return
+    if (disposed || checkoutOpening.value) return
     if (isWristoPremiumBundle.value && hasPremiumEntitlement(userStore.userInfo)) {
         await ElMessageBox.alert('Your Premium membership is already active on the website and in the iOS app.', 'Wristo Premium')
         return
@@ -560,6 +560,7 @@ const handlePayment = async (isRetry = false) => {
           loading.value = false
           return
         }
+        if (disposed) return
         window.Paddle.Checkout.open(checkoutOptions)
         loading.value = false
     } else {
@@ -567,7 +568,7 @@ const handlePayment = async (isRetry = false) => {
         loading.value = false
     }
     } catch (error) {
-        console.error('Paddle checkout failed:', error)
+        console.error('Paddle checkout failed')
         ElMessageBox.alert(t('checkout.paddleLoadFailed'), t('checkout.errorTitle'))
         loading.value = false
     } finally {

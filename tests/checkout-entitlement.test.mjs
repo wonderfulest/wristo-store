@@ -11,7 +11,7 @@ const script = ts.transpileModule(handler, { compilerOptions: { target: ts.Scrip
 async function checkout(response) {
   const calls = []
   const context = {
-    checkoutOpening: { value: false }, isWristoPremiumBundle: { value: false },
+    disposed: false, checkoutOpening: { value: false }, isWristoPremiumBundle: { value: false },
     email: { value: 'buyer@example.com' }, accountEmail: { value: '' }, emailError: {},
     normalizeEmail: x => x, validateEmail: () => true, isBundleTokenFlow: { value: false },
     request: { value: { appid: 42, accounttoken: 'watch' } },
