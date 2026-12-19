@@ -16,12 +16,13 @@
         <button type="button" :aria-label="zh ? '关闭' : 'Close'" @click="picker?.close()">×</button>
         <h2 id="qr-title">{{ zh ? '下载 Wristo App' : 'Get the Wristo app' }}</h2>
         <p>{{ zh ? '用手机相机扫描对应的二维码' : 'Scan with your phone’s camera' }}</p>
-        <div class="codes">
-          <a v-for="store in stores" :key="store.name" :href="store.url" target="_blank" rel="noopener noreferrer">
-            <QrcodeVue :value="store.url" :size="168" :margin="4" level="M" render-as="svg" />
-            {{ store.name }} ↗
-          </a>
-        </div>
+        <AppDownloadLinks compact>
+          <template #code="{ url }">
+            <a :href="url" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <QrcodeVue :value="url" :size="168" :margin="4" level="M" render-as="svg" />
+            </a>
+          </template>
+        </AppDownloadLinks>
       </div>
     </dialog>
   </div>
@@ -29,6 +30,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import AppDownloadLinks from './AppDownloadLinks.vue'
 import QrcodeVue from 'qrcode.vue'
 import { useCompanionAppsStore } from '@/store/companionApps'
 
@@ -38,10 +40,6 @@ const downloads = useCompanionAppsStore()
 const picker = ref<HTMLDialogElement>()
 const platform = ref<'android' | 'ios' | null>(null)
 const mobileUrl = computed(() => platform.value ? downloads.apps[platform.value] : '')
-const stores = computed(() => [
-  { name: 'App Store', url: downloads.apps.ios },
-  { name: 'Google Play', url: downloads.apps.android },
-].filter(store => store.url))
 
 onMounted(() => {
   const ua = navigator.userAgent
@@ -62,8 +60,6 @@ onMounted(() => {
 .sheet button{position:absolute;right:10px;top:8px;width:36px;height:36px;font-size:24px;color:#152236}
 h2{font-size:21px;margin:0 22px}
 p{color:#64758a;font-size:14px;margin:6px 0 14px}
-.codes{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.codes a{color:#245fee;display:grid;text-decoration:none;font-weight:600}
 @media(max-width:850px){
   .app-card{padding:8px 12px;font-size:13px;gap:8px}
   .app-card span,.app-card>svg{display:none}
