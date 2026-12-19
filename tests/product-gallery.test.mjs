@@ -7,11 +7,6 @@ import { transformWithEsbuild } from 'vite'
 const productGalleryUrl = new URL('../src/utils/productGallery.ts', import.meta.url)
 const productImageGalleryUrl = new URL('../src/components/ProductImageGallery.vue', import.meta.url)
 const productDetailUrl = new URL('../src/views/products/ProductDetail.vue', import.meta.url)
-const productShareImageManagementUrl = new URL(
-  '../src/composables/useProductShareImageManagement.ts',
-  import.meta.url,
-)
-const productApiUrl = new URL('../src/api/product.ts', import.meta.url)
 const productTypesUrl = new URL('../src/types/product.ts', import.meta.url)
 const productShareImagesAdminApiUrl = new URL('../src/api/product-share-images.ts', import.meta.url)
 const productShareImagePolicyUrl = new URL('../src/utils/productShareImagePolicy.ts', import.meta.url)
@@ -686,6 +681,11 @@ test('public product share image DTO exposes only the public response fields', a
     { name: 'sortOrder', optional: false, type: 'number | null' },
     { name: 'altText', optional: false, type: 'string | null' },
     { name: 'imageUrl', optional: false, type: 'string' },
+    { name: 'previewUrl', optional: true, type: 'string | null' },
+    { name: 'downloadUrl', optional: true, type: 'string | null' },
+    { name: 'type', optional: true, type: 'string' },
+    { name: 'width', optional: true, type: 'number | null' },
+    { name: 'height', optional: true, type: 'number | null' },
   ])
 })
 
@@ -694,7 +694,8 @@ test('admin product share image DTO and API retain the full admin contract', asy
     readFile(productTypesUrl, 'utf8'),
     readFile(productShareImagesAdminApiUrl, 'utf8'),
   ])
-  const adminDtoBody = extractInterfaceBody(productTypesSource, 'ProductShareImageVO')
+  assert.match(productTypesSource, /export type ProductShareImageVO = ProductImageVO/)
+  const adminDtoBody = extractInterfaceBody(productTypesSource, 'ProductImageVO')
 
   for (const field of [
     'id',
@@ -732,7 +733,7 @@ test('admin share image reorder API uses the atomic order endpoint and payload c
   assert.match(reorderApiBlock, /Promise<ProductShareImageVO\[\]>/)
   assert.match(
     reorderApiBlock,
-    /instance\.put\(`\/admin\/products\/\$\{appId\}\/share-images\/order`,\s*\{\s*productImageIds\s*\}\)/,
+    /instance\.put\(`\/admin\/products\/\$\{appId\}\/images\/order`,\s*\{\s*productImageIds\s*\}\)/,
   )
 })
 
@@ -786,111 +787,27 @@ test('ShareImageManager consumes upload limits only from the shared policy', asy
   assert.match(source, /file\.size > MAX_SHARE_IMAGE_FILE_SIZE_BYTES/)
 })
 
-test('public API uses the public DTO while ProductDetail and the gallery use the source contract', async () => {
-  const [productApiSource, productImageGallerySource, productDetailSource, managementSource] = await Promise.all([
-    readFile(productApiUrl, 'utf8'),
-    readFile(productImageGalleryUrl, 'utf8'),
-    readFile(productDetailUrl, 'utf8'),
-    readFile(productShareImageManagementUrl, 'utf8'),
-  ])
-  const publicApiBlock = extractExportedConstBlock(productApiSource, 'getProductShareImages')
-  const galleryPropsBlock = productImageGallerySource.match(
-    /defineProps<\{([\s\S]*?)\}>\(\)/,
-  )?.[1]
-  const productDetailTypeImport = productDetailSource.match(
-    /import type \{([\s\S]*?)\} from ['"]@\/types['"]/,
-  )?.[1]
-
-  assert.match(productApiSource, /import type \{[^}]*\bProductShareImagePublicVO\b[^}]*\} from ['"]@\/types['"]/)
-  assert.match(publicApiBlock, /Promise<ProductShareImagePublicVO\[\]>/)
-  assert.ok(galleryPropsBlock, 'Expected ProductImageGallery defineProps block')
-  assert.match(galleryPropsBlock, /^\s*images:\s*ProductShareImageSource\[\]/m)
-  assert.doesNotMatch(galleryPropsBlock, /\bProductShareImageVO\b/)
-  assert.doesNotMatch(productImageGallerySource, /\bProductShareImagePublicVO\b/)
-  assert.match(
-    productImageGallerySource,
-    /type ProductShareImageSource[\s\S]*?from ['"]@\/utils\/productGallery['"]/,
-  )
-  assert.ok(productDetailTypeImport, 'Expected ProductDetail type import block')
-  assert.doesNotMatch(productDetailTypeImport, /\bProductShareImagePublicVO\b/)
-  assert.match(
-    managementSource,
-    /type ProductShareImageSource[\s\S]*?from ['"]@\/utils\/productGallery['"]/,
-  )
-  assert.match(
-    managementSource,
-    /const shareImages = ref<ProductShareImageSource\[\]>\(\[\]\)/,
-  )
-  assert.match(productDetailSource, /useProductShareImageManagement/)
+test('public product detail consumes embedded images without an admin request', async () => {
+  const [detail, gallery] = await Promise.all([readFile(productDetailUrl, 'utf8'), readFile(productImageGalleryUrl, 'utf8')])
+  assert.match(gallery, /images: ProductShareImageSource\[\]/)
+  assert.doesNotMatch(detail, /fetchProductShareImages|uploadProductShareImages|deleteProductShareImage|reorderProductShareImages/)
+  assert.doesNotMatch(detail, /<ProductImageGallery[^>]*:editable=/)
 })
 
-test('ProductDetail wires admin-only gallery management and all busy states', async () => {
-  const [productDetailSource, managementSource] = await Promise.all([
-    readFile(productDetailUrl, 'utf8'),
-    readFile(productShareImageManagementUrl, 'utf8'),
-  ])
-
-  assert.match(productDetailSource, /import \{ ElMessage, ElMessageBox \} from ['"]element-plus['"]/)
-  for (const apiName of [
-    'fetchProductShareImages',
-    'uploadProductShareImages',
-    'deleteProductShareImage',
-    'reorderProductShareImages',
-  ]) {
-    assert.match(productDetailSource, new RegExp(`\\b${apiName}\\b`))
-  }
-  assert.match(productDetailSource, /\bMAX_SHARE_IMAGES\b/)
-  assert.match(managementSource, /\bMAX_SHARE_IMAGE_FILE_SIZE_BYTES\b/)
-  assert.match(managementSource, /\bSUPPORTED_SHARE_IMAGE_TYPES\b/)
-
-  assert.match(productDetailSource, /useProductShareImageManagement\(/)
-  assert.match(productDetailSource, /shareImagesUploading/)
-  assert.match(productDetailSource, /shareImageDeletingId/)
-  assert.match(productDetailSource, /shareImagesReordering/)
-  assert.match(productDetailSource, /canManageShareImages/)
-  assert.match(productDetailSource, /:editable="canManageShareImages"/)
-  assert.match(
-    productDetailSource,
-    /:can-add-images="canManageShareImages && shareImages\.length < MAX_SHARE_IMAGES"/,
-  )
-  assert.match(productDetailSource, /:uploading="shareImagesUploading"/)
-  assert.match(productDetailSource, /:deleting-id="shareImageDeletingId"/)
-  assert.match(productDetailSource, /:reordering="shareImagesReordering"/)
-  assert.match(productDetailSource, /@add-images="handleAddShareImages"/)
-  assert.match(productDetailSource, /@delete-image="handleDeleteShareImage"/)
-  assert.match(productDetailSource, /@reorder-images="handleReorderShareImages"/)
+test('image management requires the admin route and includes upload and delete busy states', async () => {
+  const routes = await readFile(new URL('../src/router/routes.ts', import.meta.url), 'utf8')
+  const manager = await readFile(shareImageManagerUrl, 'utf8')
+  assert.match(routes, /path: '\/admin\/share-images'[^}]*requiresAuth: true[^}]*requiresAdmin: true/)
+  assert.match(manager, /:loading="uploading"/)
+  assert.match(manager, /:loading="deletingId === image.id"/)
+  assert.match(manager, /v-loading="imagesLoading"/)
 })
 
-test('ProductDetail loads admin images only for admins and preserves the public read branch', async () => {
-  const [productDetailSource, productApiSource] = await Promise.all([
-    readFile(productDetailUrl, 'utf8'),
-    readFile(productApiUrl, 'utf8'),
-  ])
-
-  assert.match(
-    productApiSource,
-    /export const getProductShareImages[\s\S]*?instance\.get\(`\/public\/products\/app\/\$\{appId\}\/share-images`\)/,
-  )
-  assert.match(
-    productDetailSource,
-    /import ProductImageGallery from ['"]@\/components\/ProductImageGallery\.vue['"]/,
-  )
-  assert.match(productDetailSource, /<ProductImageGallery[\s\S]*?:images="shareImages"/)
-  assert.match(productDetailSource, /:fallback-image-url="productPreviewFallback"/)
-  assert.match(productDetailSource, /:product-name="product\?\.name \|\| t\('product\.previewAlt'\)"/)
-  assert.match(productDetailSource, /const shareImageAppId = computed\(\(\) => product\.value\?\.appId \?\? null\)/)
-  assert.match(productDetailSource, /\{ appId: shareImageAppId, isAdmin \}/)
-  assert.match(productDetailSource, /fetchPublicImages: getProductShareImages/)
-  assert.match(productDetailSource, /fetchAdminImages: fetchProductShareImages/)
-  assert.match(
-    productDetailSource,
-    /useLatestRouteProductLoad<ProductVO>\([\s\S]*?commitProduct:[\s\S]*?product\.value = productDetail[\s\S]*?loadDownstream:[\s\S]*?Promise\.all\(\[[\s\S]*?loadRatingState\(context\)[\s\S]*?loadProductReviews\(context\)[\s\S]*?loadAdminMetricsFor\(context\)[\s\S]*?\]\)/,
-  )
-  assert.doesNotMatch(productDetailSource, /loadProductShareImages\(\)/)
-  assert.doesNotMatch(productDetailSource, /class="product-image-wrap"/)
-  assert.doesNotMatch(productDetailSource, /\.product-image-wrap\s*\{/)
-  assert.doesNotMatch(productDetailSource, /\.product-image\s*\{/)
-  assert.doesNotMatch(productDetailSource, /\.product-image-fallback\s*\{/)
+test('admin image reads and writes share the app-specific product images endpoint', async () => {
+  const api = await readFile(productShareImagesAdminApiUrl, 'utf8')
+  assert.match(api, /instance\.get\(`\/admin\/products\/\$\{appId\}\/images`\)/)
+  assert.match(api, /instance\.post\(`\/admin\/products\/\$\{appId\}\/images`, formData/)
+  assert.match(api, /instance\.delete\(`\/admin\/products\/\$\{appId\}\/images\/\$\{productImageId\}`\)/)
 })
 
 test('ProductDetail renders the unified productImages gallery returned by product detail', async () => {
@@ -920,7 +837,6 @@ test('ProductDetail watches route product IDs immediately instead of loading det
     /watch\(\s*\(\) => route\.params\.id,[\s\S]*?loadRouteProduct[\s\S]*?immediate:\s*true/,
   )
   assert.match(productDetailSource, /useLatestRouteProductLoad/)
-  assert.match(productDetailSource, /const shareImageAppId = computed\(\(\) => product\.value\?\.appId \?\? null\)/)
-  const mountedBlock = productDetailSource.slice(productDetailSource.indexOf('onMounted('))
-  assert.doesNotMatch(mountedBlock, /getProductDetail|loadRatingState|loadProductReviews|loadAdminMetrics|applySeo/)
+  assert.match(productDetailSource, /getCurrentAppId: \(\) => product\.value\?\.appId \?\? null/)
+  assert.doesNotMatch(productDetailSource, /onMounted\([\s\S]*?getProductDetail/)
 })

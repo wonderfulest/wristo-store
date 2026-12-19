@@ -6,24 +6,23 @@ import { ref } from 'vue'
 
 const source = readFileSync(new URL('../src/components/storefront/DesignerProductsFeed.vue', import.meta.url), 'utf8')
 const script = source.match(/<script setup lang="ts">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm, '')
-const { code } = await transform(script + '\nreturn { items, failed, hasMore, load }', { loader: 'ts' })
+const { code } = await transform(script + '\nreturn { items, failed, loading, load }', { loader: 'ts' })
 function setup(api) {
   const props = { appId: 233072, ownerId: 882 }
   let reset
   const state = new Function('ref', 'defineProps', 'useRouter', 'useLocaleStore', 'useI18n', 'watch', 'onBeforeUnmount', 'nextTick', 'getMerchantAppsPage', code)(ref, () => props, () => ({}), () => ({}), () => ({ t: x => x }), (_source, callback) => { reset = callback }, () => {}, async () => {}, api)
   return { props, state, reset: () => reset() }
 }
-test('loads only the requested designer, excludes current app and deduplicates pages', async () => {
+test('designer preview excludes the current app, deduplicates and links to the full catalog', async () => {
   const calls = []
   const { state } = setup(async query => {
     calls.push(query)
-    return { pages: 2, list: query.pageNum === 1 ? [{ appId: 233072 }, { appId: 1 }] : [{ appId: 1 }, { appId: 2 }] }
+    return { list: [233072, 1, 1, 2, 3, 4, 5].map(appId => ({ appId })) }
   })
   await state.load()
-  await state.load()
-  await state.load()
-  assert.deepEqual(calls, [1, 2].map(pageNum => ({ userId: 882, pageNum, pageSize: 12 })))
-  assert.deepEqual(state.items.value.map(x => x.appId), [1, 2])
+  assert.deepEqual(calls, [{ userId: 882, pageNum: 1, pageSize: 7 }])
+  assert.deepEqual(state.items.value.map(x => x.appId), [1, 2, 3, 4, 5])
+  assert.match(source, /\/brands\/\$\{props.ownerId\}/)
 })
 test('ignores a previous designer response after navigating to another designer', async () => {
   const requests = []
@@ -50,5 +49,6 @@ test('retries the failed page without skipping it', async () => {
   assert.equal(state.failed.value, true)
   await state.load()
   assert.equal(state.failed.value, false)
-  assert.equal(state.hasMore.value, false)
+  assert.equal(state.loading.value, false)
+  assert.equal(attempts, 2)
 })

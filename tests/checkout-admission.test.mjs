@@ -41,9 +41,9 @@ test('every direct Paddle checkout opener awaits admission', () => {
 test('paused checkout exits locally and clears loading before SDK error handling', async () => {
   for (const path of ['views/StudioMembership.vue', 'views/shop/CheckoutSubscription.vue', 'views/shop/Checkout.vue', 'composables/useCartCheckout.ts']) {
     const content = readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
-    const block = content.match(/try \{\s*await requireCheckoutAdmission\(\)\s*\} catch(?: \(error\))? \{[\s\S]*?\n\s*\}/)?.[0]
+    const block = content.match(/try \{\s*(?:(?:if \([^\n]+\) )?await requirePremiumPurchaseEligibility\(\)\s*)?await requireCheckoutAdmission\(\)\s*\} catch(?: \(error\))? \{[\s\S]*?\n\s*\}/)?.[0]
     assert.ok(block, `${path}: isolated admission error handler`)
-    const context = vm.createContext({ requireCheckoutAdmission: async () => { throw Error('503') }, loading: { value: true }, loadingPlanCode: { value: 'plan' }, activeCheckout: {}, opened: false })
+    const context = vm.createContext({ isWristoPremiumBundle: { value: true }, userStore: { token: "test" }, requirePremiumPurchaseEligibility: async () => {}, requireCheckoutAdmission: async () => { throw Error('503') }, loading: { value: true }, loadingPlanCode: { value: 'plan' }, activeCheckout: {}, opened: false })
     await vm.runInContext(`(async () => { ${block}; opened = true })()`, context)
     assert.equal(context.opened, false, path)
     if (path.includes('StudioMembership')) assert.equal(context.loadingPlanCode.value, null)

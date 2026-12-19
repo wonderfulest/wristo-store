@@ -1,4 +1,5 @@
 import { webFacePrice } from '../src/utils/watchFacePrice.js'
+import { loadEditorial, matchesFace } from '../src/utils/editorial.js'
 import { productCard } from '../src/utils/productCard.js'
 import { localizeProduct } from '../src/utils/productLocalization.js'
 
@@ -16,16 +17,22 @@ export async function productPreview(request: Request, load = fetch) {
   try {
     // Fetch only the neutral build shell, never forward user cookies or query strings.
     const options = { signal: AbortSignal.timeout(3500), redirect: 'error' as const }
-    const [shell, result] = await Promise.all([
+    const [shell, result, editorial] = await Promise.all([
       load(new URL('/app.html', url), options).then(res => res.ok ? res.text() : null),
       load('https://api.wristo.io/api/public/products/app/' + id + '?populate=image', options)
         .then(res => res.ok ? res.json() : null),
+      !locale || locale === 'en' ? loadEditorial(id, url.origin, load) : undefined,
     ])
     const product = result?.data
     if (!shell?.includes('property="og:title"') || String(product?.appId) !== id ||
         !product.name?.trim() || product.publiclyVisible === false || product.isDeleted) return
     const localized = localizeProduct(product, locale || 'en')
+    const copy = matchesFace(editorial, localized)
     const card = productCard(localized)
+    if (copy) {
+      card.title = copy.title
+      card.description = copy.description
+    }
     const fields: Record<string, string | undefined> = {
       description: card.description, 'og:url': canonical,
       'og:title': card.title, 'twitter:title': card.title,
@@ -45,6 +52,9 @@ export async function productPreview(request: Request, load = fetch) {
         <script type="application/ld+json" data-seo-jsonld="true">${schema}</script></head>`)
       .replace(/(<meta (?:property|name)="([^"]+)" content=")[^"]*"/g,
         (tag, prefix, key) => fields[key] ? prefix + escapeHtml(fields[key]!) + '"' : tag)
+      .replace('<div id="app"></div>', () => copy
+        ? '<div id="app"><h1>' + escapeHtml(copy.name) + '</h1><p>' + escapeHtml(copy.body) + '</p></div>'
+        : '<div id="app"></div>')
     return new Response(request.method === 'HEAD' ? null : html, { headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, max-age=0, must-revalidate',

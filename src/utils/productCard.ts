@@ -19,7 +19,12 @@ function summary(product: ProductVO, name: string) {
     !/^(?:available data types|supported data types|how to |please |purchase |payment |installation )/i.test(line))
   if (intro) {
     const chars = Array.from(intro)
-    return chars.length > 155 ? chars.slice(0, 154).join('').trimEnd() + '…' : intro
+    if (chars.length <= 155) return intro
+    const prefix = chars.slice(0, 154).join('')
+    const boundary = prefix.lastIndexOf(' ')
+    const cut = boundary >= 120 && /[a-z]/i.test(chars[154]) && /[a-z]$/i.test(prefix)
+      ? prefix.slice(0, boundary) : prefix
+    return cut.trimEnd() + '…'
   }
   const tags = [...new Set(product.tags?.filter(tag => tag.status === 1).map(tag => tag.name.trim()).filter(Boolean))]
   const details = tags.slice(0, 5).join(' · ')

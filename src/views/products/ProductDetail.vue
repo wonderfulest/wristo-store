@@ -42,6 +42,7 @@
             <SaveFace v-if="product?.appId" :product="product" />
           </div>
           <h1 class="product-title">{{ displayProduct?.name }}</h1>
+          <p v-if="faceCopy" class="face-overview">{{ faceCopy.body }}</p>
         <ul v-if="visibleTags.length" class="product-tags" :aria-label="localeStore.currentLocale.startsWith('zh') ? '标签' : 'Tags'">
           <li v-for="tag in visibleTags" :key="tag.id">
             <router-link class="product-tag" :to="addLocaleToPath(`/explore/tag/${encodeURIComponent(tag.slug)}/popular`, localeStore.currentLocale)">
@@ -286,6 +287,21 @@ const localeStore = useLocaleStore()
 const { t } = useI18n()
 const { isAdmin } = useCountDisplay()
 const product = ref<ProductVO | null>(null)
+import { loadEditorial, matchesFace, type Editorial } from '@/utils/editorial'
+const editorial = ref<Editorial>()
+const faceCopy = computed(() => product.value && /^\/(?:en\/)?app\//.test(route.path)
+  ? matchesFace(editorial.value, product.value) : undefined)
+watch(() => product.value?.appId, async (id, _, onCleanup) => {
+  editorial.value = undefined
+  if (!id) return
+  let cancelled = false
+  onCleanup(() => { cancelled = true })
+  const copy = await loadEditorial(String(id), window.location.origin)
+  if (!cancelled && copy && product.value) {
+    editorial.value = copy
+    applySeo(productSeo(localized(product.value), route.path, faceCopy.value))
+  }
+})
 const displayProduct = computed(() => product.value ? localized(product.value) : null)
 const adminMetrics = ref<ProductStoreMetricsVO | null>(null)
 import { selectedDevice as localSelectedDevice } from '@/composables/selectedDevice'
@@ -673,7 +689,7 @@ const {
     ])
     context.commit(() => {
       if (!product.value) return
-      applySeo(productSeo(localized(product.value), route.path))
+      applySeo(productSeo(localized(product.value), route.path, faceCopy.value))
       restoreProductDetailState(context)
     })
   },
@@ -690,7 +706,7 @@ watch(
 )
 
 watch(() => [localeStore.currentLocale, route.path], () => {
-  if (product.value) applySeo(productSeo(localized(product.value), route.path))
+  if (product.value) applySeo(productSeo(localized(product.value), route.path, faceCopy.value))
 })
 
 

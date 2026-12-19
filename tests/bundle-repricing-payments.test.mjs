@@ -25,7 +25,7 @@ test('zero floor and invalid percentages',()=>{
 test('same price ID with changed base must discard cached discount',()=>{
  const body=checkout.slice(checkout.indexOf('const discountInfo ='),checkout.indexOf('const currencyCode ='))
  const info=compile(body,'discountInfo.value',{
- computed:fn=>({get value(){return fn()}}),getPriceIdForCheckout:{value:'pri_same'}, product:{value:{price:12.99}},
+ isBundle:{value:true},computed:fn=>({get value(){return fn()}}),getPriceIdForCheckout:{value:'pri_same'}, product:{value:{price:12.99}},
  store:{discountsByPriceId:{pri_same:{valid:true,originalPrice:9.9,finalPrice:7.92,currency:'USD'}}},
  })
  assert.equal(info,null)

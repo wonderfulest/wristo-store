@@ -1,3 +1,4 @@
+import type { Editorial } from './utils/editorial'
 import { productCard } from '@/utils/productCard'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import blogPages from '@/content/blog/pages.json'
@@ -285,12 +286,13 @@ export function applySeo(config: SeoConfig): void {
   ])
 }
 
-export function productSeo(product: ProductVO, path: string): SeoConfig {
+export function productSeo(product: ProductVO, path: string, copy?: Editorial): SeoConfig {
   return {
     ...productCard(product),
+    ...(copy ? { title: copy.title, description: copy.description } : {}),
     path,
     type: 'product',
-    jsonLd: [productSchema(product, path)],
+    jsonLd: [{ ...productSchema(product, path), ...(copy ? {description: copy.description} : {}) }],
   }
 }
 

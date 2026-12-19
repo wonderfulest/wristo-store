@@ -118,17 +118,17 @@
               :auto-upload="false"
               :limit="MAX_SHARE_IMAGES"
               :accept="shareImageAccept"
-              :disabled="uploading || remainingSlots === 0"
+              :disabled="imagesLoading || deletingId !== null || uploading || remainingSlots === 0"
               :on-exceed="handleExceed"
             >
-              <el-button :disabled="uploading || remainingSlots === 0">Select images</el-button>
+              <el-button :disabled="imagesLoading || deletingId !== null || uploading || remainingSlots === 0">Select images</el-button>
             </el-upload>
 
             <el-button
               v-if="pendingFiles.length"
               type="primary"
               :loading="uploading"
-              :disabled="pendingFiles.length > remainingSlots"
+              :disabled="imagesLoading || deletingId !== null || uploading || pendingFiles.length > remainingSlots"
               @click="handleUpload"
             >
               Upload {{ pendingFiles.length }} {{ pendingFiles.length === 1 ? 'image' : 'images' }}
@@ -162,6 +162,7 @@
                     type="danger"
                     link
                     :loading="deletingId === image.id"
+                    :disabled="uploading || deletingId !== null"
                     :aria-label="`Delete ${getShareImageName(image)}`"
                     @click="handleDelete(image)"
                   >
@@ -225,7 +226,11 @@ const deletingId = ref<number | null>(null)
 
 const remainingSlots = computed(() => Math.max(0, MAX_SHARE_IMAGES - shareImages.value.length))
 
+let productRequest = 0
+let imageRequest = 0
+
 const loadProducts = async () => {
+  const request = ++productRequest
   productsLoading.value = true
   try {
     const page = await fetchAdminProductPage({
@@ -234,6 +239,7 @@ const loadProducts = async () => {
       name: keyword.value.trim() || undefined,
       orderBy: 'created_at:desc',
     })
+    if (request !== productRequest) return
     products.value = page.list || []
     total.value = Number(page.total || 0)
 
@@ -243,12 +249,14 @@ const loadProducts = async () => {
     } else if (products.value.length) {
       await selectProduct(products.value[0])
     } else {
+      ++imageRequest
+      imagesLoading.value = false
       selectedProduct.value = null
       shareImages.value = []
       pendingFiles.value = []
     }
   } finally {
-    productsLoading.value = false
+    if (request === productRequest) productsLoading.value = false
   }
 }
 
@@ -258,7 +266,7 @@ const handleSearch = () => {
 }
 
 const selectProduct = async (product: ProductVO) => {
-  if (selectedProduct.value?.appId === product.appId && !imagesLoading.value) return
+  if (selectedProduct.value?.appId === product.appId) return
   selectedProduct.value = product
   shareImages.value = []
   pendingFiles.value = []
@@ -266,13 +274,15 @@ const selectProduct = async (product: ProductVO) => {
 }
 
 const loadShareImages = async (appId: number) => {
+  const request = ++imageRequest
   imagesLoading.value = true
   try {
-    shareImages.value = await fetchProductShareImages(appId)
+    const images = await fetchProductShareImages(appId)
+    if (request === imageRequest) shareImages.value = images
   } catch {
-    shareImages.value = []
+    if (request === imageRequest) shareImages.value = []
   } finally {
-    imagesLoading.value = false
+    if (request === imageRequest) imagesLoading.value = false
   }
 }
 
@@ -282,7 +292,9 @@ const handleExceed = (_files: File[], currentFiles: UploadFiles) => {
 }
 
 const handleUpload = async () => {
-  if (!selectedProduct.value) return
+  if (!selectedProduct.value || uploading.value || deletingId.value !== null || imagesLoading.value) return
+  const appId = selectedProduct.value.appId
+  const request = imageRequest
   const files = pendingFiles.value
     .map(file => file.raw)
     .filter((file): file is UploadRawFile => Boolean(file))
@@ -308,7 +320,12 @@ const handleUpload = async () => {
 
   uploading.value = true
   try {
-    shareImages.value = await uploadProductShareImages(selectedProduct.value.appId, files)
+    const images = await uploadProductShareImages(appId, files)
+    if (request !== imageRequest) {
+      if (selectedProduct.value?.appId === appId) await loadShareImages(appId)
+      return
+    }
+    shareImages.value = images
     pendingFiles.value = []
     ElMessage.success('Share images uploaded and bound')
   } finally {
@@ -317,7 +334,9 @@ const handleUpload = async () => {
 }
 
 const handleDelete = async (image: ProductShareImageVO) => {
-  if (!selectedProduct.value) return
+  if (!selectedProduct.value || uploading.value || deletingId.value !== null || imagesLoading.value) return
+  const appId = selectedProduct.value.appId
+  const request = imageRequest
   try {
     await ElMessageBox.confirm(
       'Delete this share image? Other share and product images will remain unchanged.',
@@ -332,9 +351,14 @@ const handleDelete = async (image: ProductShareImageVO) => {
     return
   }
 
+  if (request !== imageRequest || uploading.value || deletingId.value !== null) return
   deletingId.value = image.id
   try {
-    await deleteProductShareImage(selectedProduct.value.appId, image.id)
+    await deleteProductShareImage(appId, image.id)
+    if (request !== imageRequest) {
+      if (selectedProduct.value?.appId === appId) await loadShareImages(appId)
+      return
+    }
     shareImages.value = shareImages.value.filter(item => item.id !== image.id)
     ElMessage.success('Share image deleted')
   } finally {

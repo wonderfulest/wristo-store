@@ -52,7 +52,7 @@ test('store share image API can page every app and manage app-bound assets', asy
   assert.match(shareApi, /fetchProductShareImages/)
   assert.match(shareApi, /uploadProductShareImages/)
   assert.match(shareApi, /deleteProductShareImage/)
-  assert.match(shareApi, /\/admin\/products\/\$\{appId\}\/share-images/)
+  assert.match(shareApi, /\/admin\/products\/\$\{appId\}\/images/)
   assert.match(shareApi, /formData\.append\('files', file\)/)
 })
 

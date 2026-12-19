@@ -1,3 +1,5 @@
+import { writeEditorial } from './editorial.mjs'
+import { publicCatalog } from './public-catalog.mjs'
 import { selectPrerenderRoutes, canonicalOrigin, assertRenderedPage, publicCategoryRoutes } from './seo-policy.mjs'
 import { chromium } from 'playwright'
 import { mapConcurrent, createResponseCache } from './prerender-runtime.mjs'
@@ -75,6 +77,7 @@ async function main() {
 
   const robots = await readFile(path.join(rootDir, 'public/robots.txt'), 'utf8')
   await writeFile(path.join(distDir, 'robots.txt'), robots.replace(/^Sitemap:.*$/m, `Sitemap: ${siteUrl}/sitemap.xml`))
+  await writeEditorial(distDir, routes)
   await writeSitemap(routes)
   await writeLlms(routes)
 
@@ -110,21 +113,17 @@ async function discoverRoutes() {
   const routes = []
   const [
     categories,
-    hotProducts,
-    newProducts,
     searchedProducts,
     faqGuideRoutes,
   ] = await Promise.all([
     safeApiGet('/public/categories/all'),
-    safeApiGet('/public/products/hot?limit=60'),
-    safeApiGet('/public/products/new?limit=60'),
-    safeApiGet('/public/products/search/v2?keyword=&pageNum=1&pageSize=100'),
+    publicCatalog(),
     loadFaqGuideRoutes(),
   ])
 
   routes.push(...publicCategoryRoutes(asList(categories)))
 
-  for (const product of [...asList(hotProducts), ...asList(newProducts), ...asList(searchedProducts)]) {
+  for (const product of searchedProducts) {
     const appId = product?.appId
     if (appId !== undefined && appId !== null) {
       const route = `/app/${encodeURIComponent(String(appId))}`

@@ -75,3 +75,14 @@ test('neutral fallback gets a single canonical and safe product data', async () 
   assert.equal(schema.offers.price, '1.99')
   assert.equal(schema.name, 'Ice </script>')
 })
+
+test('long product snippets preserve whole English words and unspaced text', async () => {
+  const start = 'Mountain dial '.repeat(10)
+  for (const [description, expected] of [
+    [start + 'customizationoptions available', start.trimEnd() + '…'],
+    ['山'.repeat(160), '山'.repeat(154) + '…'],
+  ]) {
+    const html = await (await preview({ ...product, description })).text()
+    assert.ok(html.includes('og:description" content="' + expected + '"'))
+  }
+})
