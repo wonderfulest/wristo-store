@@ -66,6 +66,10 @@ async function main() {
     loadLocalizedStaticRoutes(),
   ])
   const blogRoutes = await writeBlogPages()
+  // Blog pages have their own canonical. A generic SPA fallback has no fixed URL.
+  const fallback = path.join(distDir, 'app.html')
+  const shell = await readFile(fallback, 'utf8')
+  await writeFile(fallback, shell.replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g, ''))
   const routes = uniqueRoutes([...blogRoutes, ...staticRoutes, ...localizedStaticRoutes, ...discoveredRoutes])
   const prerenderRouteList = selectPrerenderRoutes(uniqueRoutes(staticRoutes), orderedUniqueRoutes(localizedStaticRoutes), orderedUniqueRoutes(discoveredRoutes), maxPrerenderRoutes)
 
@@ -192,9 +196,6 @@ function isHiddenFaqGuideRoutePost(post) {
 }
 
 async function prerenderRoutes(routes) {
-  const shellHtml = await readFile(path.join(distDir, 'index.html'), 'utf8')
-  // Preserve a neutral SPA fallback for routes that have no static snapshot.
-  await writeFile(path.join(distDir, 'app.html'), shellHtml)
   // Vercel's build image lacks the shared libraries required by Playwright's downloaded browser.
   const serverlessChromium = process.env.VERCEL && process.platform === 'linux'
     ? (await import('@sparticuz/chromium')).default

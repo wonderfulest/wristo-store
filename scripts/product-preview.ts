@@ -1,3 +1,4 @@
+import { webFacePrice } from '../src/utils/watchFacePrice.ts'
 import { productCard } from '../src/utils/productCard.ts'
 import { localizeProduct } from '../src/utils/productLocalization.ts'
 
@@ -23,15 +24,25 @@ export async function productPreview(request: Request, load = fetch) {
     const product = result?.data
     if (!shell?.includes('property="og:title"') || String(product?.appId) !== id ||
         !product.name?.trim() || product.publiclyVisible === false || product.isDeleted) return
-    const card = productCard(localizeProduct(product, locale || 'en'))
+    const localized = localizeProduct(product, locale || 'en')
+    const card = productCard(localized)
     const fields: Record<string, string | undefined> = {
       description: card.description, 'og:url': canonical,
       'og:title': card.title, 'twitter:title': card.title,
       'og:description': card.description, 'twitter:description': card.description,
       'og:image': card.image, 'twitter:image': card.image,
     }
+    const schema = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Product', sku: id, url: canonical,
+      name: localized.name, description: card.description, image: card.image,
+      offers: typeof product.price === 'number' && product.price >= 0 ? {
+        '@type': 'Offer', url: canonical, priceCurrency: 'USD', price: webFacePrice(product.price).toFixed(2),
+      } : undefined,
+    }).replace(/</g, '\\u003c')
     const html = shell.replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeHtml(card.title) + '</title>')
-      .replace(/<link rel="canonical" href="[^"]*"/, () => '<link rel="canonical" href="' + canonical + '"')
+      .replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g, '')
+      .replace('</head>', () => `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">
+        <script type="application/ld+json" data-seo-jsonld="true">${schema}</script></head>`)
       .replace(/(<meta (?:property|name)="([^"]+)" content=")[^"]*"/g,
         (tag, prefix, key) => fields[key] ? prefix + escapeHtml(fields[key]!) + '"' : tag)
     return new Response(request.method === 'HEAD' ? null : html, { headers: {
