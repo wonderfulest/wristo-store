@@ -68,7 +68,7 @@ const localizedPath = (path: string) => addLocaleToPath(path, localeStore.curren
 </script>
 
 <style scoped>
-.footer { background: #f4f5f1; color: var(--color-muted, #5e706d); border-top: 1px solid var(--color-line); padding: 44px 0 max(24px, env(safe-area-inset-bottom)); text-align: left; }
+.footer { position: relative; z-index: var(--layer-footer); background: #f4f5f1; color: var(--color-muted, #5e706d); border-top: 1px solid var(--color-line); padding: 44px 0 max(24px, env(safe-area-inset-bottom)); text-align: left; }
 .footer-container { max-width: 1280px; }
 .footer-main { display: grid; grid-template-columns: minmax(280px, 1.35fr) minmax(120px, .65fr) minmax(190px, 1fr) minmax(200px, 1.1fr); gap: 32px; padding-bottom: 32px; }
 .footer-main--without-community { grid-template-columns: minmax(280px, 1.35fr) minmax(120px, .65fr) minmax(200px, 1.1fr); }
@@ -86,8 +86,8 @@ const localizedPath = (path: string) => addLocaleToPath(path, localeStore.curren
 .footer-downloads :deep(.app-download-link strong) { font-size: 15px; }
 .brand-period { color: var(--color-brand); }
 .footer-links { display: flex; flex-direction: column; align-items: flex-start; }
-.footer-links a { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
-.footer-email { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14px; color: var(--color-brand-strong) !important; overflow-wrap: anywhere; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
+.footer-email { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; color: var(--color-brand-strong) !important; overflow-wrap: anywhere; }
 .footer-contact address { margin-top: 14px; font-style: normal; font-size: 12px; line-height: 1.8; }
 .company-name { display: block; margin-bottom: 4px; color: var(--color-ink); font-weight: 600; }
 .footer-community-name { margin: 0 0 5px; color: var(--color-ink); font-size: 14px; font-weight: 600; }
@@ -105,12 +105,11 @@ const localizedPath = (path: string) => addLocaleToPath(path, localeStore.curren
   .footer-brand-column { grid-column: 1 / -1; }
   .footer-brand { font-size: 28px; }
   .footer h2 { margin-bottom: 12px; }
-  .footer-links a, .footer-email { min-height: 44px; }
   .footer-email { font-size: 12px; gap: 5px; }
   .footer-community { grid-column: 1 / -1; grid-row: 3; border-top: 1px solid #d8e0d9; padding-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .footer a { transition: none; } }
 .footer.compact { padding: 0 0 env(safe-area-inset-bottom); }
-.footer-toggle { display: block; margin: auto; padding: 8px 16px; background: transparent; border: 0; color: inherit; cursor: pointer; font-size: 13px; line-height: 20px; }
+.footer-toggle { display: block; min-height: 44px; margin: auto; padding: 8px 16px; background: transparent; border: 0; color: inherit; cursor: pointer; font-size: 13px; line-height: 20px; }
 .compact .footer-bottom { padding-bottom: 16px; }
 </style>

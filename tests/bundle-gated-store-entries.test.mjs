@@ -4,23 +4,11 @@ import test from 'node:test'
 
 const readSource = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('Header keeps Studio bundle-gated in the navigation', async () => {
+test('desktop and mobile creation links open Studio without exposing membership actions', async () => {
   const source = await readSource('../src/components/Header.vue')
-
-  assert.match(
-    source,
-    /const canShowBundleEntries = computed\(\(\) => hasBundleStoreEntryAccess\(userStore\.userInfo\)\)/,
-  )
-
-  assert.match(
-    source,
-    /<button\s+v-if="canShowBundleEntries"[^>]*class="nav-link nav-button"[^>]*>\s*\{\{ t\('nav\.studio'\) \}\}\s*<\/button>/,
-  )
-
-  assert.match(
-    source,
-    /<button\s+v-if="canShowBundleEntries"[^>]*class="mobile-nav-link mobile-nav-button"[^>]*>[\s\S]*?\{\{ t\('nav\.studio'\) \}\}[\s\S]*?<\/button>/,
-  )
+  assert.match(source, /class="nav-link nav-button" @click="openStudioCreate"/)
+  assert.match(source, /class="mobile-nav-link mobile-nav-button" @click="openStudioCreate\(\); closeMobileMenu\(\)"/)
+  assert.equal(source.match(/studioPromo\.nav/g)?.length, 2)
 })
 
 test('Resources hides the blog and links to games and localized help on desktop and mobile', async () => {
@@ -35,22 +23,11 @@ test('Resources hides the blog and links to games and localized help on desktop 
   assert.doesNotMatch(source, /<router-link\s+v-if="canShowBundleEntries"[^>]*:to="faqPath"/)
 })
 
-test('Header hides the complete creator section and each mobile creator action without bundle access', async () => {
+test('desktop and mobile membership actions remain gated by bundle access', async () => {
   const source = await readSource('../src/components/Header.vue')
-
-  assert.match(
-    source,
-    /<div\s+v-if="canShowBundleEntries"\s+class="user-dropdown-section">\s*<span class="user-dropdown-section-title">\{\{ t\('nav\.creatorSection'\) \}\}<\/span>[\s\S]*?command="membership"[\s\S]*?command="studio"/,
-  )
-
-  assert.match(
-    source,
-    /<button\s+v-if="canShowBundleEntries"\s+class="mobile-action-btn"[^>]*handleUserMenuCommand\('studio'\)/,
-  )
-  assert.match(
-    source,
-    /<button\s+v-if="canShowBundleEntries"\s+class="mobile-action-btn"[^>]*handleUserMenuCommand\('membership'\)/,
-  )
+  assert.match(source, /const canShowBundleEntries = computed\(\(\) => hasBundleStoreEntryAccess\(userStore\.userInfo\)\)/)
+  assert.match(source, /<el-dropdown-item v-if="canShowBundleEntries" command="membership"/)
+  assert.match(source, /<button v-if="canShowBundleEntries" class="mobile-action-btn"[^>]*handleUserMenuCommand\('membership'\)/)
 })
 
 test('HomeBanner filters bundle-only slides and cycles through the visible slides', async () => {
@@ -83,7 +60,7 @@ test('HomeBanner filters bundle-only slides and cycles through the visible slide
   )
   assert.match(
     source,
-    /const visibleSlides = computed\(\(\) => allSlides\.filter\(\(slide\) => !slide\.requiresBundle \|\| canShowBundleEntries\.value\)\)/,
+    /const visibleSlides = computed\(\(\) => props\.premiumOnly\s*\? allSlides\.filter\(\(slide\) => slide\.id === 'premium'\)\s*:\s*allSlides\.filter\(\(slide\) => !slide\.requiresBundle \|\| canShowBundleEntries\.value\)\)/,
   )
   assert.match(source, /v-for="\(slide, index\) in visibleSlides"/)
   assert.match(source, /visibleSlides\.value\[activeSlideIndex\.value\][\s\S]*?visibleSlides\.value\[0\]/)
@@ -128,7 +105,7 @@ test('ProductDetail hides Customize in Studio without bundle access', async () =
   )
   assert.match(
     source,
-    /<button\s+v-if="product\?\.designId && canShowBundleEntries"[\s\S]*?@click="handleCustomizeInStudio"[\s\S]*?product\.customizeInStudio[\s\S]*?<\/button>/,
+    /<button\s+v-if="product\?\.appId && canShowBundleEntries"[\s\S]*?@click="handleCustomizeInStudio"[\s\S]*?product\.customizeInStudio[\s\S]*?<\/button>/,
   )
 })
 

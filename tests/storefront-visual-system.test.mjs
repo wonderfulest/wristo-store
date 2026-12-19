@@ -5,6 +5,11 @@ import { compileTemplate, parse } from '@vue/compiler-sfc'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
+const selectorBlock = (source, selector) => {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 's'))?.[1] ?? ''
+}
+
 test('global storefront tokens define spacing, surfaces, focus and reduced motion', async () => {
   const css = await read('../src/style.css')
   for (const token of [
@@ -23,7 +28,9 @@ test('shared storefront container owns its border-box sizing contract', async ()
 
 test('footer links preserve a 44px interactive target', async () => {
   const footer = await read('../src/components/Footer.vue')
-  assert.match(footer, /\.footer-nav a,\s*\.footer-detail a\s*\{[^}]*min-height:\s*44px;/s)
+  for (const selector of ['.footer-links a', '.footer-email', '.footer-toggle']) {
+    assert.match(selectorBlock(footer, selector), /min-height:\s*44px;/)
+  }
 })
 
 test('reduced motion neutralizes storefront entry without breaking layout transforms', async () => {
@@ -501,11 +508,6 @@ test('transaction controls expose 44px touch targets in their actual selector bl
     read('../src/views/user-center/CartList.vue'),
     read('../src/views/shop/AlreadyPurchased.vue'),
   ])
-  const selectorBlock = (source, selector) => {
-    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    return source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 's'))?.[1] ?? ''
-  }
-
   const removeButton = selectorBlock(cart, '.remove-btn')
   assert.match(removeButton, /width:\s*44px/)
   assert.match(removeButton, /height:\s*44px/)
