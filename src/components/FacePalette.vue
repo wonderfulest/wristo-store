@@ -1,7 +1,14 @@
 <template>
-  <button class="palette-launch" type="button" @click="open">{{ tr('自定义配色','Customize colors') }}</button>
+  <button class="palette-launch" type="button" aria-haspopup="dialog" @click="open">
+    <span class="swatches" aria-hidden="true">
+      <span v-for="(hex,index) in colors.length ? colors.slice(0,5) : ['225DE4','12AD98','FFB638','FF6767']"
+        :key="index" :style="{ backgroundColor: '#' + hex }"></span>
+    </span>
+    {{ tr('自定义表盘配色','Customize colors') }}
+    <span aria-hidden="true">›</span>
+  </button>
   <Teleport to="body">
-    <dialog ref="dialog" class="palette-dialog" @close="generation++">
+    <dialog ref="dialog" class="palette-dialog">
       <header><strong>{{ tr('表盘配色','Watch face colors') }}</strong><button @click="dialog?.close()" :aria-label="tr('关闭','Close')">×</button></header>
       <p v-if="busy">{{ tr('正在读取颜色…','Loading colors…') }}</p>
       <div v-show="!busy" class="palette-body">
@@ -38,7 +45,7 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onBeforeUnmount } from 'vue'
 import { masks, parseCode, randomColors, type Palette } from '@/utils/facePalette'
 import http from '@/config/axios'
 
@@ -51,6 +58,7 @@ const draft = ref(''), message = ref('')
 const busy = ref(false), matched = ref(0), manual = ref(false), fromBuild = ref(false)
 const parsed = computed(() => parseCode(draft.value.trim(),colors.value.length))
 let generation = 0
+onBeforeUnmount(() => { generation++ })
 let initial: string[] = []
 let paint: ((values:string[])=>void) | undefined
 function set(values:string[]) {
@@ -76,11 +84,11 @@ async function copy() {
   }
 }
 async function open() {
-  const id = ++generation
-  busy.value = true
-  matched.value = 0
-  paint = undefined
+  const id = generation
   dialog.value?.showModal()
+  if (busy.value) return
+  if (colors.value.length) return
+  busy.value = true
   const request: Promise<Palette> = http.get('/public/products/app/'+props.appId+'/palette')
   const data = await request.catch(() => null)
   if (generation !== id) return
@@ -109,7 +117,10 @@ async function open() {
 </script>
 <style scoped>
 .palette-launch,.palette-dialog button{border:0;border-radius:12px;padding:10px 16px;background:#eaf1ff;color:#1749ac;font:inherit;cursor:pointer}
-.palette-launch{display:block;margin:12px auto;width:100%;font-weight:600}
+.palette-launch{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px;font-weight:600}
+.palette-launch:hover{background:#dae7ff}
+.swatches{display:flex;padding-left:5px}
+.swatches span{width:19px;height:19px;border-radius:50%;border:2px solid white;margin-left:-5px;box-shadow:0 0 0 1px #14294b14}
 .palette-dialog{box-sizing:border-box;width:min(780px,94vw);max-height:90dvh;overflow:auto;border:0;border-radius:20px;background:white;color:#152239;padding:20px;margin:auto;font:15px/1.5 system-ui}
 .palette-dialog::backdrop{background:#07132399}
 header,label,.actions,.strip{display:flex;align-items:center;gap:10px}
