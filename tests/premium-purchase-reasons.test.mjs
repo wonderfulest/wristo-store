@@ -4,11 +4,16 @@ import test from 'node:test'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('Premium copy focuses on lifetime access, thousands of apps, and future releases', async () => {
+test('Premium copy focuses on lifetime access, current catalog size and future releases', async () => {
   const i18n = await read('../src/i18n.ts')
 
-  assert.match(i18n, /Why Go Premium\?\\nOne-Time Purchase, Lifetime Access - Pay once and enjoy Wristo Premium forever\. No subscription fees\.\\nThousands of Premium Apps - Unlock thousands of premium apps with one upgrade\.\\nFuture Releases Included - New premium apps are automatically included at no extra cost\./)
-  assert.doesNotMatch(i18n, /Upgrade to Premium and elevate your wrist experience\./)
+  const descriptions = i18n.split('\n').filter(line => line.includes("'purchase.premiumBundleDesc':"))
+  assert.ok(descriptions.length > 1)
+  for (const line of descriptions) {
+    assert.match(line, /\{count\}/)
+    assert.doesNotMatch(line, /10000\+/)
+  }
+  assert.match(descriptions[0], /Why Go Premium\?.*Lifetime Updates.*future releases.*One-Time Upgrade/)
 })
 
 test('PurchaseCard separates each Premium reason label from its explanation', async () => {

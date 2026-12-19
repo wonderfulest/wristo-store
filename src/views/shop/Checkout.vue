@@ -79,7 +79,7 @@
                     class="purchase-btn commerce-primary-action"
                     @click="() => handlePayment()"
                     :disabled="loading || quoteRefreshing"
-                    :aria-busy="loading"
+                    :aria-busy="loading || quoteRefreshing"
                 >
                     <span v-if="loading" class="loading-spinner"></span>
                     <el-icon v-else class="purchase-btn-lock" aria-hidden="true"><Lock /></el-icon>

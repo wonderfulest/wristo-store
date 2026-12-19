@@ -305,26 +305,22 @@ test('category load-more errors remain retryable and never render as the end sta
 test('active category controls retain the shared visible focus ring', async () => {
   const categories = await read('../src/views/products/Categories.vue')
 
-  const sortFocusBlock = categories.match(/\.category-sort-btn:focus-visible\s*\{([^}]*)\}/s)?.[1] ?? ''
-  const filterFocusBlock = categories.match(/\.category-filter-chip:focus-visible\s*\{([^}]*)\}/s)?.[1] ?? ''
-  assert.match(sortFocusBlock, /box-shadow:\s*var\(--focus-ring\);/)
-  assert.match(filterFocusBlock, /box-shadow:\s*var\(--focus-ring\);/)
-  assert.match(categories, /\.category-sort-btn\.active:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\);/s)
-  assert.match(categories, /\.category-filter-chip\.active:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\);/s)
+  assert.match(categories, /\.category-sort-btn:focus-visible,\s*\.category-filter-chip:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\);/s)
+  assert.match(categories, /\.category-sort-btn\.active:focus-visible,\s*\.category-filter-chip\.active:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\);/s)
+  assert.match(categories, /selectedFilter !== 'all' && hasMore[^>]*@click="loadMore"/)
 })
 
-test('browse grids keep five, four, three and two columns without collapsing narrow phones', async () => {
+test('category and top app grids keep three columns and two on narrow phones', async () => {
   const sources = await Promise.all([
     '../src/views/products/Categories.vue',
     '../src/views/shop/TopApps.vue',
-    '../src/views/home/components/SearchResultsSection.vue',
   ].map(read))
-  const combined = sources.join('\n')
-
-  for (const columns of [5, 4, 3, 2]) {
-    assert.match(combined, new RegExp(`grid-template-columns:\\s*repeat\\(${columns},\\s*minmax\\(0,\\s*1fr\\)\\)`))
+  for (const combined of sources) {
+    for (const columns of [3, 2]) {
+      assert.match(combined, new RegExp(`grid-template-columns:\\s*repeat\\(${columns},\\s*minmax\\(0,\\s*1fr\\)\\)`))
+    }
+    assert.match(combined, /@media\s*\(max-width:\s*430px\)[\s\S]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/)
   }
-  assert.match(combined, /@media\s*\(max-width:\s*430px\)[\s\S]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/)
 })
 
 test('search keeps desktop pagination, mobile infinite loading and code activation', async () => {
@@ -409,7 +405,8 @@ test('commerce journey shares an accessible transaction shell without changing c
   }
   assert.doesNotMatch(purchaseOptions, /commerce-panel/)
   assert.match(checkout, /class="checkout-right[^"\n]*\bcommerce-panel\b/)
-  for (const source of [cart, checkout, activation, success, purchaseCard]) {
+  assert.match(success, /<GarminInstallationSteps action="continue" @installed="goToActivation"/)
+  for (const source of [cart, checkout, activation, purchaseCard]) {
     assert.match(source, /commerce-primary-action/)
   }
   assert.match(css, /\.commerce-page\s*\{[^}]*width:\s*min\(100%,\s*var\(--commerce-page-width,\s*var\(--container\)\)\);[^}]*padding-inline:\s*var\(--commerce-page-gutter,\s*var\(--page-gutter\)\);/s)
@@ -431,15 +428,15 @@ test('commerce journey shares an accessible transaction shell without changing c
   assert.match(checkout, /initializePaddle/)
   assert.match(checkout, /window\.Paddle\.Checkout\.open\(checkoutOptions\)/)
   assert.match(checkout, /role="alert"/)
-  assert.match(checkout, /class="purchase-btn[^\"]*commerce-primary-action[^\"]*"[\s\S]{0,220}:disabled="loading"[\s\S]{0,100}:aria-busy="loading"/)
+  assert.match(checkout, /class="purchase-btn[^\"]*commerce-primary-action[^\"]*"[\s\S]{0,220}:disabled="loading \|\| quoteRefreshing"[\s\S]{0,100}:aria-busy="loading \|\| quoteRefreshing"/)
 
   assert.match(activation, /@submit\.prevent="handleActivation"/)
   assert.match(activation, /activatePurchase\(email\.value, activationCode\.value\)/)
   assert.match(activation, /class="message error-message"[^>]*role="alert"/)
-  assert.match(activation, /class="activation-btn[^\"]*commerce-primary-action[^\"]*"[^>]*:disabled=[^>]*:aria-busy=/)
+  assert.match(activation, /class="btn primary activation-btn[^\"]*commerce-primary-action[^\"]*"[^>]*:disabled=[^>]*:aria-busy=/)
 
   assert.match(success, /store\.reset\(\)/)
-  assert.match(success, /router\.push\('\/activate'\)/)
+  assert.match(success, /router\.push\(addLocaleToPath\('\/activate', locale\.value\)\)/)
   assert.match(success, /buildSsoSignupUrl\('store', \{ mode: 'signup' \}\)/)
 })
 

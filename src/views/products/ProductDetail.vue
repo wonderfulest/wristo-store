@@ -777,6 +777,19 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   padding: 0 0 24px;
   border-bottom: 1px solid var(--color-line);
 }
+@media (min-width: 901px) and (min-height: 760px) {
+  .product-purchase-panel {
+    position: sticky;
+    top: calc(var(--header-height) + 12px);
+    z-index: 1;
+    background: white;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+  .product-more-information :is(summary, a, button) {
+    scroll-margin-top: calc(var(--header-height) + 50vh + 24px);
+  }
+}
 .product-eyebrow {
   display: flex;
   flex-wrap: wrap;

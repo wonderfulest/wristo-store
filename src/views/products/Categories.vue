@@ -40,6 +40,15 @@
                 </option>
               </select>
             </label>
+            <div class="category-sort-options" role="group" :aria-label="t('category.filtersAria')">
+              <button v-for="option in filterOptions" :key="option.value" type="button"
+                class="category-sort-btn category-filter-chip"
+                :class="{ active: selectedFilter === option.value }"
+                :aria-pressed="selectedFilter === option.value"
+                @click="selectFilter(option.value)">
+                {{ option.label }}
+              </button>
+            </div>
             <span class="category-sort-label">{{ t('category.sort') }}</span>
             <div class="category-sort-options" role="group" :aria-label="t('category.sortAria')">
               <button
@@ -175,6 +184,8 @@
       <p class="loading-text">{{ t('category.loading') }}</p>
     </div>
     
+    <button v-if="selectedFilter !== 'all' && hasMore && !loading && !loadError && !loadMoreError"
+      type="button" class="state-action-btn" @click="loadMore">{{ t('home.loadMore') }}</button>
     <!-- No more data tip -->
     <div v-if="!loading && !loadMoreError && !hasMore && filteredProducts.length > 0" class="no-more-tip" role="status">
       <p>{{ t('category.end') }}</p>
@@ -278,6 +289,11 @@ const sortOptions = computed<{ label: string; value: CategoryProductOrderBy }[]>
   { label: t('category.sortNewest'), value: 'createdAt:desc' },
 ])
 type CategoryFilterValue = 'all' | 'free' | 'popular'
+const filterOptions = computed<{ label: string; value: CategoryFilterValue }[]>(() => [
+  { label: t('category.filterAll'), value: 'all' },
+  { label: t('category.filterFree'), value: 'free' },
+  { label: t('category.filterPopular'), value: 'popular' },
+])
 
 const normalizeOrderBy = (value: unknown): CategoryProductOrderBy => {
   if (value === 'newest' || value === 'createdAt:desc') return 'createdAt:desc'
@@ -987,7 +1003,8 @@ onBeforeUnmount(() => {
   outline: none;
 }
 
-.category-sort-btn:focus-visible {
+.category-sort-btn:focus-visible,
+.category-filter-chip:focus-visible {
   color: var(--color-brand-strong);
   outline: none;
   box-shadow: var(--focus-ring);
@@ -999,7 +1016,8 @@ onBeforeUnmount(() => {
   box-shadow: 0 8px 18px rgba(15, 107, 104, 0.18);
 }
 
-.category-sort-btn.active:focus-visible {
+.category-sort-btn.active:focus-visible,
+.category-filter-chip.active:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
