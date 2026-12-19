@@ -1,4 +1,4 @@
-import type { HeroFile } from '../types/product'
+import type { HeroFile } from '../types/product.js'
 
 export interface ProductImageSource {
   fallbackImageUrl?: string | null

@@ -1,4 +1,4 @@
-import type { StudioMembership } from './membership'
+import type { StudioMembership } from './membership.js'
 
 // Paddle订阅数据类型
 export interface PaddleSubscriptionData {

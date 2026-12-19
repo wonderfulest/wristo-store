@@ -1,5 +1,5 @@
-import type { ProductVO } from '../types/product'
-import { getProductImageUrl } from './productImage'
+import type { ProductVO } from '../types/product.js'
+import { getProductImageUrl } from './productImage.js'
 
 function plainText(value: string) {
   return value.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')

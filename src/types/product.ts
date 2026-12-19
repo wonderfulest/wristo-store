@@ -1,4 +1,4 @@
-import type { UserBaseVO } from "./user";
+import type { UserBaseVO } from "./user.js";
 
 export interface CategoryVO {
   id: number

@@ -1,7 +1,17 @@
+import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { build } from 'esbuild'
+
+test('middleware imports resolve under NodeNext before bundling', () => {
+  const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc')
+  execFileSync(process.execPath, [
+    tsc, '--noEmit', '--module', 'NodeNext', '--moduleResolution', 'NodeNext',
+    '--target', 'ES2022', '--skipLibCheck', 'middleware.ts',
+  ], { cwd: new URL('../', import.meta.url), stdio: 'inherit' })
+})
 
 const bundled = await build({ entryPoints: ['middleware.ts'], bundle: true, write: false,
   platform: 'node', format: 'esm', external: ['@vercel/functions'] })
