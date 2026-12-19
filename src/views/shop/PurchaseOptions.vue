@@ -81,8 +81,10 @@
 </template>
 
 <script setup lang="ts">
+import { useCountDisplay } from '@/composables/useCountDisplay'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import { useProductLocalization } from '@/composables/useProductLocalization'
+const { formatDisplayAppCount } = useCountDisplay()
 const localized = useProductLocalization()
 import { onMounted, onBeforeUnmount, ref, computed, nextTick, watch } from 'vue'
 import { computeDiscountedPrice } from '@/utils/bundlePricing'
@@ -247,7 +249,7 @@ const localizedBundleTitle = (bundleItem: Bundle) => {
 }
 
 const localizedBundleDescription = (bundleItem: Bundle) => {
-  return isWristoPremiumBundle(bundleItem) ? t('purchase.premiumBundleDesc') : bundleItem.bundleDesc
+  return isWristoPremiumBundle(bundleItem) ? t('purchase.premiumBundleDesc', { count: formatDisplayAppCount(bundleItem.appCount) || '—' }) : bundleItem.bundleDesc
 }
 
 const buyBundleText = (bundleItem: Bundle) => {

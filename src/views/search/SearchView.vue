@@ -201,7 +201,7 @@ import SearchSection from '@/views/home/components/SearchSection.vue'
 import SearchResultsSection from '@/views/home/components/SearchResultsSection.vue'
 import SectionHeading from '@/components/storefront/SectionHeading.vue'
 import ProductGridSkeleton from '@/components/storefront/ProductGridSkeleton.vue'
-import { useProductStore } from '@/store/product'
+import { getHotProducts, searchProductsV2 } from '@/api/product'
 import { useUserStore } from '@/store/user'
 import type { ProductBaseVO } from '@/types'
 import { openStudio } from '@/utils/studio'
@@ -214,7 +214,6 @@ import { useCountDisplay } from '@/composables/useCountDisplay'
 
 const route = useRoute()
 const router = useRouter()
-const productStore = useProductStore()
 const userStore = useUserStore()
 const { locale, t } = useI18n()
 const { formatDisplayAppCount } = useCountDisplay()
@@ -291,24 +290,33 @@ const shouldShowEmpty = computed(() => {
   return !loading.value && isSearchQuery(q) && searchResults.value.length === 0
 })
 
+const isFetchingMore = ref(false)
+let searchRevision = 0
+
 const runSearch = async (term: string) => {
+  const revision = ++searchRevision
+  isFetchingMore.value = false
   const q = term.trim()
   loadError.value = false
   loadMoreError.value = false
   if (!isSearchQuery(q)) {
     loading.value = true
     try {
-      const list = await productStore.getHotProducts(pageSize.value)
+      const list = await getHotProducts(pageSize.value)
+      if (revision !== searchRevision) return
       searchResults.value = list.slice(0, pageSize.value)
       total.value = searchResults.value.length
       pages.value = searchResults.value.length > 0 ? 1 : 0
       pageNum.value = 1
     } catch (error) {
+      if (revision !== searchRevision) return
       console.error('Failed to load featured search results:', error)
       loadError.value = true
       searchResults.value = []
+      total.value = 0
+      pages.value = 0
     } finally {
-      loading.value = false
+      if (revision === searchRevision) loading.value = false
     }
     return
   }
@@ -316,17 +324,21 @@ const runSearch = async (term: string) => {
   loading.value = true
   try {
     const nextPageNum = Math.min(Math.max(pageNum.value, 1), Math.ceil(SEARCH_RESULT_LIMIT / pageSize.value))
-    const res = await productStore.searchProductsV2(q, nextPageNum, pageSize.value)
+    const res = await searchProductsV2(q, nextPageNum, pageSize.value)
+    if (revision !== searchRevision) return
     searchResults.value = (res.list || []).slice(0, Math.max(0, SEARCH_RESULT_LIMIT - (nextPageNum - 1) * pageSize.value))
     total.value = Math.min(res.total || 0, SEARCH_RESULT_LIMIT)
     pages.value = Math.min(res.pages || 0, Math.ceil(SEARCH_RESULT_LIMIT / pageSize.value))
     pageNum.value = res.pageNum || nextPageNum
   } catch (error) {
+    if (revision !== searchRevision) return
     console.error('Failed to search products:', error)
     loadError.value = true
     searchResults.value = []
+    total.value = 0
+    pages.value = 0
   } finally {
-    loading.value = false
+    if (revision === searchRevision) loading.value = false
   }
 }
 
@@ -407,7 +419,6 @@ const goToBundle = () => {
   })
 }
 
-const isFetchingMore = ref(false)
 
 const canLoadMore = computed(() => {
   if (!isMobile.value) return false
@@ -431,11 +442,13 @@ const loadNextPage = async () => {
   const q = searchTerm.value.trim()
   if (!isSearchQuery(q)) return
 
+  const revision = searchRevision
   const nextPage = pageNum.value + 1
   isFetchingMore.value = true
   loadMoreError.value = false
   try {
-    const res = await productStore.searchProductsV2(q, nextPage, pageSize.value)
+    const res = await searchProductsV2(q, nextPage, pageSize.value)
+    if (revision !== searchRevision) return
     const list = res.list || []
     if (list.length > 0) {
       searchResults.value = [...searchResults.value, ...list].slice(0, SEARCH_RESULT_LIMIT)
@@ -444,10 +457,11 @@ const loadNextPage = async () => {
     pages.value = Math.min(res.pages || pages.value, Math.ceil(SEARCH_RESULT_LIMIT / pageSize.value))
     pageNum.value = res.pageNum || nextPage
   } catch (error) {
+    if (revision !== searchRevision) return
     console.error('Failed to load more search results:', error)
     loadMoreError.value = true
   } finally {
-    isFetchingMore.value = false
+    if (revision === searchRevision) isFetchingMore.value = false
   }
 }
 
@@ -514,6 +528,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  ++searchRevision
   if (typeof window !== 'undefined') {
     window.removeEventListener('resize', updateViewportMode)
   }

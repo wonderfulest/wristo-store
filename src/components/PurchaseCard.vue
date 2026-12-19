@@ -62,15 +62,20 @@
       <div v-if="type === 'bundle' && descriptionLines.length" class="description">
         <p
           v-for="(line, index) in descriptionLines"
-          :key="`${line}-${index}`"
+          :key="index"
           :class="{ 'description-heading': index === 0 }"
         >
-          {{ line }}
+          <template v-if="line.label">
+            <strong class="description-reason-label">{{ line.label }}</strong>
+            <span class="description-reason-separator"> - </span>
+            <span class="description-reason-detail">{{ line.detail }}</span>
+          </template>
+          <template v-else>{{ line.detail }}</template>
         </p>
       </div>
       <div v-if="type === 'bundle' && appCount" class="product-count">
         <span class="product-count-main">
-          {{ t('purchaseCard.unlockFaces') }}
+          {{ t('purchaseCard.unlockFaces', { count: formatDisplayAppCount(appCount) }) }}
         </span>
         <span class="product-count-sub">
           ({{ t('purchaseCard.value') }} <span class="product-count-original">{{ currencySymbol }}{{ appTotalPrice?.toFixed(2) }}</span>)
@@ -91,9 +96,11 @@
 </template>
 
 <script setup lang="ts">
+import { useCountDisplay } from '@/composables/useCountDisplay'
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from '@/i18n'
 
+const { formatDisplayAppCount } = useCountDisplay()
 const { t } = useI18n()
 
 const getCurrencySymbol = (code?: string) => {
@@ -181,6 +188,12 @@ const descriptionLines = computed(() => {
     .split(/\n+/)
     .map(line => stripLeadingDisplayMarks(line))
     .filter(Boolean)
+    .map((line, index) => {
+      const split = line.indexOf(' - ')
+      return index > 0 && split > 0
+        ? { label: line.slice(0, split), detail: line.slice(split + 3) }
+        : { label: '', detail: line }
+    })
 })
 
 const visibleBundleItems = computed(() => {

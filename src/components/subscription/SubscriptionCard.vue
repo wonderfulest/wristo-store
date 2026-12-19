@@ -20,7 +20,7 @@
       </div>
       <div class="price-note">One-time payment · Lifetime access</div>
       <div v-if="productCount > 0" class="value-proposition">
-        10000+ watch faces · Total value ${{ totalValue }}
+        {{ formatDisplayAppCount(productCount) }} watch faces · Total value ${{ totalValue }}
       </div>
     </div>
     
@@ -47,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCountDisplay } from '@/composables/useCountDisplay'
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@/store/user';
@@ -67,6 +68,7 @@ interface Props {
   } | null;
 }
 
+const { formatDisplayAppCount } = useCountDisplay()
 const props = withDefaults(defineProps<Props>(), {
   showFeatures: true,
   buttonText: 'Subscribe Now',

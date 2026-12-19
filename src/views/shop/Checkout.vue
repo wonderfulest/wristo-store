@@ -109,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCountDisplay } from '@/composables/useCountDisplay'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import { ref, onBeforeMount, onBeforeUnmount, onMounted, computed } from 'vue'
 import PurchaseCard from '@/components/PurchaseCard.vue'
@@ -141,6 +142,7 @@ declare global {
 }
 
 
+const { formatDisplayAppCount } = useCountDisplay()
 const router = useRouter()
 const store = useShopOptionsStore()
 const userStore = useUserStore()
@@ -182,7 +184,7 @@ const checkoutBundleTitle = computed(() => {
 const checkoutBundleDescription = computed(() => {
   if (!isBundle.value) return ''
   const bundle = product.value as Bundle
-  return isWristoPremiumBundle.value ? t('purchase.premiumBundleDesc') : bundle.bundleDesc
+  return isWristoPremiumBundle.value ? t('purchase.premiumBundleDesc', { count: formatDisplayAppCount(bundle.appCount) || '—' }) : bundle.bundleDesc
 })
 
 const getPriceIdForCheckout = computed(() => {

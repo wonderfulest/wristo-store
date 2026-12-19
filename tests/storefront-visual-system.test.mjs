@@ -84,7 +84,7 @@ test('paid product cards offer a direct locale-aware purchase-options action', a
   assert.match(card, /v-if="canBuyNow"/)
   assert.match(card, /t\('product\.buyNow'\)/)
   assert.match(card, /@click\.stop="buyNow"/)
-  assert.match(card, /solar:bag-4-bold-duotone/)
+  assert.match(card, /<svg class="buy-now-icon"[^>]*aria-hidden="true"/)
   assert.match(card, /addLocaleToPath\('\/purchase-options', localeStore\.currentLocale\)/)
   assert.match(card, /query:\s*\{\s*appId:\s*String\(props\.product\.appId\)\s*\}/)
 })
@@ -335,7 +335,8 @@ test('search keeps desktop pagination, mobile infinite loading and code activati
   assert.match(search, /canLoadMore/)
   assert.match(search, /loadNextPage/)
   assert.match(search, /isFetchingMore/)
-  assert.match(search, /\/\^\\d\{6\}\$\//)
+  assert.match(search, /getUnlockSearchQuery\(q\)/)
+  assert.match(await read('../src/utils/unlockSearch.ts'), /\/\^\\d\{6\}\$\//)
   assert.match(search, /localizedPath\('\/code'\)/)
 })
 
