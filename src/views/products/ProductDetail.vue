@@ -16,6 +16,7 @@
           :fallback-image-url="productHeroImageUrl"
           :product-name="displayProduct?.name || t('product.previewAlt')"
         />
+        <FacePalette v-if="product?.appId" :key="product.appId" :app-id="product.appId" :image="product.heroFile?.url || productHeroImageUrl" :zh="localeStore.currentLocale.startsWith('zh')" />
         <button
           v-if="product?.appId && canShowBundleEntries"
           type="button"
@@ -220,6 +221,7 @@
 </template>
 
 <script setup lang="ts">
+import FacePalette from '@/components/FacePalette.vue'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import { recordDownloadClick } from '@/api/download-clicks'
 import { useProductLocalization } from '@/composables/useProductLocalization'
