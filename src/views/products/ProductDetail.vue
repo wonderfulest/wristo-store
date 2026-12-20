@@ -11,6 +11,8 @@
     </nav>
     <div class="product-detail-main">
       <div class="product-visual-wrap">
+        <ProductPromo v-if="product?.appId && String(product.appId) === String(route.params.id)"
+          :key="product.appId" :app-id="product.appId" :zh="localeStore.currentLocale.startsWith('zh')" />
         <ProductImageGallery mobile-refined
           :images="product?.productImages || []"
           :fallback-image-url="productHeroImageUrl"
@@ -229,6 +231,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductPromo from '@/components/ProductPromo.vue'
 import FacePalette from '@/components/FacePalette.vue'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import { recordDownloadClick } from '@/api/download-clicks'
