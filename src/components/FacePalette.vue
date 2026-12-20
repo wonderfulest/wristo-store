@@ -1,16 +1,15 @@
 <template>
-  <button class="palette-launch" type="button" aria-haspopup="dialog" @click="open">
+  <button v-if="palette" class="palette-launch" type="button" aria-haspopup="dialog" @click="open">
     <span class="swatches" aria-hidden="true">
-      <span v-for="(hex,index) in colors.length ? colors.slice(0,5) : ['225DE4','12AD98','FFB638','FF6767']"
+      <span v-for="(hex,index) in palette.colors.slice(0,5)"
         :key="index" :style="{ backgroundColor: '#' + hex }"></span>
     </span>
     {{ tr('自定义表盘配色','Customize colors') }}
     <span aria-hidden="true">›</span>
   </button>
-  <Teleport to="body">
+  <Teleport v-if="palette" to="body">
     <dialog ref="dialog" class="palette-dialog" :aria-label="tr('表盘配色','Watch face colors')" @close="restore">
-      <p v-if="busy" role="status">{{ tr('正在读取颜色…','Loading colors…') }}</p>
-      <div v-show="!busy" class="layout">
+      <div class="layout">
         <section>
           <header><strong>{{ title }}</strong><small>#{{ appId }}</small></header>
           <canvas v-show="matched" ref="canvas" width="454" height="454"></canvas>
@@ -39,11 +38,9 @@
             </button>
           </div>
           <h3>{{ tr('调整颜色','Adjust colors') }}
-            <button v-if="manual" :disabled="colors.length===1" @click="set(colors.slice(0,-1))">−</button>
             <small>{{ colors.length }} {{ tr('项','colors') }}</small>
-            <button v-if="manual" :disabled="colors.length>=128" @click="set([...colors,'FFFFFF'])">+</button>
           </h3>
-          <p v-if="!fromBuild">{{ manual ? tr('手动模式，请按手表设置增减颜色项。','Manual mode. Match the color count on your watch.') : tr('请核对手表上的颜色顺序和数量。','Check the color order and count on your watch.') }}</p>
+          <p v-if="!fromBuild">{{ tr('请核对手表上的颜色顺序和数量。','Check the color order and count on your watch.') }}</p>
           <div class="slots">
             <button v-for="(color,i) in colors" :key="i" :aria-pressed="selected===i"
               :aria-label="tr('颜色 ','Color ')+(i+1)+' #'+color" @click="selectSlot(i)">
@@ -93,7 +90,7 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, ref, onBeforeUnmount } from 'vue'
+import { computed, ref, shallowRef, onMounted, onBeforeUnmount } from 'vue'
 import { masks, parseCode, randomColors } from '@/utils/facePalette'
 import PaletteAppDownload from './PaletteAppDownload.vue'
 import { compilePreview, type PaletteResponse } from '@/utils/palettePreview'
@@ -105,7 +102,8 @@ const dialog = ref<HTMLDialogElement>()
 const canvas = ref<HTMLCanvasElement>()
 const colors = ref<string[]>([])
 const draft = ref(''), message = ref('')
-const busy = ref(false), matched = ref(0), manual = ref(false), fromBuild = ref(false)
+const palette = shallowRef<PaletteResponse>()
+const matched = ref(0), fromBuild = ref(false)
 const parsed = computed(() => parseCode(draft.value.trim(),colors.value.length))
 const presets = [
   { cn:'冰川', en:'Glacier', tones:['B7E9FF','408BFF','80FFF1','EBFAFF','65CEFF','589AFF'] },
@@ -224,22 +222,23 @@ async function prepareExact(data: PaletteResponse, id: number, first: Promise<Pa
   }
 }
 
+onMounted(async () => {
+  // The API checks the latest release version before returning configured colors.
+  const id = generation
+  const data = await loadPalette(false).catch(() => null)
+  if (generation === id && Array.isArray(data?.colors) && data?.colors.length) palette.value = data
+})
+
 async function open() {
+  const data = palette.value
+  if (!data) return
   const id = generation
   dialog.value?.showModal()
-  if (busy.value || colors.value.length) return
-  busy.value = true
-  // Keep editing independent of the larger pixel and mask download.
-  const metadata = loadPalette(false).catch(() => null)
-  const preview = loadPalette().catch(() => null)
-  const data = (await metadata) ?? (await preview)
-  if (generation !== id) return
-  manual.value = !data?.colors?.length
-  fromBuild.value = !!data?.fromBuild
-  initial = data?.colors?.length ? data.colors : ['FFFFFF']
+  if (colors.value.length) return
+  fromBuild.value = !!data.fromBuild
+  initial = data.colors
   set(initial)
-  busy.value = false
-  if (data?.colors?.length) void prepareExact(data, id, preview)
+  void prepareExact(data, id, loadPalette().catch(() => null))
   if (exact.value || !data?.regions?.length || !props.image) return
   const img = new Image()
   img.crossOrigin = 'anonymous'

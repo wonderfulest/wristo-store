@@ -13,6 +13,17 @@ try {
     await page.addLocatorHandler(page.getByText('Continue browsing', { exact: true }), async () => {
       await page.getByText('Continue browsing', { exact: true }).click()
     })
+    if (!device) {
+      // Simulate the manual-only response for a pre-3.6 release.
+      await page.route('**/app/245029/palette?exact=false', route => route.fulfill({
+        json: { code: 0, data: { colors: [], regions: [], fromBuild: false, schema: '', preview: null } }
+      }), { times: 1 })
+      const metadata = page.waitForResponse(r => r.url().includes('/app/245029/palette?exact=false'))
+      await page.goto((process.env.BASE_URL || 'http://127.0.0.1:3000') + '/en/app/245029', {waitUntil:'domcontentloaded'})
+      assert.deepEqual((await (await metadata).json()).data.colors, [])
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      assert.equal(await page.locator('.palette-launch').count(), 0)
+    }
     await page.goto((process.env.BASE_URL || 'http://127.0.0.1:3000') + '/en/app/245029', {waitUntil:'domcontentloaded'})
     const open = page.locator('.palette-launch')
     await open.click()
@@ -30,7 +41,7 @@ try {
       const picker = dialog.locator('.picker')
       await picker.waitFor()
       assert.equal(await picker.locator('a svg').count(), 2)
-      assert.deepEqual(await picker.locator('a').evaluateAll(links => links.map(a => a.hostname)), ['apps.apple.com', 'play.google.com'])
+      assert.deepEqual(await picker.locator('a:has(svg)').evaluateAll(links => links.map(a => a.hostname)), ['apps.apple.com', 'play.google.com'])
       if (process.env.PALETTE_OUTPUT) await page.screenshot({path:process.env.PALETTE_OUTPUT+'/download-qr.png'})
       await page.keyboard.press('Escape')
       await picker.waitFor({state:'hidden'})
