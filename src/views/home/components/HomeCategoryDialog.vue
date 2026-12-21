@@ -32,6 +32,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElButton } from 'element-plus'
+import 'element-plus/es/components/button/style/css'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref } from 'vue'
 import { getSeries } from '@/api/product'

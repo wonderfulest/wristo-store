@@ -73,6 +73,8 @@
 </template>
 
 <script setup lang="ts">
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/icon/style/css'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElButton, ElIcon } from 'element-plus'

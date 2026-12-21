@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ElIcon } from 'element-plus'
+import 'element-plus/es/components/icon/style/css'
 import { ShoppingCart } from '@element-plus/icons-vue'
 withDefaults(
   defineProps<{

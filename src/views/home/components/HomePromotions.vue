@@ -10,7 +10,7 @@
             <h2>{{ locale.currentLocale === 'zh' ? '圣诞精选' : 'Merry Christmas' }}</h2>
             <p>{{ locale.currentLocale === 'zh' ? '驯鹿、雪人与圣诞树，点亮节日时光。' : 'A little wonder. A season full of joy.' }}</p>
           </div>
-          <div class="christmas-art"><img src="/home-christmas-collection.png" alt="Merry Christmas — celebrate the season with Wristo festive watch faces" width="2172" height="724" fetchpriority="high" /></div>
+          <div class="christmas-art"><img src="../../../assets/home-christmas.webp" alt="Merry Christmas — celebrate the season with Wristo festive watch faces" width="2172" height="724" fetchpriority="high" /></div>
           <span class="christmas-mobile-cta">{{ locale.currentLocale === 'zh' ? '浏览圣诞表盘' : 'Explore festive watch faces' }} <span aria-hidden="true">↗</span></span>
         </a>
       </div>

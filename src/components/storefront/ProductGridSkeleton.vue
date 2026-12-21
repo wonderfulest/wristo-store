@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ElSkeleton, ElSkeletonItem } from 'element-plus'
+import 'element-plus/es/components/skeleton/style/css'
+import 'element-plus/es/components/skeleton-item/style/css'
 withDefaults(defineProps<{ count?: number }>(), { count: 8 })
 </script>
 

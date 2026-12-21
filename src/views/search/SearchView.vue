@@ -194,6 +194,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElPagination } from 'element-plus'
+import 'element-plus/es/components/pagination/style/css'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import TagBrowser from '@/components/storefront/TagBrowser.vue'

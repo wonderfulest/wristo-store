@@ -14,6 +14,9 @@
 </template>
 
 <script setup lang="ts">
+import { ElIcon, ElTooltip } from 'element-plus'
+import 'element-plus/es/components/icon/style/css'
+import 'element-plus/es/components/tooltip/style/css'
 import { StarFilled } from '@element-plus/icons-vue';
 
 defineProps({

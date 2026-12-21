@@ -88,7 +88,7 @@ const { formatDisplayAppCount } = useCountDisplay()
 const localized = useProductLocalization()
 import { onMounted, onBeforeUnmount, ref, computed, nextTick, watch } from 'vue'
 import { computeDiscountedPrice } from '@/utils/bundlePricing'
-import { getBundleById } from '@/api/bundle'
+import { getBundlePrice } from '@/api/bundle'
 import { useRouter, useRoute } from 'vue-router'
 import { useShopOptionsStore } from '@/store/shopOptions'
 import { useCartStore } from '@/store/cart'
@@ -520,7 +520,7 @@ const loadBundlesForCurrentEntry = () => {
 
   if (isCodePurchaseEntry.value && purchaseData.value?.bundles?.length) {
     const current = bundles.value
-    Promise.all(current.map(b => getBundleById(b.bundleId))).then(fresh => {
+    Promise.all(current.map(b => getBundlePrice(b.bundleId))).then(fresh => {
       for (const b of current) {
         const updated = fresh.find(item => item.bundleId === b.bundleId)
         if (updated) Object.assign(b, updated)

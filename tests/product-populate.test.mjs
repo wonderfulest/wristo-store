@@ -13,7 +13,7 @@ function loadApi(path) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8')
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } })
   const exports = {}
-  vm.runInNewContext(outputText, { exports, require: () => ({ default: instance }) })
+  vm.runInNewContext(outputText, { exports, setTimeout: () => {}, require: () => ({ default: instance }) })
   return { api: exports, calls }
 }
 
@@ -44,4 +44,14 @@ test('bundle retains products and device filtering without expanding unrelated a
   await api.getBundleById(42, { device: 7 })
   assert.equal(calls[0][1].params.populate, 'products')
   assert.equal(calls[0][1].params.device, 7)
+})
+
+test('display prices reuse a summary while checkout requests a fresh price', async () => {
+  const { api, calls } = loadApi('../src/api/bundle.ts')
+  await Promise.all([api.getBundlePrice(107642), api.getBundlePrice(107642)])
+  await api.getBundlePrice(107642)
+  assert.equal(calls.length, 1)
+  await api.fetchBundlePrice(107642)
+  assert.equal(calls.length, 2)
+  assert.ok(calls.every(([url, config]) => url === '/public/bundles/107642' && !config.params))
 })

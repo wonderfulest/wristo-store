@@ -16,6 +16,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElCheckbox } from 'element-plus'
+import 'element-plus/es/components/checkbox/style/css'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '@/i18n'

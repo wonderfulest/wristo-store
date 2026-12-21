@@ -62,6 +62,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElIcon } from 'element-plus'
+import 'element-plus/es/components/icon/style/css'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()

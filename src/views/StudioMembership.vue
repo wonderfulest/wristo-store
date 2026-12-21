@@ -138,6 +138,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElButton } from 'element-plus'
+import 'element-plus/es/components/button/style/css'
 import { getPaddleClientToken, initializePaddle, loadPaddle } from '@/utils/paddle'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

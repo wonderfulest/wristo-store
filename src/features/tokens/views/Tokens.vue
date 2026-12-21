@@ -406,6 +406,9 @@
 </template>
 
 <script setup lang="ts">
+import { ElEmpty, ElInput } from 'element-plus'
+import 'element-plus/es/components/empty/style/css'
+import 'element-plus/es/components/input/style/css'
 import { showErrorOnce } from '@/features/tokens/utils/errorMessage'
 
 import { computed, ref } from 'vue'

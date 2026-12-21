@@ -13,6 +13,8 @@ let previous: {
 </script>
 
 <script setup lang="ts">
+import { ElDrawer } from 'element-plus'
+import 'element-plus/es/components/drawer/style/css'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { computed, ref, watch, onBeforeUnmount, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'

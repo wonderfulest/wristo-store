@@ -231,6 +231,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElIcon } from 'element-plus'
+import 'element-plus/es/components/icon/style/css'
 import ProductPromo from '@/components/ProductPromo.vue'
 import FacePalette from '@/components/FacePalette.vue'
 import { webFacePrice } from '@/utils/watchFacePrice'

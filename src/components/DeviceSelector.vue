@@ -75,6 +75,10 @@
 </template>
 
 <script setup lang="ts">
+import { ElButton, ElIcon, ElInput } from 'element-plus'
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/icon/style/css'
+import 'element-plus/es/components/input/style/css'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'

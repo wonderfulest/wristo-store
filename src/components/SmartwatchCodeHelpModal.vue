@@ -47,6 +47,9 @@
 </template>
 
 <script setup lang="ts">
+import { ElButton, ElIcon } from 'element-plus'
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/icon/style/css'
 import WristoDialog from '@/components/overlay/WristoDialog.vue'
 import { Timer, Unlock } from '@element-plus/icons-vue'
 import { useI18n } from '@/i18n'

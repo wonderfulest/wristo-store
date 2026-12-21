@@ -109,6 +109,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElIcon } from 'element-plus'
+import 'element-plus/es/components/icon/style/css'
 import { useCountDisplay } from '@/composables/useCountDisplay'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import { ref, onBeforeMount, onBeforeUnmount, onMounted, computed } from 'vue'
@@ -128,7 +130,7 @@ import { requirePremiumPurchaseEligibility } from '@/api/subscription'
 import { hasPremiumEntitlement } from '@/utils/entitlements'
 import { getProductImageUrl } from '@/utils/productImage'
 import { initializePaddle, loadPaddle } from '@/utils/paddle'
-import { getBundleById } from '@/api/bundle'
+import { fetchBundlePrice } from '@/api/bundle'
 import { loadFreshBundleQuote } from '@/utils/bundlePricing'
 import { useI18n } from '@/i18n'
 import { activationFeedback } from '@/utils/activationFeedback'
@@ -301,10 +303,10 @@ const refreshBundleQuote = (): Promise<void> => {
     const selected = product.value as Bundle
     const discountCode = store.discountsByPriceId[selected.paddlePriceId || '']?.discountCode || store.discountCode || ''
     quoteRefreshing.value = true
-    quoteRefreshPromise = loadFreshBundleQuote(selected.bundleId, discountCode, getBundleById, checkDiscount)
+    quoteRefreshPromise = loadFreshBundleQuote(selected.bundleId, discountCode, fetchBundlePrice, checkDiscount)
         .then(({ bundle, discount }) => {
             if (disposed || !isBundle.value || (product.value as Bundle).bundleId !== selected.bundleId) throw new Error('Selection changed')
-            store.setSelectedProduct(bundle)
+            store.setSelectedProduct({ ...selected, ...bundle })
             store.setDiscountForPriceId(bundle.paddlePriceId!, discount)
         }).finally(() => { quoteRefreshing.value = false; quoteRefreshPromise = null })
     return quoteRefreshPromise

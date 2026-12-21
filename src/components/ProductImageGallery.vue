@@ -172,6 +172,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElImage } from 'element-plus'
+import 'element-plus/es/components/image/style/css'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { ImageInstance } from 'element-plus'
 

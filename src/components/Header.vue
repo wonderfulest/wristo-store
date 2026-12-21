@@ -391,6 +391,11 @@
 </template>
 
 <script setup lang="ts">
+import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon } from 'element-plus'
+import 'element-plus/es/components/dropdown/style/css'
+import 'element-plus/es/components/dropdown-item/style/css'
+import 'element-plus/es/components/dropdown-menu/style/css'
+import 'element-plus/es/components/icon/style/css'
 import { nextTick, ref, onMounted, watch, computed } from 'vue';
 import { useProductStore } from '@/store/product';
 import { useRouter } from 'vue-router';

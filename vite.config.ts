@@ -44,6 +44,15 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_WRISTO_STUDIO_PADDLE_PRICE_PREMIUM_30D': JSON.stringify(env.VITE_WRISTO_STUDIO_PADDLE_PRICE_PREMIUM_30D || ''),
       'import.meta.env.VITE_STORE_CART_ENABLED': JSON.stringify(env.VITE_STORE_CART_ENABLED || ''),
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (/node_modules\/(@vue|vue|vue-router|pinia)\//.test(id)) return 'vue-runtime'
+          },
+        },
+      },
+    },
     plugins: [
       vue(),
       {

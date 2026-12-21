@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import 'element-plus/es/components/dialog/style/css'
 import { ElDialog } from 'element-plus'
 
 defineOptions({ inheritAttrs: false })

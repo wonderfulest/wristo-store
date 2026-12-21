@@ -56,6 +56,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElInput } from 'element-plus'
+import 'element-plus/es/components/input/style/css'
 import { computed, onBeforeUnmount, ref, watch, useId } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useI18n } from '@/i18n'
@@ -129,7 +131,8 @@ const selectSuggestion = (value: string) => {
   handleSubmit()
 }
 
-const handleKeydown = (event: KeyboardEvent) => {
+const handleKeydown = (event: Event) => {
+  if (!(event instanceof KeyboardEvent)) return
   if (composing.value || event.isComposing || event.keyCode === 229) return
   if (event.key === 'Escape') {
     closeSuggestions()

@@ -120,6 +120,11 @@
 </template>
 
 <script setup lang="ts">
+import { ElButton, ElIcon } from 'element-plus'
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/collapse/style/css'
+import 'element-plus/es/components/collapse-item/style/css'
+import 'element-plus/es/components/icon/style/css'
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { ElCollapse, ElCollapseItem, ElMessage, ElMessageBox } from 'element-plus';
 import { 
@@ -139,7 +144,7 @@ import SubscriptionPlans from '@/components/SubscriptionPlans.vue';
 // API
 import type { SubscriptionPlan } from '@/api/subscription';
 import { getSubscriptionDetails } from '@/api/subscription';
-import { getBundleById } from '@/api/bundle';
+import { getBundlePrice } from '@/api/bundle';
 import { hasPremiumEntitlement } from '@/utils/entitlements';
 import { useUserStore } from '@/store/user';
 import { useShopOptionsStore } from '@/store/shopOptions';
@@ -242,7 +247,7 @@ const checkIfMobile = () => {
 // Check for mobile on mount and add/remove event listener
 onMounted(() => {
   loadSubscriptionDetails();
-  getBundleById(107642).then(bundle => {
+  getBundlePrice(107642).then(bundle => {
     const price = Number(bundle.price);
     if (bundle.price != null && Number.isFinite(price) && price > 0) premiumPrice.value = price;
   }).catch(() => { /* Keep price-neutral copy when the catalog is unavailable. */ });

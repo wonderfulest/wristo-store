@@ -46,6 +46,8 @@
 </template>
 
 <script setup lang="ts">
+import { ElIcon } from 'element-plus'
+import 'element-plus/es/components/icon/style/css'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Lock } from '@element-plus/icons-vue';

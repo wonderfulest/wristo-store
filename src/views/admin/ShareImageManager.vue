@@ -191,9 +191,17 @@
 </template>
 
 <script setup lang="ts">
+import { ElButton, ElEmpty, ElImage, ElInput, ElPagination, ElUpload } from 'element-plus'
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/empty/style/css'
+import 'element-plus/es/components/image/style/css'
+import 'element-plus/es/components/input/style/css'
+import 'element-plus/es/components/loading/style/css'
+import 'element-plus/es/components/pagination/style/css'
+import 'element-plus/es/components/upload/style/css'
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import type { UploadFiles, UploadRawFile, UploadUserFile } from 'element-plus'
+import type { UploadRawFile, UploadUserFile } from 'element-plus'
 import { fetchAdminProductPage } from '@/api/product'
 import {
   deleteProductShareImage,
@@ -286,7 +294,7 @@ const loadShareImages = async (appId: number) => {
   }
 }
 
-const handleExceed = (_files: File[], currentFiles: UploadFiles) => {
+const handleExceed = (_files: File[], currentFiles: UploadUserFile[]) => {
   ElMessage.warning(`This app can accept ${remainingSlots.value} more share image${remainingSlots.value === 1 ? '' : 's'}`)
   pendingFiles.value = currentFiles.slice(0, remainingSlots.value)
 }

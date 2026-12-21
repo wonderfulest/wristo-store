@@ -91,6 +91,8 @@
 </template>
 
 <script setup lang="ts">
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/input/style/css'
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElButton, ElInput, ElMessage, ElMessageBox } from 'element-plus'
