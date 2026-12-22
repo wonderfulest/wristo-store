@@ -11,8 +11,8 @@
     </nav>
     <div class="product-detail-main">
       <div class="product-visual-wrap">
-        <ProductPromo v-if="product?.appId && String(product.appId) === String(route.params.id)"
-          :key="product.appId" :app-id="product.appId" :zh="localeStore.currentLocale.startsWith('zh')" />
+        <ProductPromo v-if="product?.appId && product.designId && String(product.appId) === String(route.params.id)"
+          :key="product.appId" :app-id="product.appId" :design-id="product.designId" :zh="localeStore.currentLocale.startsWith('zh')" />
         <ProductImageGallery mobile-refined
           :images="product?.productImages || []"
           :fallback-image-url="productHeroImageUrl"

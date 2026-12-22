@@ -5,7 +5,7 @@
   </button>
   <Teleport to="body">
     <dialog ref="dialog" class="promo-dialog" :aria-label="label" @click.self="close" @close="playing = false">
-      <video v-if="playing" :src="endpoint + '.mp4'" autoplay muted controls playsinline
+      <video v-if="playing" :src="videoUrl" autoplay muted controls playsinline
         @ended="close" @error="failed" />
       <button type="button" class="promo-close" :aria-label="zh ? '关闭' : 'Close'" autofocus @click="close">×</button>
     </dialog>
@@ -16,8 +16,9 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 // Parent keys this component by app ID so each visit gets a single autoplay attempt.
-const props = defineProps<{ appId: number | string; zh: boolean }>()
+const props = defineProps<{ appId: number | string; designId: string; zh: boolean }>()
 const label = computed(() => props.zh ? '播放宣传片' : 'Play video')
+const videoUrl = computed(() => `https://cdn.wristo.io/design-promo/${encodeURIComponent(props.designId)}.mp4`)
 const endpoint = 'https://api.wristo.io/api/public/products/app/' + encodeURIComponent(props.appId) + '/promo-video'
 const dialog = ref<HTMLDialogElement>()
 const available = ref(false)
