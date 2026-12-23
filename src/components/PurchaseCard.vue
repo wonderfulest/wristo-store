@@ -36,7 +36,7 @@
     <!-- 图片 -->
     <div class="card-image">
       <div v-if="type === 'product'" class="single-image">
-        <img :src="imageUrl" :alt="title" />
+        <HeroThumbnail v-if="imageUrl" :src="imageUrl" :alt="title" />
       </div>
       <div v-else-if="type === 'bundle'" class="bundle-images">
         <div
@@ -50,7 +50,7 @@
           @scroll="handleBundleScroll"
         >
           <div v-for="item in visibleBundleItems" :key="item.id" class="bundle-image-item">
-            <img :src="item.imageUrl" :alt="item.name" />
+            <HeroThumbnail :src="item.imageUrl" :alt="item.name" />
             <!-- <div class="item-name">{{ item.name }}</div> -->
           </div>
         </div>
@@ -96,6 +96,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { useCountDisplay } from '@/composables/useCountDisplay'
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from '@/i18n'

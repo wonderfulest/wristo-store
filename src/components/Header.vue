@@ -44,7 +44,8 @@
       
       <!-- Desktop navigation -->
       <nav class="nav-area desktop-nav">
-        <el-dropdown @command="handleSelectSeries" trigger="hover" popper-class="category-nav-popper">
+        <el-dropdown @command="handleSelectSeries" trigger="hover" popper-class="category-nav-popper"
+          @visible-change="desktopCategoriesVisible = $event">
           <button type="button" class="nav-link nav-button dropdown-trigger">
             {{ t('nav.categories') }}
             <el-icon style="margin-left: 4px"><arrow-down /></el-icon>
@@ -62,7 +63,7 @@
                 class="category-dropdown-item"
               >
                 <span class="category-dropdown-thumb-wrap">
-                  <HeroThumbnail v-if="categoryCover(series)" :src="categoryCover(series)!" :alt="series.name" class="category-dropdown-thumb" />
+                  <HeroThumbnail v-if="desktopCategoriesVisible && categoryCover(series)" :src="categoryCover(series)!" :alt="series.name" class="category-dropdown-thumb" />
                   <span v-else class="category-dropdown-fallback" aria-hidden="true">{{ series.name.slice(0, 1).toUpperCase() }}</span>
                 </span>
                 <span class="category-dropdown-copy">
@@ -432,6 +433,8 @@ const userAvatar = ref('https://cdn.wristo.io/test/avatar/561aae25-41bd-47ab-974
 // Mobile menu state
 const isMobileMenuOpen = ref(false);
 const isCategoriesOpen = ref(false);
+// The teleported dropdown mounts while hidden, so native lazy loading alone still fetches covers.
+const desktopCategoriesVisible = ref(false);
 
 // Device selection state
 import { selectedDevice } from '@/composables/selectedDevice'

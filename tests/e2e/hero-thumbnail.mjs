@@ -12,8 +12,20 @@ try {
   browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage()
   const requests = []
+  const covers = Array.from({ length: 19 }, (_, id) => ({
+    id: id + 1, slug: 'category-' + id, name: 'Category ' + id,
+    hero: { url: 'https://cdn.wristo.io/hero/test' + id + '/original.png' },
+  }))
+  const coverRequests = []
   await page.route('**/*', route => {
     const url = new URL(route.request().url())
+    if (url.pathname.startsWith('/hero/test')) {
+      coverRequests.push(url.href)
+      return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"/>' })
+    }
+    if (url.pathname.endsWith('/public/categories/all')) {
+      return route.fulfill({ json: { code: 0, data: covers } })
+    }
     if (url.href.startsWith(src)) {
       requests.push(url.href)
       return route.continue()
@@ -33,6 +45,19 @@ try {
     assert.equal(await img.getAttribute('src'), src + '.w400.webp')
     assert.equal(await img.getAttribute('loading'), 'lazy')
     assert.ok(await img.evaluate(image => image.naturalWidth <= 400))
+    if (path === '/en/') {
+      const items = page.locator('.category-dropdown-item')
+      await items.first().waitFor({ state: 'attached', timeout: 5000 })
+      assert.equal(await items.count(), covers.length)
+      assert.equal(await items.locator('img').count(), 0)
+      assert.deepEqual(coverRequests, [])
+      await page.locator('.desktop-nav .dropdown-trigger').first().hover()
+      await items.locator('img').first().waitFor({ state: 'visible', timeout: 5000 })
+      await items.locator('img').first().evaluate(image => image.decode())
+      assert.ok(coverRequests.length > 0)
+      assert.ok(coverRequests.every(url => url.endsWith('.w400.webp')))
+      console.log('Category requests before/after hover:', 0, coverRequests.length)
+    }
     console.log(path, await img.getAttribute('src'))
   }
   assert.ok(requests.length && requests.every(url => url.endsWith('.w400.webp')))

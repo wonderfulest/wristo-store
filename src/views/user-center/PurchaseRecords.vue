@@ -64,12 +64,11 @@
         <div class="record-list" aria-label="Purchase records">
           <article v-for="item in sortedRecords" :key="item.transactionId || item.id" class="record-row">
             <div class="record-media" :class="{ bundle: item.isBundle }">
-              <img
+              <HeroThumbnail
                 v-if="!item.isBundle && getRecordImageUrl(item)"
                 :src="getRecordImageUrl(item)"
                 :alt="getRecordTitle(item)"
                 class="record-thumb"
-                loading="lazy"
               />
               <Icon v-else :icon="getRecordIcon(item)" width="24" aria-hidden="true" />
             </div>
@@ -186,6 +185,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { ref, computed, onMounted } from 'vue'

@@ -29,7 +29,7 @@
       <div class="list-heading"><h2>{{ t('activations.current') }}</h2><span>{{ records.length }}</span></div>
       <article v-for="record in records" :key="record.id" class="activation-row">
         <div class="watch-image">
-          <img v-if="record.imageUrl" :src="record.imageUrl" alt="" loading="lazy" @error="record.imageUrl = null" />
+          <HeroThumbnail v-if="record.imageUrl" :src="record.imageUrl" alt="" @error="record.imageUrl = null" />
           <Icon v-else icon="solar:watch-round-linear" width="30" aria-hidden="true" />
         </div>
         <div class="record-main">
@@ -63,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { ElMessageBox } from 'element-plus'

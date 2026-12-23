@@ -47,7 +47,7 @@
             @click="selectProduct(product)"
           >
             <span class="app-thumb">
-              <img
+              <HeroThumbnail
                 v-if="getProductImage(product)"
                 :src="getProductImage(product)"
                 :alt="product.name"
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { ElButton, ElEmpty, ElImage, ElInput, ElPagination, ElUpload } from 'element-plus'
 import 'element-plus/es/components/button/style/css'
 import 'element-plus/es/components/empty/style/css'

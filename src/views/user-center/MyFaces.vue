@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { computed, ref, watch } from 'vue'
 import { getActivations } from '@/api/activations'
 import { getPurchaseRecords } from '@/api/pay'
@@ -119,7 +120,7 @@ const rows = computed<Entry[]>(() => {
     <p v-else-if="!rows.length">{{ t(current==='saved'?'library.saveHint':current==='recent'?'library.recentHint':current==='purchases'?'discover.noPaid':'discover.noActive') }}</p>
     <div v-for="entry in rows.slice(0, expanded ? rows.length : 3)" :key="entry.id" class="row">
       <RouterLink :to="path(entry.appId ? '/app/'+entry.appId : '/user/purchase-records')">
-        <img v-if="entry.image" :src="entry.image" alt="" />
+        <HeroThumbnail v-if="entry.image" :src="entry.image" alt="" />
         <StoreIcon v-else name="watch" :size="36"/>
         <div>{{ entry.name }}<small v-if="entry.device">{{ entry.device }} · {{ t('shopUI.activated') }}</small></div>
         <StoreIcon v-if="!local" name="right" :size="15"/>

@@ -106,7 +106,7 @@
           :aria-current="item.url === selectedUrl ? 'true' : undefined"
           @click="selectImage(item)"
         >
-          <img :src="item.url" :alt="item.alt" loading="lazy" @error="handleImageError(item)" />
+          <HeroThumbnail :src="item.url" :alt="item.alt" @error="handleImageError(item)" />
         </button>
 
         <div
@@ -172,6 +172,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { ElImage } from 'element-plus'
 import 'element-plus/es/components/image/style/css'
 import { computed, nextTick, ref, watch } from 'vue'

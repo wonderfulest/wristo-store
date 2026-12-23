@@ -120,7 +120,7 @@
             :class="{ hidden: Number(category.isActive) !== 1 }"
           >
             <div class="admin-category-main">
-              <img v-if="category.image" :src="category.image" :alt="category.name" class="admin-category-thumb" />
+              <HeroThumbnail v-if="category.image" :src="category.image" :alt="category.name" class="admin-category-thumb" />
               <div v-else class="admin-category-placeholder" aria-hidden="true">{{ category.name.slice(0, 1).toUpperCase() }}</div>
               <div class="admin-category-copy">
                 <strong>{{ category.name }}</strong>
