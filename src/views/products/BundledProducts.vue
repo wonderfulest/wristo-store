@@ -10,7 +10,7 @@
       </div>
       <div class="products-list">
         <div v-for="product in bundle?.products || []" :key="product.appId" class="product-item">
-          <img
+          <HeroThumbnail
             :src="getProductImageUrl(product)"
             class="product-img"
             :alt="localized(product).name"
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { ref, onMounted } from 'vue'

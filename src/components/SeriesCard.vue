@@ -1,7 +1,7 @@
 <template>
   <button class="series-card" type="button" @click="emit('select', series)">
     <span class="series-card__art">
-      <img v-if="categoryCover(series)" :src="categoryCover(series) || undefined" :alt="series.name" loading="lazy" />
+      <HeroThumbnail v-if="categoryCover(series)" :src="categoryCover(series)!" :alt="series.name" />
       <span v-else class="series-card__fallback" aria-hidden="true">{{ series.name.charAt(0) }}</span>
       <span class="series-card__number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
     </span>
@@ -14,6 +14,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import type { Series } from '@/types'
 import { useCountDisplay } from '@/composables/useCountDisplay'
 import { useI18n } from '@/i18n'

@@ -28,11 +28,10 @@
                   <Icon icon="solar:star-bold" width="14" height="14" aria-hidden="true" />
                 </div>
                 <div class="product-circle-img">
-                  <img
+                  <HeroThumbnail
                     :src="getProductImageUrl(product)"
                     :alt="localized(product).name"
                     class="circle-img"
-                    loading="lazy"
                   />
                 </div>
                 <div class="product-info">
@@ -62,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
 import { webFacePrice } from '@/utils/watchFacePrice'

@@ -4,7 +4,7 @@
     <div class="curated-links">
       <RouterLink v-for="(collection, index) in collections" :key="collection.slug" :to="`/collections/${collection.slug}`">
         <span class="collection-number">0{{ index + 1 }}</span>
-        <img :src="collection.products[0].image" :alt="collection.products[0].name" loading="lazy" width="120" height="120" />
+        <HeroThumbnail :src="collection.products[0].image" :alt="collection.products[0].name" width="120" height="120" />
         <h3>{{ collection.title.replace(' Garmin watch faces', '') }}</h3>
         <span>{{ collection.products.length }} selected faces <span aria-hidden="true">↗</span></span>
       </RouterLink>
@@ -13,6 +13,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import collections from '@/content/collections.json'
 </script>
 <style scoped>

@@ -16,7 +16,7 @@
 
       <div class="category-hero-content">
         <div class="category-heading">
-          <img v-if="seriesImage" :src="seriesImage" :alt="series.name" class="category-image" />
+          <HeroThumbnail v-if="seriesImage" :src="seriesImage" :alt="series.name" class="category-image" />
           <div class="category-title-group">
             <p class="category-kicker">{{ t('category.collection') }}</p>
             <h1 class="category-title">{{ series.name }}</h1>
@@ -217,6 +217,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { computed, ref, onMounted, watch, onBeforeUnmount } from 'vue'

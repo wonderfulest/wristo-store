@@ -24,7 +24,7 @@
         <article v-for="item in cartStore.items" :key="item.appId" class="cart-item" :class="{ purchased: isPurchased(item.appId) }">
           <button type="button" class="item-main" @click="goProduct(item.appId)">
             <span class="item-image">
-              <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" />
+              <HeroThumbnail v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" />
               <span v-else class="item-fallback">W</span>
             </span>
             <span class="item-info">
@@ -131,6 +131,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'

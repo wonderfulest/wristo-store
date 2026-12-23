@@ -20,7 +20,7 @@
         class="category-prompt-card"
         @click="visible = false"
       >
-        <img v-if="categoryCover(category)" :src="categoryCover(category)!" alt="" loading="lazy" />
+        <HeroThumbnail v-if="categoryCover(category)" :src="categoryCover(category)!" alt="" />
         <span v-else class="category-prompt-placeholder" aria-hidden="true">{{ category.name.charAt(0) }}</span>
         <strong>{{ category.name }}</strong>
       </RouterLink>
@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { ElButton } from 'element-plus'
 import 'element-plus/es/components/button/style/css'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"

@@ -3,12 +3,12 @@
     <nav aria-label="Breadcrumb"><RouterLink to="/">Wristo</RouterLink><span aria-hidden="true"> / </span><span>{{ collection.title }}</span></nav>
     <header class="collection-hero">
       <div><p class="eyebrow">THE WRISTO EDIT · {{ collection.products.length }} SELECTED FACES</p><h1>{{ collection.title }}</h1><p class="headline">{{ collection.headline }}</p><p class="intro">{{ collection.description }}</p><a class="primary-link" href="#selected-faces">Explore the selection <span aria-hidden="true">↓</span></a></div>
-      <img :src="collection.products[0].image" :alt="`${collection.products[0].name} watch face preview`" width="360" height="360" fetchpriority="high" />
+      <HeroThumbnail :src="collection.products[0].image" :alt="`${collection.products[0].name} watch face preview`" width="360" height="360" fetchpriority="high" />
     </header>
     <section class="selection-note"><h2>How to choose</h2><p>{{ collection.guide }}</p><p>Selected from Wristo's public catalogue. This is an editorial selection, not a ranking or a battery-life benchmark.</p></section>
     <section id="selected-faces" class="face-grid" aria-label="Selected watch faces">
       <article v-for="(product, index) in collection.products" :key="product.appId">
-        <RouterLink :to="`/app/${product.appId}`" class="face-image" @click="track(product.appId)"><span class="index">{{ String(index + 1).padStart(2, '0') }}</span><img :src="product.image" :alt="`${product.name} Garmin watch face`" width="280" height="280" loading="lazy" /></RouterLink>
+        <RouterLink :to="`/app/${product.appId}`" class="face-image" @click="track(product.appId)"><span class="index">{{ String(index + 1).padStart(2, '0') }}</span><HeroThumbnail :src="product.image" :alt="`${product.name} Garmin watch face`" width="280" height="280" /></RouterLink>
         <div class="face-copy"><h2>{{ product.name }}</h2><p>{{ product.reason }}</p><RouterLink :to="`/app/${product.appId}`" @click="track(product.appId)">View details & compatibility <span aria-hidden="true">↗</span></RouterLink></div>
       </article>
     </section>
@@ -17,6 +17,7 @@
   </main>
 </template>
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import collections from '@/content/collections.json'

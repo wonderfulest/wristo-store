@@ -102,7 +102,10 @@ const findEventHandler = (node, eventName) => {
 }
 
 export const loadClientVueComponent = async (filename) => {
-  const source = await readFile(filename, 'utf8')
+  // Resolve el-image through the registered host stub even when explicitly imported.
+  const source = (await readFile(filename, 'utf8'))
+    .replace("import { ElImage } from 'element-plus'", '')
+    .replace("import 'element-plus/es/components/image/style/css'", '')
   const { descriptor } = parse(source, { filename })
   const compiled = compileScript(descriptor, { id: 'host-renderer-test', inlineTemplate: true })
   const vueModuleUrl = import.meta.resolve('vue')

@@ -31,7 +31,7 @@
             @click="handleProductClick(product)"
           >
             <div class="product-img-wrap">
-              <img :src="getProductImageUrl(product)" :alt="localized(product).name" class="product-img" />
+              <HeroThumbnail :src="getProductImageUrl(product)" :alt="localized(product).name" class="product-img" />
             </div>
             <div class="product-info">
               <div class="product-name">{{ localized(product).name }}</div>
@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { useProductLocalization } from '@/composables/useProductLocalization'
 const localized = useProductLocalization()
 import { ref, onMounted } from 'vue'

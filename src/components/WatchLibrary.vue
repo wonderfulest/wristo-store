@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"
 import { ref } from 'vue'
 import { useI18n } from '@/i18n'
@@ -25,7 +26,7 @@ const shelves = ['saved', 'recent'] as const
       <div class="entries">
         <div v-for="face in library[active].value" :key="face.appId" class="entry">
           <RouterLink :to="addLocaleToPath('/app/' + face.appId, locale.currentLocale)" @click="open = false">
-            <img v-if="face.imageUrl" :src="face.imageUrl" loading="lazy" width="56" height="56" alt="" />
+            <HeroThumbnail v-if="face.imageUrl" :src="face.imageUrl" width="56" height="56" alt="" />
             {{ localized(face).name }}
           </RouterLink>
           <button type="button" :aria-label="t('library.remove') + ' ' + face.name" @click="removeFace(active, face.appId)">×</button>

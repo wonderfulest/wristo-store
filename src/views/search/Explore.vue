@@ -13,6 +13,7 @@ let previous: {
 </script>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { ElDrawer } from 'element-plus'
 import 'element-plus/es/components/drawer/style/css'
 import WristoDialog from "@/components/overlay/WristoDialog.vue"
@@ -228,13 +229,13 @@ onBeforeUnmount(() => version++)
               <span v-if="featured.price != null">{{ featured.price===0 ? t('discover.free') : '$'+Number(featured.price).toFixed(2) }}</span>
               <b>{{ t('shopUI.view') }} <StoreIcon name="arrow" :size="16"/></b>
             </div>
-            <img v-if="getProductImageUrl(featured)" :src="getProductImageUrl(featured)" alt="" />
+            <HeroThumbnail v-if="getProductImageUrl(featured)" :src="getProductImageUrl(featured)" alt="" />
           </RouterLink>
           <div class="reason">
             <template v-if="personalized">
               {{ t('shopUI.inspired') }}
               <RouterLink v-for="seed in seeds" :key="seed.appId" :to="addLocaleToPath('/app/'+seed.appId,locale)">
-                <img v-if="seed.imageUrl" :src="seed.imageUrl" alt="" />{{ localized(seed).name }}
+                <HeroThumbnail v-if="seed.imageUrl" :src="seed.imageUrl" alt="" />{{ localized(seed).name }}
               </RouterLink>
             </template>
             <template v-else>{{ t('discover.start') }}</template>

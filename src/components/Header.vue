@@ -62,7 +62,7 @@
                 class="category-dropdown-item"
               >
                 <span class="category-dropdown-thumb-wrap">
-                  <img v-if="categoryCover(series)" :src="categoryCover(series) || undefined" :alt="series.name" class="category-dropdown-thumb" />
+                  <HeroThumbnail v-if="categoryCover(series)" :src="categoryCover(series)!" :alt="series.name" class="category-dropdown-thumb" />
                   <span v-else class="category-dropdown-fallback" aria-hidden="true">{{ series.name.slice(0, 1).toUpperCase() }}</span>
                 </span>
                 <span class="category-dropdown-copy">
@@ -277,9 +277,9 @@
           >
             <span class="mobile-category-thumb-wrap">
               <span aria-hidden="true">{{ series.name.slice(0, 1).toUpperCase() }}</span>
-              <img
+              <HeroThumbnail
                 v-if="categoryCover(series)"
-                :src="categoryCover(series) || undefined"
+                :src="categoryCover(series)!"
                 alt=""
                 @load="($event.target as HTMLImageElement).classList.add('loaded')"
               />
@@ -391,6 +391,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon } from 'element-plus'
 import 'element-plus/es/components/dropdown/style/css'
 import 'element-plus/es/components/dropdown-item/style/css'

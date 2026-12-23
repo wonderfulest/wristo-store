@@ -38,9 +38,9 @@
       </span>
     </div>
     <div class="product-img-wrap">
-      <img v-if="showcase && productImageUrl" class="tint" :src="productImageUrl" alt="" loading="lazy" />
+      <HeroThumbnail v-if="showcase && productImageUrl" class="tint" :src="productImageUrl" alt="" />
       <SaveFace v-if="showcase && product?.appId" :product="product" />
-      <img
+      <HeroThumbnail
         v-if="productImageUrl"
         :src="productImageUrl"
         :alt="localized(product || {}).name"
@@ -95,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import HeroThumbnail from '@/components/HeroThumbnail.vue'
 import { webFacePrice } from '@/utils/watchFacePrice'
 import SaveFace from './SaveFace.vue'
 import { useProductLocalization } from '@/composables/useProductLocalization'
