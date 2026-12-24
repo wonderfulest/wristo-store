@@ -13,7 +13,7 @@
         <section>
           <header><strong>{{ title }}</strong><small>#{{ appId }}</small></header>
           <canvas v-show="matched" ref="canvas" width="454" height="454"></canvas>
-          <img v-if="!matched && image" :src="image" :alt="title" />
+          <img v-if="opened && !matched && image" :src="image" :alt="title" />
           <footer>
             <small>{{ exact ? tr('仅预览可调颜色','Adjustable colors only') : matched ? tr('配色效果仅供参考','Approximate preview') : tr('仅预览色块，原图不变','Swatches only. Image unchanged.') }}</small>
             <button v-if="matched" class="compare" @pointerdown="compare" @lostpointercapture="restore"
@@ -229,10 +229,12 @@ onMounted(async () => {
   if (generation === id && Array.isArray(data?.colors) && data?.colors.length) palette.value = data
 })
 
+const opened = ref(false)
 async function open() {
   const data = palette.value
   if (!data) return
   const id = generation
+  opened.value = true
   dialog.value?.showModal()
   if (colors.value.length) return
   fromBuild.value = !!data.fromBuild
