@@ -7,7 +7,8 @@
     <p>{{ zh ? '订阅期间畅享全部表盘。自动续费，可随时在 Paddle 取消，权益保留至已付费周期结束。' :
       'Access all watch faces while subscribed. Renews automatically. Cancel in Paddle anytime and keep access through the paid period.' }}</p>
     <div class="choices">
-      <button v-for="plan in plans" :key="plan.id" :disabled="busy || paid" @click="buy(plan)">
+      <button v-for="plan in plans" :key="plan.id" :class="{ annual: plan.planCode !== monthlyCode }" :disabled="busy || paid" @click="buy(plan)">
+        <span v-if="plan.planCode !== monthlyCode" class="trial">{{ zh ? '推荐年付' : 'Recommended · Annual' }}</span>
         <span v-if="plan.planCode === trialCode" class="trial">
           {{ zh ? '免费试用 1 个月，之后' : '1 month free, then' }}
         </span>
@@ -71,7 +72,7 @@ watch(() => user.token, async (owner, _, onCleanup) => {
     const list = await getActivePlans()
     if (stale) return
     catalog.value = list.filter(p => codes.includes(p.planCode) && p.paddlePriceId?.startsWith('pri_'))
-      .sort((a,b) => a.durationDays - b.durationDays)
+      .sort((a,b) => b.durationDays - a.durationDays)
     if (!hasTrial.value) return
     const result = owner ? await premiumTrialEligible() : true
     if (!stale && typeof result === 'boolean') eligible.value = result
@@ -120,6 +121,8 @@ async function buy(plan: SubscriptionPlan) {
 .plans button { flex: 1 1 180px; padding: 1rem; border: 1px solid currentColor; color: inherit; background: transparent; border-radius: 14px; cursor: pointer; }
 .trial { display: block; font-weight: 600; margin-bottom: .4rem; }
 .plans strong { font-size: 1.3rem; margin-right: .3rem; }
+.plans button.annual { background: #164fc9; color: white; border-color: #164fc9; }
+.plans button.annual:hover { background: #103d9f; }
 .plans button:hover { background: rgba(100, 130, 200, .12); }
 .plans button:disabled { opacity: .55; cursor: wait; }
 </style>

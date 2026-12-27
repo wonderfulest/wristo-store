@@ -2,7 +2,7 @@
   <main class="purchase-options commerce-page">
     <!-- <Logo /> -->
     <h1 class="title">{{ product?.gameKey ? localized(product).name : t('purchase.title') }}</h1>
-    <p v-if="!product?.gameKey && bundles[0]?.appCount" class="desc">{{ t('purchase.desc') }}</p>
+    <p v-if="(product || isCodePurchaseEntry) && !product?.gameKey && bundles[0]?.appCount" class="desc">{{ t('purchase.desc') }}</p>
 
     <div
       v-if="activeDiscountCode"
@@ -13,6 +13,7 @@
       <span class="banner-text">{{ t('purchase.couponApplied') }}</span>
     </div>
     
+    <StorePremiumPlans v-if="!product && !isCodePurchaseEntry" />
     <section id="bundle-subscription-card" class="cards-container">
       <!-- 套餐卡片 -->
       <PurchaseCard
@@ -65,7 +66,6 @@
       />
     
     </section>
-    <StorePremiumPlans v-if="!product && !isCodePurchaseEntry" />
   </main>
 </template>
 
