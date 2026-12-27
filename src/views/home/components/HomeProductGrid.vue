@@ -15,6 +15,12 @@
             ? '/explore/tag/' + encodeURIComponent(item.tagSlug!)
             : '/categories/' + encodeURIComponent(item.slug), locale)">{{ item.name }}</RouterLink>
       </nav>
+      <section v-if="daily.length" style="margin-bottom: 24px">
+        <h2>{{ t('discover.personal') }}</h2>
+        <div class="catalog-products__grid">
+          <div v-for="product in daily" :key="product.appId"><ProductCard showcase :product="product" /></div>
+        </div>
+      </section>
       <div class="catalog-products__toolbar">
         <div class="catalog-products__tabs" role="tablist" :aria-label="t('home.catalogTabs')">
           <button
@@ -117,7 +123,29 @@ const emit = defineEmits<{
 }>()
 const { t, locale } = useI18n()
 const chooseDevice = ref(false)
+import http from '@/config/axios'
 const user = useUserStore()
+type DailyResponse = { enabled: boolean; sections?: { products: ProductBaseVO[] }[] }
+const daily = ref<ProductBaseVO[]>([])
+watch(() => selectedDevice.value?.id ?? user.userInfo?.device?.id ?? 0, async (device, _, cleanup) => {
+  daily.value = []
+  const controller = new AbortController()
+  cleanup(() => controller.abort())
+  try {
+    const cohort = localStorage.getItem('home-v2-cohort') || crypto.randomUUID()
+    localStorage.setItem('home-v2-cohort', cohort)
+    const result = await http.get<unknown, DailyResponse>('/public/v2/home/recommendations', {
+      params: { platform: 'web', build: 'web', cohort, device },
+      timeout: 4000, signal: controller.signal
+    })
+    if (!result.enabled || controller.signal.aborted) return
+    const cards = result.sections?.flatMap(section => section.products) ?? []
+    daily.value = [...new Map(cards.map(card => [card.appId, card])).values()]
+  } catch {
+    // Keep the regular catalog available when daily recommendations are unavailable.
+  }
+}, { immediate: true })
+
 import { getSeries } from '@/api/product'
 import type { Series } from '@/types'
 const picks = ref<Series[]>([])
