@@ -64,19 +64,8 @@
         @buy="handleBuyProduct"
       />
     
-      <!-- 订阅盒子 -->
-      <!-- <div class="box-container subscription-box">
-        <div class="box-header">
-          <h3 class="box-title">Subscription Plans</h3>
-          <p class="lifetime-benefits">🔓 <strong>Subscribe to unlock ALL products & Permanently unlock the Single: {{ localized(product).name }}!</strong></p>
-        </div>
-        <SubscriptionPlans
-          :show-title="false"
-          @plan-selected="selectSubscriptionPlan"
-          @subscribe="handleBuySubscription"
-        />
-      </div> -->
     </section>
+    <StorePremiumPlans v-if="!product && !isCodePurchaseEntry" />
   </main>
 </template>
 
@@ -96,7 +85,7 @@ import { useUserStore } from '@/store/user'
 import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import PurchaseCard from '@/components/PurchaseCard.vue'
 import type { PurchaseData, ProductVO, Bundle } from '@/types'
-import type { SubscriptionPlan } from '@/api/subscription'
+import StorePremiumPlans from '@/components/StorePremiumPlans.vue'
 import { checkDiscount, getBundleProductsForPurchase, getBundlesForPurchase } from '@/api/purchase'
 import { getProductDetail } from '@/api/product'
 import { useI18n } from '@/i18n'
@@ -111,9 +100,6 @@ const cartStore = useCartStore()
 const userStore = useUserStore()
 const localeStore = useLocaleStore()
 const { t } = useI18n()
-
-// 订阅计划相关
-const selectedPlan = ref<SubscriptionPlan | null>(null)
 
 // 直接使用 PurchaseData 类型
 const purchaseData = computed<PurchaseData | null>(() => store.data as PurchaseData || null)
@@ -360,7 +346,7 @@ const loadMoreBundleItems = async (bundleItem: Bundle) => {
 // 判断产品是否被选中
 const isProductSelected = computed(() => {
   // 确保产品存在且已被选中（而不是订阅被选中）
-  if (!product.value || !store.selectedProduct || selectedPlan.value) return false;
+  if (!product.value || !store.selectedProduct) return false;
   
   // 如果是ProductVO类型，比较designId
   if ('designId' in store.selectedProduct && 'designId' in product.value) {
@@ -373,7 +359,7 @@ const isProductSelected = computed(() => {
 // 判断特定套餐是否被选中
 const isBundleSelected = (bundleItem: Bundle) => {
   // 确保套餐存在且已被选中（而不是订阅被选中）
-  if (!bundleItem || !store.selectedProduct || selectedPlan.value) return false;
+  if (!bundleItem || !store.selectedProduct) return false;
   
   // 如果是Bundle类型，比较bundleId
   if ('bundleId' in store.selectedProduct && 'bundleId' in bundleItem) {
@@ -387,7 +373,6 @@ const isBundleSelected = (bundleItem: Bundle) => {
 const selectProduct = () => {
   if (product.value) {
     store.setSelectedProduct(product.value as ProductVO);
-    selectedPlan.value = null;
   }
 };
 
@@ -397,7 +382,6 @@ const selectBundle = (bundleItem?: Bundle) => {
   const targetBundle = bundleItem
   if (targetBundle) {
     store.setSelectedProduct(targetBundle)
-    selectedPlan.value = null // 清除订阅选择
   }
 };
 
@@ -422,24 +406,6 @@ const handleBuyBundle = (bundleItem?: Bundle) => {
     router.push({ name: 'Checkout' })
   }
 }
-
-// // 处理订阅计划购买
-// const handleBuySubscription = (plan: SubscriptionPlan) => {
-//   if (plan) {
-//     console.log('selectedPlan.value', plan)
-//     selectedPlan.value = plan
-//     setTimeout(() => {
-//       // 设置选中的订阅计划
-//       store.setSelectedSubscription(plan);
-//       router.push({ name: 'CheckoutSubscription' });
-//     }, 200);
-//   }
-// };
-
-// // 处理订阅计划选择
-// const selectSubscriptionPlan = (plan: SubscriptionPlan) => {
-//   selectedPlan.value = plan;
-// };
 
 const runDiscountChecks = () => {
   if (!discountCodeFromQuery.value) return

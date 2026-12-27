@@ -57,3 +57,9 @@ export const requirePremiumPurchaseEligibility = async (): Promise<void> => {
   const allowed = await instance.post<unknown, boolean>('/v1/user/membership/purchase-check')
   if (allowed !== true) throw new Error('Unable to verify your membership. Please try again.')
 }
+
+export const createPremiumCheckout = (code: string): Promise<string> =>
+  instance.post('/v1/user/membership/paddle/' + encodeURIComponent(code))
+
+export const premiumTrialEligible = (): Promise<boolean> =>
+  instance.get('/v1/user/membership/paddle/trial-eligible')
