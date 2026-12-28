@@ -92,7 +92,6 @@
         </div>
       </div>
     </div>
-    <div class="storefront-container"><HomeVideoDialog /></div>
     <HomeCategoryDialog :key="selectedDevice?.id ?? user.userInfo?.device?.id" v-model="categoryDialogVisible" />
   </section>
 </template>
@@ -107,7 +106,6 @@ import DeviceSelector from '@/components/DeviceSelector.vue'
 import { selectedDevice } from '@/composables/selectedDevice'
 import { useUserStore } from '@/store/user'
 import ProductCard from '@/components/ProductCard.vue'
-import HomeVideoDialog from './HomeVideoDialog.vue'
 import HomeCategoryDialog from './HomeCategoryDialog.vue'
 import ProductGridSkeleton from '@/components/storefront/ProductGridSkeleton.vue'
 import FacePreference from '@/components/storefront/FacePreference.vue'
