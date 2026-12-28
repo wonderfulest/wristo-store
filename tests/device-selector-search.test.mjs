@@ -20,3 +20,13 @@ test('device search matches ASCII input against accented Garmin family names', a
 
   assert.equal(matchesDeviceSearch('fēnix® 8 43mm', '', 'fenix'), true)
 })
+
+test('excludes only vivoactive 4 and 4S by model ID or display name', async () => {
+  const js = ts.transpileModule(helperSource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
+  const { isSupportedDevice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+  assert.equal(isSupportedDevice({ deviceId: 'vivoactive4' }), false)
+  assert.equal(isSupportedDevice({ deviceId: 'vivoactive4s' }), false)
+  assert.equal(isSupportedDevice({ displayName: 'vívoactive® 4S' }), false)
+  assert.equal(isSupportedDevice({ displayName: 'vívoactive® 5' }), true)
+  assert.equal(isSupportedDevice({ deviceId: 'vivoactive40' }), true)
+})

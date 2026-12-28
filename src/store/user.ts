@@ -1,3 +1,4 @@
+import { isSupportedDevice } from '@/utils/deviceSearch'
 import { defineStore } from 'pinia'
 import { logout as logoutApi, updateUserInfo as updateUserInfoApi, getUserInfo as getUserInfoApi } from '@/api/auth'
 import type { UserInfo } from '@/types'
@@ -30,6 +31,7 @@ export const useUserStore = defineStore('user', {
       try {
         const userInfo = await getUserInfoApi()
         if (token !== this.token || latestRead.get(this) !== request || !(Number(userInfo?.id) > 0)) return null
+        if (userInfo.device && !isSupportedDevice(userInfo.device)) delete userInfo.device
         this.userInfo = userInfo
         return userInfo
       } catch {
@@ -46,6 +48,10 @@ export const useUserStore = defineStore('user', {
   },
   persist: {
     key: 'wristo-user',
+    afterHydrate: ({ store }) => {
+      const info = store.userInfo
+      if (info?.device && !isSupportedDevice(info.device)) delete info.device
+    },
     storage: localStorage
   }
 })

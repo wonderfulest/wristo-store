@@ -28,13 +28,11 @@ for (const premium of [false, true]) {
 test('manual arrows wrap through every available promotion and named buttons select directly', () => {
   const state = setup(false, true)
   state.focused.value = true
-  assert.equal(state.active.value, 'christmas')
-  state.step(1)
   assert.equal(state.active.value, 'premium')
   state.step(1)
   assert.equal(state.active.value, 'app')
   state.step(1)
-  assert.equal(state.active.value, 'christmas')
+  assert.equal(state.active.value, 'premium')
   state.step(-1)
   assert.equal(state.active.value, 'app')
   state.select('premium')
@@ -45,8 +43,14 @@ test('manual arrows wrap through every available promotion and named buttons sel
 test('manual arrows do not select a hidden membership card for premium users', () => {
   const state = setup(true, true)
   state.focused.value = true
-  assert.deepEqual(state.slides.value, ['christmas', 'app'])
+  assert.deepEqual(state.slides.value, ['app'])
   state.step(1)
   assert.equal(state.active.value, 'app')
+  state.stop()
+})
+
+test('premium users without download links have no promotions', () => {
+  const state = setup(true, false)
+  assert.deepEqual(state.slides.value, [])
   state.stop()
 })

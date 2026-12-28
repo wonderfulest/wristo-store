@@ -1,19 +1,8 @@
 <template>
-  <section class="home-promotions storefront-container"
+  <section v-if="slides.length" class="home-promotions storefront-container"
     :aria-label="t('home.heroCarouselAria')" aria-roledescription="carousel"
     @mouseenter="hovered = true; stop()" @mouseleave="hovered = false; start()" @focusin="focused = true; stop()" @focusout="onFocusOut">
     <div class="home-promotions__slides">
-      <div id="home-promotion-christmas" :class="{ 'is-active': active === 'christmas' }" :inert="active !== 'christmas'" :aria-hidden="active !== 'christmas'" class="home-promotions__slide">
-        <a class="promotion promotion--christmas" :href="addLocaleToPath('/categories/christmas', locale.currentLocale)" aria-label="Explore Wristo Christmas watch faces">
-          <div class="christmas-mobile-copy">
-            <span>CHRISTMAS AT WRISTO</span>
-            <h2>{{ locale.currentLocale === 'zh' ? '圣诞精选' : 'Merry Christmas' }}</h2>
-            <p>{{ locale.currentLocale === 'zh' ? '驯鹿、雪人与圣诞树，点亮节日时光。' : 'A little wonder. A season full of joy.' }}</p>
-          </div>
-          <div class="christmas-art"><img src="../../../assets/home-christmas.webp" alt="Merry Christmas — celebrate the season with Wristo festive watch faces" width="2172" height="724" fetchpriority="high" /></div>
-          <span class="christmas-mobile-cta">{{ locale.currentLocale === 'zh' ? '浏览圣诞表盘' : 'Explore festive watch faces' }} <span aria-hidden="true">↗</span></span>
-        </a>
-      </div>
       <div id="home-promotion-premium" v-if="showPremium" :class="{ 'is-active': active === 'premium' }" :inert="active !== 'premium'" :aria-hidden="active !== 'premium'" class="home-promotions__slide">
         <div class="promotion promotion--premium">
           <div class="promotion__copy">
@@ -46,7 +35,7 @@
       <div class="home-promotions__choices">
         <button v-for="slide in slides" :key="slide" class="home-promotions__choice" type="button"
           :aria-pressed="active === slide" :aria-controls="`home-promotion-${slide}`" @click="select(slide)">
-          <span>{{ slide === 'christmas' ? (locale.currentLocale === 'zh' ? '圣诞精选' : 'Christmas') : slide === 'premium' ? 'Wristo Premium' : 'Wristo App' }}</span>
+          <span>{{ slide === 'premium' ? 'Wristo Premium' : 'Wristo App' }}</span>
         </button>
       </div>
       <button class="home-promotions__arrow" type="button" :aria-label="t('creators.next')" @click="step(1)">
@@ -71,9 +60,9 @@ const premiumUrl = computed(() => ({ path: addLocaleToPath('/purchase-options', 
 const downloads = useCompanionAppsStore()
 const user = useUserStore()
 const showPremium = computed(() => !hasPremiumEntitlement(user.userInfo))
-type Slide = 'christmas' | 'premium' | 'app'
-const slides = computed<Slide[]>(() => [ 'christmas', ...(showPremium.value ? ['premium' as const] : []), ...(downloads.hasLinks ? ['app' as const] : []) ])
-const active = ref<Slide>('christmas')
+type Slide = 'premium' | 'app'
+const slides = computed<Slide[]>(() => [...(showPremium.value ? ['premium' as const] : []), ...(downloads.hasLinks ? ['app' as const] : []) ])
+const active = ref<Slide>(slides.value[0] ?? 'app')
 let timer: ReturnType<typeof setTimeout> | undefined
 const hovered = ref(false)
 const focused = ref(false)
@@ -81,12 +70,10 @@ function stop() { if (timer) clearTimeout(timer); timer = undefined }
 function start() {
   stop()
   if (hovered.value || focused.value || slides.value.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  // Christmas gets the same duration as all other visible slides combined.
-  const duration = active.value === 'christmas' ? (slides.value.length - 1) * 2000 : 2000
   timer = setTimeout(() => {
     active.value = slides.value[(slides.value.indexOf(active.value) + 1) % slides.value.length]
     start()
-  }, duration)
+  }, 2000)
 }
 function select(slide: Slide) { active.value = slide; start() }
 function step(direction: number) {
@@ -116,12 +103,6 @@ onBeforeUnmount(stop)
 .promotion__cta { display: inline-flex; align-items: center; gap: 24px; padding: 13px 22px; border-radius: 8px; background: #00594f; color: white; text-decoration: none; font-size: 16px; font-weight: 650; }
 .promotion__cta:hover { background: #003e38; }
 .promotion__cta:focus-visible { outline: 3px solid #a77a30; outline-offset: 4px; }
-.promotion--christmas { display: flex; align-items: center; justify-content: center; background: #092c20; }
-.christmas-art { display: contents; }
-.christmas-mobile-copy, .christmas-mobile-cta { display: none; }
-/* The source artwork includes a pale frame; crop it inside the carousel. */
-.promotion--christmas img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
-.promotion--christmas:focus-visible { outline: 3px solid #a77a30; outline-offset: -4px; }
 .promotion--premium { background: #f4edde; }
 .promotion__art { position: absolute; inset: 0 0 0 45%; background: #17140f; }
 .promotion__art img { width: 100%; height: 100%; object-fit: cover; }
@@ -154,10 +135,6 @@ onBeforeUnmount(stop)
 @media (max-width: 600px) {
   .home-promotions { margin-top: 16px; border-radius: 22px; }
   .promotion, .promotion--app { min-height:190px; grid-template-columns: 58% 42%; }
-  .promotion--christmas { flex-direction:column; text-decoration:none; }
-  .christmas-art { position:relative; display:block; width:100%; height:146px; }
-  .promotion--christmas img { transform:scale(1.04); }
-  .christmas-mobile-cta { display:flex; align-items:center; gap:12px; min-height:44px; color:#fff4d9; font-size:14px; font-weight:650; }
   .promotion__copy { padding:16px; }
   .promotion__eyebrow { font-size:10px; letter-spacing:.1em; }
   .promotion__eyebrow::after, .promotion--app p, .promotion__phone-stage { display:none; }

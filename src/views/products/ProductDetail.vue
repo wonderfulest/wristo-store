@@ -233,6 +233,7 @@
 </template>
 
 <script setup lang="ts">
+import { isSupportedDevice } from '@/utils/deviceSearch'
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
 import ProductPromo from '@/components/ProductPromo.vue'
@@ -686,7 +687,7 @@ const {
   resetState: resetProductDetailState,
   fetchProduct: (productId) => productStore.getProductDetail(productId),
   commitProduct: (productDetail) => {
-    product.value = productDetail
+    product.value = { ...productDetail, devices: productDetail.devices?.filter(isSupportedDevice) }
     rememberFace('recent', productDetail)
   },
   getCurrentAppId: () => product.value?.appId ?? null,

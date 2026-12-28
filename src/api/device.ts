@@ -1,3 +1,4 @@
+import { isSupportedDevice } from '@/utils/deviceSearch'
 import instance from '@/config/axios'
 
 export interface GarminSimulatorLocation {
@@ -59,7 +60,8 @@ export interface GarminDeviceVO extends GarminDeviceBaseVO {
  * 获取设备列表
  */
 export const getDeviceList = (): Promise<GarminDeviceBaseVO[]> => {
-  return instance.get('/public/products/garmin-devices/list')
+  const devices: Promise<GarminDeviceBaseVO[]> = instance.get('/public/products/garmin-devices/list')
+  return devices.then(list => list.filter(isSupportedDevice))
 }
 
 /**

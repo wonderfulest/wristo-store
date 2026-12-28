@@ -24,3 +24,9 @@ export function matchesDeviceSearch(
 
   return name.includes(q) || family.includes(q)
 }
+
+export function isSupportedDevice(device: { deviceId?: string, displayName?: string }): boolean {
+  return ![device.deviceId, device.displayName].some(value =>
+    /^(garmin)?vivoactive4s?$/.test(normalizeDeviceSearchText(value || '').replace(/[^a-z0-9]/g, ''))
+  )
+}
