@@ -24,6 +24,24 @@ const mountGallery = (overrides = {}) =>
     ...overrides,
   })
 
+test('an unavailable HD image falls back to its preview in the carousel and fullscreen list', async t => {
+  const previewUrl = 'https://cdn.wristo.io/hero/test.png'
+  const imageUrl = 'https://cdn.example.com/hd.png'
+  const gallery = await mountGallery({
+    fallbackImageUrl: '',
+    images: [{ id: 1, previewUrl, imageUrl }, shareImages[1]],
+  })
+  t.after(() => gallery.unmount())
+  const main = () => gallery.find(node => node.type === 'el-image-stub')
+  assert.equal(main().props.src, imageUrl)
+  assert.equal(gallery.find(node => node.type === 'img').props.src, previewUrl + '.w400.webp')
+  await gallery.trigger(main(), 'error')
+  assert.equal(main().props.src, previewUrl)
+  assert.deepEqual(main().props['preview-src-list'], [previewUrl, shareImages[1].imageUrl])
+  await gallery.trigger(main(), 'error')
+  assert.equal(main().props.src, shareImages[1].imageUrl)
+})
+
 test('ProductImageGallery renders management controls only in editable mode', async (t) => {
   const publicGallery = await mountGallery()
   t.after(() => publicGallery.unmount())

@@ -13,7 +13,9 @@
       <span class="banner-text">{{ t('purchase.couponApplied') }}</span>
     </div>
     
-    <StorePremiumPlans v-if="!product && !isCodePurchaseEntry" />
+    <div v-if="!product && !isCodePurchaseEntry" id="plans">
+      <StorePremiumPlans />
+    </div>
     <section id="bundle-subscription-card" class="cards-container">
       <!-- 套餐卡片 -->
       <PurchaseCard

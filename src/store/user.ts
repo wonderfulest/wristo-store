@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { logout as logoutApi, updateUserInfo as updateUserInfoApi, getUserInfo as getUserInfoApi } from '@/api/auth'
-import { type UserInfo, type Subscription } from '@/types'
+import type { UserInfo } from '@/types'
+
+// A route refresh can still be in flight when a subsequent edit is saved.
+const latestRead = new WeakMap<object, symbol>()
 
 export const useUserStore = defineStore('user', {
   state: () => ({
@@ -20,19 +23,13 @@ export const useUserStore = defineStore('user', {
       this.userInfo = null
       // 路由跳转请在组件中处理
     },
-    setUserInfo(userInfo: UserInfo) {
-      this.userInfo = userInfo
-    },
-    setSubscriptionInfo(subscription: Subscription | undefined) {
-      if (this.userInfo) {
-        this.userInfo.subscription = subscription
-      }
-    },
     async getUserInfo() {
       const token = this.token
+      const request = Symbol()
+      latestRead.set(this, request)
       try {
         const userInfo = await getUserInfoApi()
-        if (token !== this.token) return null
+        if (token !== this.token || latestRead.get(this) !== request || !(Number(userInfo?.id) > 0)) return null
         this.userInfo = userInfo
         return userInfo
       } catch {
@@ -43,8 +40,8 @@ export const useUserStore = defineStore('user', {
       const token = this.token
       const res: boolean = await updateUserInfoApi(payload)
       if (!res || token !== this.token) return false
-      await this.getUserInfo()
-      return res
+      const refreshed = await this.getUserInfo()
+      return !!refreshed && token === this.token
     }
   },
   persist: {

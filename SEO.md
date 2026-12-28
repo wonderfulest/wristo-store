@@ -30,4 +30,16 @@ For optional prerendering, the default snapshot budget is 80 pages, including co
 
 ## English face copy
 
-The SEO build reads WRISTO_SEO_COPY or ../generated/seo-dual/wristo.json and splits matching catalog entries into 100 static JSON files. Set the variable explicitly for builds that require the snapshot. A checkout without the default file retains the existing product summaries. The renderer checks the name and image URL against the product before displaying copy. Run SEO_SNAPSHOT_DIR=../generated/seo-dual node scripts/check-editorial.mjs after building to replay the saved public cards through the middleware. This is a local replay, not a live endpoint check.
+The regular SEO build reads the observations in `src/content/watch-faces/`. It writes all 100 files from `dist/face-copy/00.json` through `99.json`, including empty shards. This prevents missing files from falling through to the HTML shell. A nonempty public catalog with no matching editorial content fails the build. Individual pages without matching copy retain the product summary.
+
+For a local English review, supply a JSON object keyed by decimal app ID. Each entry has a numeric `id`, the current `name`, `image` URL and `designId`, and nonempty `title`, `description` and `body` strings. A missing or changed product blocks the build for a design-bound entry. English entries override only these three fields and preserve existing guides and translations. Legacy entries without a design ID can fill gaps only. A draft is included only when the file is selected explicitly.
+
+```sh
+export SEO_SNAPSHOT_DIR=../generated/seo-pilot-100/catalog
+export WRISTO_SEO_COPY=../generated/seo-pilot-100/english.json
+npm run build
+node scripts/check-editorial.mjs --snapshot-only
+unset WRISTO_SEO_COPY SEO_SNAPSHOT_DIR
+```
+
+The checker validates all shard files, then replays the selected public cards through the middleware and checks page titles, descriptions, headings, body copy and Product schema. Omit `--snapshot-only` to require coverage of the full public catalog. After a release, check real HTTP status, JSON content type and product HTML separately.

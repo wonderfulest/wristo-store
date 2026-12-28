@@ -1,98 +1,372 @@
 [
   {
-    "slug": "data-rich-garmin-watch-faces",
-    "title": "Data-rich Garmin watch faces",
-    "headline": "Your day, at a glance.",
-    "description": "Compare five digital and instrument-inspired Garmin watch faces, with different ways to balance time and everyday information.",
-    "guide": "Start with the information you actually use. Compare the preview at watch size, then open the product page to check supported devices and available settings. A dense layout can suit a desk glance; a simpler one may be easier to read while moving.",
+    "slug": "best-minimalist-garmin-watch-faces",
+    "title": "Best Minimalist Garmin Watch Faces",
+    "headline": "How little do you need?",
+    "description": "Compare six pared-back Garmin designs, from a rose dial with only hands and marks to a digital clock with a few small readings.",
+    "guide": "Start by covering the smaller figures in each preview. If all you miss is the date, try Simple time. If you reach for the step count first, compare the two white-on-black layouts. Our picks give time a clear lead and keep decoration away from the clock.",
+    "question": "Can a minimalist face still show steps?",
+    "answer": "Yes. Mono Grid puts steps below the clock in a small outlined field. Minimal Digital Dial keeps its numbers on a pale surface and lines up the step total below the heart reading.",
     "products": [
       {
-        "appId": 178844,
-        "name": "Titan Grid",
-        "image": "https://cdn.wristo.io/products/178844/raw.png",
-        "garminStoreUrl": "https://apps.garmin.com/apps/876fadac-7cde-4fb1-9094-10fda0fbcf28",
-        "reason": "A grid-inspired design for a structured dashboard look."
+        "appId": 248271,
+        "name": "Rose Eclipse",
+        "image": "https://cdn.wristo.io/products/248271/hero-ac96099e280b3fb392bf85a6103955a82f7942ef8bae7a4daeb5abae640cea27.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/1297e173-dc1f-4fc2-b1d0-c1efd992e22f",
+        "reason": "A fine minute track and three pale hands are the only interruptions in a deep red gradient. Pick this one for an uncluttered dial."
       },
       {
-        "appId": 211870,
-        "name": "Midnight Neon — Diagonal Offset",
-        "image": "https://cdn.wristo.io/products/211870/raw.png",
-        "garminStoreUrl": "https://apps.garmin.com/apps/817f4366-338c-4176-afc2-4a7ac4e94d17",
-        "reason": "A diagonal digital-time layout with neon styling."
+        "appId": 244993,
+        "name": "Mono Grid",
+        "image": "https://cdn.wristo.io/products/244993/hero-cc59c66b57287b1c842d15b3850089ec0fffaa2acb9bbdc26ef920853713e068.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/be674cc4-2d94-404c-b5dd-e1040c2fa839",
+        "reason": "Four outlined fields fit below a narrow white clock. The small red weekday gives you a place to start without adding another panel."
       },
       {
-        "appId": 176464,
-        "name": "Tactical Flip",
-        "image": "https://cdn.wristo.io/products/176464/raw.png",
-        "garminStoreUrl": "https://apps.garmin.com/apps/bc769cfb-86d7-4555-a1de-39b9112b11e9",
-        "reason": "A digital layout with a tactical visual style."
+        "appId": 237904,
+        "name": "Simple time",
+        "image": "https://cdn.wristo.io/products/237904/hero-06804ebbc1d6d7e459c2a6973a1ee8a1db38343f3a6f0363c89eb61147a7a43c.png",
+        "garminStoreUrl": "https://apps.garmin.com/zh-CN/apps/db8e9c40-f6ac-429f-bca8-c3012557e278",
+        "reason": "The 12 and 6 anchor opposite ends of the dial. An orange date window on the left balances the hands on the right."
       },
       {
-        "appId": 161347,
-        "name": "Neon Night",
-        "image": "https://cdn.wristo.io/products/161347/raw.png",
-        "garminStoreUrl": "https://apps.garmin.com/apps/04269a75-55eb-4c78-a98a-63c4ac399ddd",
-        "reason": "A neon-styled alternative to a restrained digital dial."
+        "appId": 172912,
+        "name": "Minimal Blue Time",
+        "image": "https://cdn.wristo.io/products/172912/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/e9d4f8a6-e26f-4d1c-aeb4-0661e8155aa9",
+        "reason": "Blue time spans the middle of a black dial. Fine minute ticks form a border, leaving the calendar and heart reading easy to locate."
       },
       {
-        "appId": 182694,
-        "name": "neon multi data green",
-        "image": "https://cdn.wristo.io/products/182694/raw.png",
-        "garminStoreUrl": "https://apps.garmin.com/apps/4b8952e8-6ac3-417f-917a-33fbae12e3c3",
-        "reason": "A green-accented option for fans of multi-data layouts."
+        "appId": 167130,
+        "name": "Minimal Digital Dial",
+        "image": "https://cdn.wristo.io/products/167130/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/a181969b-92bb-4fe2-857b-8a1e2b1cb433",
+        "reason": "Black digits on a pale background offer an alternative to dark dials. Red markers carry through to the date and step symbol."
+      },
+      {
+        "appId": 237794,
+        "name": "Free · parametric",
+        "image": "https://cdn.wristo.io/products/237794/hero-6e7ddae99efc4f5ff0737a7fab3de999c264b5993b6ceb896aa31e9c10fedfdc.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/528d2bd7-e22c-48ad-8c3c-f8511537bddd",
+        "reason": "Fine blue and turquoise curves wrap a small white clock. A generous black center keeps the readings separate from the border."
+      }
+    ]
+  },
+  {
+    "slug": "garmin-watch-faces-for-running",
+    "title": "Garmin Watch Faces for Running",
+    "headline": "Before the start. After the finish.",
+    "description": "Six Garmin faces for runners who want to check departure time, steps or weather between workouts on a Forerunner 265 or 965.",
+    "guide": "For an early start, look at the size of the minute digits first. For a walk home after training, compare the step count and the weather symbols. Each selection lists both Forerunner 265 and 965. Check the exact model on its product page before you install.",
+    "question": "Will the face show my live lap pace?",
+    "answer": "Use the activity screen on your watch for live pace and splits. The faces here are for the clock screen, including the minutes before you head out and the return to everyday wear.",
+    "products": [
+      {
+        "appId": 247108,
+        "name": "Run Log",
+        "image": "https://cdn.wristo.io/products/247108/hero-3cedffb69ff4b39f6cf3daa9a07910528b56ebd4bbb33fc95b2a1f25cf5497d5.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/d0256298-6c20-480a-9933-bda06a9dcd9d",
+        "reason": "A red dotted line splits two large black numbers on pale yellow. A runner icon and a slim arc leave the clock easy to spot."
+      },
+      {
+        "appId": 167215,
+        "name": "Neon Run Pulse",
+        "image": "https://cdn.wristo.io/products/167215/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/a6ff0645-fee4-4536-980a-4a9708ac35e7",
+        "reason": "A runner in profile fills the left half. The white clock stays above the heart reading on the right, with a weekly summary along the base."
+      },
+      {
+        "appId": 219276,
+        "name": "Ridge Runner",
+        "image": "https://cdn.wristo.io/products/219276/hero-8c913f9f4d6ac04c85234d3dd44bf4a2aa0551cb5c266a1ff104052ebde777d4.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/89d07ac0-353d-4805-b275-9dab8c92deb2",
+        "reason": "White time stretches above a monochrome mountain ridge. A tiny red runner provides a landmark beside the activity readings."
+      },
+      {
+        "appId": 169706,
+        "name": "running",
+        "image": "https://cdn.wristo.io/products/169706/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/zh-CN/apps/82cf9e6b-c3a6-4179-9723-03b6406e8e94",
+        "reason": "A bright sprinting figure sits between a white clock and a circular battery gauge. Color-coded readings form a single column on the right."
+      },
+      {
+        "appId": 244946,
+        "name": "Aero Log",
+        "image": "https://cdn.wristo.io/products/244946/hero-cb959f61064eda64e9045ffb58fd2de615c82dc4cf9b62693ed4c5e9713c606c.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/bf675097-9721-4ecd-b3ed-6c800be02fc8",
+        "reason": "A wind indicator and weather block sit above an LCD-style time panel. The step count has a separate strip underneath."
+      },
+      {
+        "appId": 214711,
+        "name": "Large Sport Digital",
+        "image": "https://cdn.wristo.io/products/214711/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/abf451e8-0b35-4a69-b7d5-e909ef2662b0",
+        "reason": "Four broad white digits dominate a black dial. A lime rule separates them from the heart, step, temperature and battery readings."
+      }
+    ]
+  },
+  {
+    "slug": "amoled-garmin-watch-faces",
+    "title": "AMOLED Watch Faces for Garmin",
+    "headline": "A study in light and dark.",
+    "description": "Explore six watch faces listed for Garmin Venu 3 and Forerunner 965. Compare fine neon outlines, bright hands and rich color on dark backgrounds.",
+    "guide": "Start with the part of the dial you read first. A wide band of light makes an illustration prominent, while narrow colored lines preserve room for small figures. We checked support for two AMOLED models, Venu 3 and Forerunner 965. Other sizes and series have separate device lists.",
+    "question": "Is the preview the always-on design?",
+    "answer": "The main image shows the featured design. Look for a separate always-on preview in the gallery when available. Brightness, what stays visible and battery use depend on the watch and its settings.",
+    "products": [
+      {
+        "appId": 230447,
+        "name": "Aurora Glass",
+        "image": "https://cdn.wristo.io/products/230447/hero-5c260b4ea7d012e7e5e425c6a7f95abb1846dc5df99770175dbeb2f5fcb15d61.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/9b186272-490a-4b44-a7d5-36ba65d3004a",
+        "reason": "A green aurora cuts across a deep blue sky below broad white time. The lower readings sit on the dark ground beneath the glow."
+      },
+      {
+        "appId": 244961,
+        "name": "Neon Orbit",
+        "image": "https://cdn.wristo.io/products/244961/hero-89eb46758cff5eb475bea5f735da34a7dc58b5bc7b26bff7418a518a572910ed.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/45ff22fc-7295-4290-8a1e-4c6e22128027",
+        "reason": "Fine cyan and pink rules draw separate lanes across the black dial. A small planet and two butterflies sit above the digits."
+      },
+      {
+        "appId": 219822,
+        "name": "Mint Rings",
+        "image": "https://cdn.wristo.io/products/219822/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/08221d4b-8090-4c42-a638-61750e0209fe",
+        "reason": "Mint outlines divide the readings from a circular gauge. The large white clock sits clear of both on a black field."
+      },
+      {
+        "appId": 192248,
+        "name": "Purple Luna",
+        "image": "https://cdn.wristo.io/products/192248/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/zh-CN/apps/422d7c5b-f492-4a25-aaae-c2d0d26052ed",
+        "reason": "Purple arcs pick out three readings around a slim pair of pale hands. Short white marks leave most of the outer dial dark."
+      },
+      {
+        "appId": 245435,
+        "name": "Mint",
+        "image": "https://cdn.wristo.io/products/245435/hero-6f122387d8633f21762b03a6a618b1af34437bb2fdfeb7189aad9fcf1246f196.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/f6504ead-70c4-4cff-b515-ea97b816b3f3",
+        "reason": "Mint accents appear around a dark textured dial. A small digital window on the right sits opposite the curved step gauge."
+      },
+      {
+        "appId": 164824,
+        "name": "Midnight Gilded Rose",
+        "image": "https://cdn.wristo.io/products/164824/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/e3f96e60-a926-4cac-8b42-4fbd4646251d",
+        "reason": "A gold crescent lights the left edge of the clock. Fine outlines reveal dark rose petals around the lower half."
       }
     ]
   },
   {
     "slug": "analog-garmin-watch-faces",
-    "title": "Analog Garmin watch faces",
-    "headline": "A familiar face. A different feel.",
-    "description": "Explore three hand-based Garmin watch faces, from understated charcoal to warm orange and bright yellow accents.",
-    "guide": "Choose the hands and dial contrast first. Look at how much space remains for your daily information, and check the exact watch model on the product page before installing.",
+    "title": "Analog Watch Faces for Garmin",
+    "headline": "Follow the hands.",
+    "description": "Compare six analog Garmin dials with field markings, luminous outlines, brushed surfaces and fine ornament. See how each handles extra information.",
+    "guide": "Look along the minute hand to its tip, then check what sits behind it. A plain ground keeps the hands distinct. A textured or decorated ground rewards a closer look. If you use daily figures, check whether a moving hand could cross them.",
+    "question": "Do numbers on a dial make it a hybrid?",
+    "answer": "Numerals around the edge can mark the hours. A date window or a step total is also separate from the time. Look for a second clock showing hours and minutes in digits if you want a hybrid layout.",
     "products": [
       {
         "appId": 177460,
         "name": "Ember Gauge",
-        "image": "https://cdn.wristo.io/products/177460/raw.png",
+        "image": "https://cdn.wristo.io/products/177460/hero.png",
         "garminStoreUrl": "https://apps.garmin.com/apps/d2945be8-1922-4a0f-90d0-20e3607b4703",
-        "reason": "An analog pick with an ember-inspired visual identity."
+        "reason": "Orange-tipped hands cross a black tachymeter scale. A curved heart gauge sits below the center, with temperature and steps at either side."
       },
       {
         "appId": 182680,
-        "name": "charcoal jam",
-        "image": "https://cdn.wristo.io/products/182680/raw.png",
+        "name": "Charcoal Jam",
+        "image": "https://cdn.wristo.io/products/182680/hero.png",
         "garminStoreUrl": "https://apps.garmin.com/apps/8e7485c5-7403-457b-be39-68db82e8d187",
-        "reason": "A charcoal-toned analog option for everyday wear."
+        "reason": "Loose white numerals tilt around the edge of a charcoal dial. The thin gold seconds hand threads between their irregular outlines."
       },
       {
         "appId": 169755,
         "name": "Voltline",
-        "image": "https://cdn.wristo.io/products/169755/raw.png",
+        "image": "https://cdn.wristo.io/products/169755/hero.png",
         "garminStoreUrl": "https://apps.garmin.com/apps/067b21f6-2d1b-4f92-b5ec-65863d05ba69",
-        "reason": "An analog design with bright yellow hands and markers."
+        "reason": "Yellow outlines give the hands and markers a consistent weight. Three dark circles break up the lower part of the dial."
+      },
+      {
+        "appId": 238044,
+        "name": "Field Lume",
+        "image": "https://cdn.wristo.io/products/238044/hero-84109e8aed55619b248df6eed327b2de12c36abf60cd73653597329e747d29b4.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/1aead165-de9e-4657-8b5c-3e6c60b2577b",
+        "reason": "Cream numerals and pointed hands share the same warm tone. Orange accents pick out the seconds hand and activity symbols."
+      },
+      {
+        "appId": 174154,
+        "name": "Onyx Classic",
+        "image": "https://cdn.wristo.io/products/174154/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/87b30f68-d7fa-4240-a8b1-c4d9a2df6f7b",
+        "reason": "A brushed black surface catches the light behind silver hands and raised numerals. A small circular battery reading occupies six o’clock."
+      },
+      {
+        "appId": 237711,
+        "name": "Peacock Enamel",
+        "image": "https://cdn.wristo.io/products/237711/hero-40d3c932c2bb0a9149b7106c86b5c261e5ebae4fbea468d1f2527ff2279f54f6.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/2796bb1d-42da-465c-bfa8-bac3147e26ec",
+        "reason": "Teal petals radiate from the pinion, with each hour inside a gold outline. The date extends toward three o’clock."
+      }
+    ]
+  },
+  {
+    "slug": "garmin-watch-faces-with-large-numbers",
+    "title": "Garmin Watch Faces with Large Numbers",
+    "headline": "Read the minutes first.",
+    "description": "Compare six big-digit Garmin watch faces with tall numerals, stacked hours, segmented type and a full-width clock above a sunset.",
+    "guide": "Try reading the last digit with the image at watch size. Check whether a colon, a change of color or a line break separates the hour from the minutes. If you often check the time while moving, start with the plainest background and work toward a more detailed scene.",
+    "question": "Are stacked digits easier to read?",
+    "answer": "A vertical split gives each pair more width. A horizontal line can feel more familiar if you read from left to right. Compare Midnight Minimal with Amber Signal at the same size.",
+    "products": [
+      {
+        "appId": 238128,
+        "name": "Amber Signal",
+        "image": "https://cdn.wristo.io/products/238128/hero-85542699134dc061f5d33675e1f8014f1de05eafc97ccfc777eb88bf6a9d37a4.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/ad77a0f2-efb1-49b5-bfd4-32eb12210dca",
+        "reason": "Amber segments form a wide digital clock on flat black. A tiny date above and three readings below leave a clear margin around the time."
+      },
+      {
+        "appId": 170236,
+        "name": "Midnight Minimal",
+        "image": "https://cdn.wristo.io/hero/620d9b34a3e248139ba9209beadf781e/original.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/d08dc126-d5ff-46d9-9764-b77e9af28a36",
+        "reason": "Two bold white pairs fill the middle. Small outlined side fields take the heart and step readings out of the clock column."
+      },
+      {
+        "appId": 247863,
+        "name": "Big Digital Pro",
+        "image": "https://cdn.wristo.io/products/247863/hero-58ac02e420ec5cffacda52c94f373a352ac4165e06250c33af777702898f7371.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/c295c606-c927-4d4c-8444-fbe2197e32f3",
+        "reason": "Lime hours change to striped green minutes in a tall central stack. The smaller calendar and seconds fields sit on opposite sides."
+      },
+      {
+        "appId": 168729,
+        "name": "SimpleVVB01",
+        "image": "https://cdn.wristo.io/products/168729/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/46b27eb0-7344-43bb-8dc3-f27014dd0483",
+        "reason": "Tall white numerals stretch across the face between blue activity icons and a single date line. A curved blue accent runs below."
+      },
+      {
+        "appId": 182665,
+        "name": "Bold Mark",
+        "image": "https://cdn.wristo.io/products/182665/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/70e8782d-bee3-4fa1-be61-01777d93104c",
+        "reason": "Broad brush strokes push the time across the dial on a diagonal. The date above and steps below use a much smaller version of the lettering."
+      },
+      {
+        "appId": 230580,
+        "name": "Dusk Bay",
+        "image": "https://cdn.wristo.io/products/230580/hero-bffae968317faabbe626048c8a1b895fcd286848e4d7c1a455defb9bb68529b1.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/936e58a4-92d6-4901-a459-2a723b67bc3f",
+        "reason": "Oversized white digits span a pink sunset. A small seconds reading sits on the horizon above the lower activity figures."
+      }
+    ]
+  },
+  {
+    "slug": "data-rich-garmin-watch-faces",
+    "title": "Data-Rich Garmin Watch Faces",
+    "headline": "Find your most-used number.",
+    "description": "Compare six information-rich Garmin watch faces with separate gauges, aligned rows and digital panels for time, steps, weather and other readings.",
+    "guide": "Pick two numbers you check regularly. Find them on each design without enlarging the preview. A fixed row makes side-by-side comparison easier, while separate dials give each reading a recognizable place.",
+    "question": "Can I change every number shown?",
+    "answer": "The examples show how each face groups information. Open the settings for the installed face to see which fields your watch allows you to change.",
+    "products": [
+      {
+        "appId": 178844,
+        "name": "Titan Grid",
+        "image": "https://cdn.wristo.io/products/178844/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/876fadac-7cde-4fb1-9094-10fda0fbcf28",
+        "reason": "An orange outline ties the central clock to surrounding cells. Weather sits at the top, while heart rate and battery occupy opposite lower corners."
+      },
+      {
+        "appId": 176464,
+        "name": "Tactical Flip",
+        "image": "https://cdn.wristo.io/products/176464/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/bc769cfb-86d7-4555-a1de-39b9112b11e9",
+        "reason": "The clock uses three flip-style panels. A narrow calendar strip and two aligned rows of activity totals make the smaller numbers easy to locate."
+      },
+      {
+        "appId": 161347,
+        "name": "Neon Night",
+        "image": "https://cdn.wristo.io/products/161347/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/04269a75-55eb-4c78-a98a-63c4ac399ddd",
+        "reason": "Outlined digits sit above cyan and magenta frames. A neon route shape separates the top two readings from a battery gauge below."
+      },
+      {
+        "appId": 182694,
+        "name": "Neon Pulse",
+        "image": "https://cdn.wristo.io/products/182694/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/4b8952e8-6ac3-417f-917a-33fbae12e3c3",
+        "reason": "A long segmented clock divides the weather and calendar above from three readings below. Bright green end caps mark the top and bottom."
+      },
+      {
+        "appId": 215027,
+        "name": "Retro LCD",
+        "image": "https://cdn.wristo.io/products/215027/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/58f3b35c-9957-4c5d-af72-d89253699144",
+        "reason": "The date runs across the top. Heart rate and steps sit side by side, with a narrow temperature and battery strip just above the segmented clock."
+      },
+      {
+        "appId": 245029,
+        "name": "Everest Expedition",
+        "image": "https://cdn.wristo.io/products/245029/hero-68ccbee88943646f7d439d7ca27e39a94202792c8299a47c8c31890e5c8701f1.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/4bafd7ef-3626-46dc-8f30-530aa0094f47",
+        "reason": "A mountain ridge caps a row of circular gauges. The clock has its own dark band, and a fine orange graph runs along the bottom."
       }
     ]
   },
   {
     "slug": "outdoor-garmin-watch-faces",
-    "title": "Outdoor-inspired Garmin watch faces",
-    "headline": "Take the mountain with you.",
-    "description": "Compare Mountain Tactical and Pixel Outdoors: two outdoor-inspired Garmin watch faces with different approaches to landscape styling.",
-    "guide": "These are watch face designs, not navigation apps. Compare a tactical mountain look with pixel-art scenery, then check device compatibility and the available data fields. Artwork does not imply offline maps or route guidance.",
+    "title": "Outdoor Garmin Watch Faces",
+    "headline": "From ridgelines to reflections.",
+    "description": "Explore six Garmin watch faces with alpine ridges, pixel campsites and forest reflections. Compare where each scene leaves space for the time.",
+    "guide": "Look for a clear patch of sky or water around the digits. If your eye goes to the hills first, try a lower-contrast illustration such as Mountain Tactical. For a bold horizon that separates time from data, start with Alpine Expedition.",
+    "question": "Does a landscape dial provide navigation?",
+    "answer": "These picks use scenery as artwork. Use the navigation or activity features on your watch for route guidance and check the supported model list before installing.",
     "products": [
       {
         "appId": 161195,
         "name": "Mountain Tactical",
-        "image": "https://cdn.wristo.io/general/19e7d63c5b0a42898054a647b78b08fb/original.png",
+        "image": "https://cdn.wristo.io/hero/d48261b947864af085170d7e016bc5e9/original.png",
         "garminStoreUrl": "https://apps.garmin.com/apps/b391858c-6195-4442-8b66-6ffa87f1fcf3",
-        "reason": "A mountain-themed design with a tactical aesthetic."
+        "reason": "Fine mountain outlines emerge from a black textured dial. Luminous marks, gold hands and two small round readings sit above the step count."
       },
       {
         "appId": 211829,
         "name": "Pixel Outdoors",
-        "image": "https://cdn.wristo.io/products/211829/raw.png",
+        "image": "https://cdn.wristo.io/products/211829/hero.png",
         "garminStoreUrl": "https://apps.garmin.com/apps/21cca3ad-d53a-4e27-a28f-2803ffd1f382",
-        "reason": "A pixel-art take on an outdoor watch face."
+        "reason": "A tiny tent and orange sun sit below a blocky cream clock. The pixel artwork stays at the foot of the dial."
+      },
+      {
+        "appId": 191632,
+        "name": "Misty Autumn",
+        "image": "https://cdn.wristo.io/products/191632/hero-3a9398b10f9bf9deeb434a127e362e774e3bf4bb6fb7500d8608fc47f6a4c547.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/5f63f885-1aeb-4485-acb8-de268ec376cf",
+        "reason": "Misty orange slopes fade into a light sky behind dark digits. Calendar and activity information sit in the open space above the trees."
+      },
+      {
+        "appId": 222266,
+        "name": "Alpine Expedition",
+        "image": "https://cdn.wristo.io/products/222266/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/f1c603a8-5177-47fd-84dd-aaa6032241ff",
+        "reason": "The bright edge of a snowy ridge separates large time digits from the step, heart and battery readings below."
+      },
+      {
+        "appId": 225507,
+        "name": "Mountain 34",
+        "image": "https://cdn.wristo.io/products/225507/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/2c1fb071-171c-4c3b-8dec-eecee61cbe88",
+        "reason": "Golden light reflects across a lake under a single peak. The time stretches across the sky, with smaller numbers beside a boat’s reflection."
+      },
+      {
+        "appId": 207108,
+        "name": "Alpine Stream",
+        "image": "https://cdn.wristo.io/products/207108/hero.png",
+        "garminStoreUrl": "https://apps.garmin.com/apps/5f4a9428-17cf-40ec-81ea-96c1ac4dcb61",
+        "reason": "Stacked white time fits between dark trees on the left, leaving the center open for a sunlit stream and a second column of readings."
       }
     ]
   }

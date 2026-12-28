@@ -30,26 +30,13 @@ export const getActivePlans = (): Promise<SubscriptionPlan[]> => {
 }
 
 /**
- * 获取当前用户的订阅详情
- */
-export const getSubscriptionDetails = (): Promise<Subscription> => {
-  return instance.get('/v1/user/subscriptions/details?populate=paddle')
-}
-
-/**
  * 暂停订阅
  */
-export const pauseSubscription = (remark: string): Promise<Subscription> => {
-  return instance.post('/v1/user/subscriptions/pause-with-reason?populate=paddle', {
+export const pauseSubscription = (paddleSubId: string, remark: string): Promise<Subscription> => {
+  return instance.post('/v1/user/subscriptions/pause-with-reason', {
+    paddleSubId,
     remark
   })
-}
-
-/**
- * 恢复订阅
- */
-export const resumeSubscription = (): Promise<Subscription> => {
-  return instance.post('/v1/user/subscriptions/resume?populate=paddle')
 }
 
 /** Re-check account-wide Premium immediately before starting a new purchase. */

@@ -7,29 +7,37 @@
       </div>
 
       <!-- 当前订阅信息 -->
-      <div v-if="hasActiveSubscription" class="subscription-card">
+      <div v-if="hasActiveSubscription || plan?.paddleSubId" class="subscription-card">
         <div class="card-header">
           <div class="plan-info">
-            <h2 class="plan-name">{{ userStore.userInfo?.subscription?.name || 'Wristo Premium' }}</h2>
-            <span class="plan-status" :class="{ 'active': hasActiveSubscription, 'expired': !hasActiveSubscription }">
-              {{ hasActiveSubscription ? t('subscriptionManagement.active') : t('subscriptionManagement.expired') }}
+            <h2 class="plan-name">{{ plan?.name || 'Wristo Premium' }}</h2>
+            <span v-if="hasActiveSubscription" class="plan-status">
+              {{ t('subscriptionManagement.access') }} · {{ t('subscriptionManagement.active') }}
             </span>
           </div>
-          <div v-if="userStore.userInfo?.subscription?.paddleSubId" class="plan-actions">
-            <el-button type="text" size="small" @click="goToCancelPage" class="manage-btn">
-              {{ t('subscriptionManagement.cancel') }}
-            </el-button>
+          <div v-if="plan?.paddleSubId" class="plan-actions">
+            <button type="button" @click="router.push(addLocaleToPath('/subscription-cancel', locale))" class="manage-btn">
+              {{ t('subscriptionManagement.manage') }}
+            </button>
           </div>
         </div>
 
-        <p v-if="userStore.userInfo?.subscription?.planCode === 'apple_premium'">Your membership works on the website and in the iOS app. Manage renewal in your Apple subscription settings.</p>
-        <p v-if="userStore.userInfo?.premium?.lifetime">Lifetime Premium · No renewal</p>
+        <p v-if="plan?.scheduledChangeAction" class="schedule-notice" role="status">
+          {{ t('subscriptionManagement.scheduled.' + plan.scheduledChangeAction) }}
+          <template v-if="plan.scheduledChangeEffectiveAt"> · {{ formatDate(plan.scheduledChangeEffectiveAt) }}</template>
+        </p>
+        <p v-else-if="plan?.status === 'paused'" class="schedule-notice">{{ t('subscriptionManagement.paused') }}</p>
+        <p v-else-if="plan?.status === 'past_due'" class="schedule-notice">{{ t('subscriptionManagement.pastDue') }}</p>
+        <p v-else-if="plan?.status === 'canceled'" class="schedule-notice">{{ t('subscriptionManagement.canceled') }}</p>
+        <p v-if="plan?.planCode === 'apple_premium'">{{ t('subscriptionManagement.apple') }}</p>
+        <p v-if="plan?.planCode === 'google_premium'">{{ t('subscriptionManagement.google') }}</p>
+        <p v-if="userStore.userInfo?.premium?.lifetime">{{ t('subscriptionManagement.lifetime') }}</p>
         <div v-if="!userStore.userInfo?.premium?.lifetime && userStore.userInfo?.premium?.expiresAt" class="subscription-details">
-          <div class="detail-item">
+          <div v-if="plan?.planCode" class="detail-item">
             <span class="label">{{ t('subscriptionManagement.planType') }}</span>
-            <span class="value">{{ formatPlanType(userStore.userInfo?.subscription?.planCode) }}</span>
+            <span class="value">{{ formatPlanType(plan.planCode) }}</span>
           </div>
-          <div class="detail-item">
+          <div v-if="plan?.startTime" class="detail-item">
             <span class="label">{{ t('subscriptionManagement.startDate') }}</span>
             <span class="value">{{ formatDate(userStore.userInfo?.subscription?.startTime) }}</span>
           </div>
@@ -44,7 +52,7 @@
         </div>
 
         <!-- 订阅权益 -->
-        <div class="subscription-benefits">
+        <div v-if="hasActiveSubscription" class="subscription-benefits">
           <h3>{{ t('subscriptionManagement.benefitsTitle') }}</h3>
           <ul class="benefits-list">
             <li><el-icon class="check-icon"><Check /></el-icon> {{ t('subscriptionManagement.benefit1') }}</li>
@@ -61,7 +69,7 @@
           <el-icon class="empty-icon"><Warning /></el-icon>
           <h2>{{ t('subscriptionManagement.noActiveTitle') }}</h2>
           <p>{{ t('subscriptionManagement.noActiveDesc') }}</p>
-          <el-button type="primary" size="large" @click="router.push('/subscription')">
+          <el-button type="primary" size="large" @click="router.push(addLocaleToPath('/membership', locale))">
             {{ t('subscriptionManagement.viewPlans') }}
           </el-button>
         </div>
@@ -80,12 +88,14 @@ import { useRouter } from 'vue-router'
 import { ElButton, ElIcon } from 'element-plus'
 import { Check, Warning } from '@element-plus/icons-vue'
 import { useUserStore } from '@/store/user'
+import { addLocaleToPath } from '@/store/locale'
 import { useI18n } from '@/i18n'
 import { hasPremiumEntitlement } from '@/utils/entitlements'
 
 const router = useRouter()
 const userStore = useUserStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const plan = computed(() => userStore.userInfo?.subscription)
 
 // 检查用户是否有有效订阅
 const hasActiveSubscription = computed(() => {
@@ -99,44 +109,48 @@ const daysRemaining = computed(() => {
   const now = new Date()
   const diffTime = endTime.getTime() - now.getTime()
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-  return Math.max(0, diffDays)
+  return Number.isFinite(diffDays) ? Math.max(0, diffDays) : '—'
 })
 
 // 格式化计划类型
-const formatPlanType = (planCode?: string): string => {
-  if (!planCode) return 'Unknown'
+const formatPlanType = (planCode: string): string => {
   switch (planCode) {
     case 'monthly':
+    case 'store_premium_monthly':
       return t('subscriptionManagement.monthlyPlan')
     case 'yearly':
+    case 'annual':
+    case 'store_premium_yearly':
       return t('subscriptionManagement.annualPlan')
+    case 'store_premium_yearly_trial':
+      return t('subscriptionManagement.trial')
+    case 'apple_premium':
+      return 'Apple'
+    case 'google_premium':
+      return 'Google Play'
     case 'lifetime':
       return t('subscriptionManagement.lifetimePlan')
     default:
-      return planCode
+      return plan.value?.name || 'Wristo Premium'
   }
 }
 
 // 格式化日期
 const formatDate = (dateString?: string | null): string => {
-  if (!dateString) return 'N/A'
-  return new Date(dateString).toLocaleDateString('en-US', {
+  if (!dateString || !Number.isFinite(Date.parse(dateString))) return '—'
+  return new Date(dateString).toLocaleDateString(locale.value, {
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   })
 }
 
-// 跳转到取消订阅页面
-const goToCancelPage = () => {
-  router.push('/subscription-cancel')
-}
 </script>
 
 <style scoped>
 .subscription-management {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #f5f8f8;
   padding: 2rem 0;
 }
 
@@ -176,7 +190,7 @@ const goToCancelPage = () => {
   justify-content: space-between;
   align-items: center;
   padding: 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #105b54;
   color: white;
 }
 
@@ -201,28 +215,20 @@ const goToCancelPage = () => {
   text-transform: uppercase;
 }
 
-.plan-status.active {
-  background-color: rgba(48, 209, 88, 0.2);
-  color: #30d158;
-}
-
-.plan-status.expired {
-  background-color: rgba(255, 59, 48, 0.2);
-  color: #ff3b30;
-}
-
 .manage-btn {
-  color: rgba(255, 255, 255, 0.6) !important;
-  font-size: 18px !important;
-  padding: 4px 8px !important;
-  border-radius: 6px !important;
-  transition: all 0.2s ease !important;
+  color: #154d47;
+  background: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
-
-.manage-btn:hover {
-  color: rgba(255, 255, 255, 0.9) !important;
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
+.manage-btn:hover { background: #e9f6f3; }
+.subscription-card > p { padding: 14px 22px; margin: 0; color: #214f48; }
+.schedule-notice { background: #e6f5f0; font-weight: 600; }
 
 .subscription-details {
   padding: 2rem;

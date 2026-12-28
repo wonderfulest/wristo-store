@@ -1,9 +1,34 @@
-let isRedirectingToSso = false
+const returnKey = 'wristo:sso:return-path'
+let pending: number | undefined
 
-export function clearLocalAuthState() {
-  localStorage.removeItem('wristo-user')
-  localStorage.removeItem('token')
-  localStorage.removeItem('userInfo')
+export function isSsoCallback(path: string) {
+  return /\/auth\/callback\/?$/i.test(path)
+}
+
+function returnDestination(raw?: string | null) {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return
+  const url = new URL(raw, window.location.origin)
+  if (url.origin !== window.location.origin || isSsoCallback(url.pathname) ||
+      url.pathname.startsWith('//') || /\/(login|register)\/?$/i.test(url.pathname)) return
+  return url.pathname + url.search + url.hash
+}
+
+export function takeSsoReturnPath() {
+  try {
+    const saved = sessionStorage.getItem(returnKey)
+    sessionStorage.removeItem(returnKey)
+    return returnDestination(saved) || '/'
+  } catch {
+    return '/'
+  }
+}
+
+function persistedToken() {
+  try {
+    return JSON.parse(localStorage.getItem('wristo-user') || 'null')?.token || ''
+  } catch {
+    return ''
+  }
 }
 
 export function getSsoRedirectUri() {
@@ -56,22 +81,26 @@ export function buildSsoSignupUrl(client: string, options: Record<string, string
   return signupUrl.toString()
 }
 
-export function redirectToSsoLogin(client: string, delay = 0) {
-  if (isRedirectingToSso) {
-    return
+export function redirectToSsoLogin(client: string, delay = 0,
+  options: { returnPath?: string; isCurrent?: () => boolean } = {}) {
+  if (options.isCurrent && !options.isCurrent()) return
+  if (pending !== undefined) {
+    if (delay) return
+    window.clearTimeout(pending)
   }
-  isRedirectingToSso = true
-
-  try {
-    const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
-    sessionStorage.setItem('wristo:sso:return-path', currentPath || '/')
-  } catch (e) {
-    console.warn('Failed to save SSO return path:', e)
-  }
-
-  clearLocalAuthState()
-
-  window.setTimeout(() => {
+  const startingToken = persistedToken()
+  const currentPath = options.returnPath ?? `${window.location.pathname}${window.location.search}${window.location.hash}`
+  pending = window.setTimeout(() => {
+    pending = undefined
+    if (options.isCurrent && !options.isCurrent()) return
+    const active = persistedToken()
+    if (active && active !== startingToken) return
+    try {
+      const destination = returnDestination(currentPath)
+      if (destination) sessionStorage.setItem(returnKey, destination)
+    } catch {
+      // The callback defaults to the home page when storage is unavailable.
+    }
     window.location.href = buildSsoLoginUrl(client)
   }, delay)
 }

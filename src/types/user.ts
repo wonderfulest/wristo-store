@@ -40,14 +40,16 @@ export interface PaddleSubscriptionData {
 }
 
 export interface Subscription {
-  status: number  // 1: ACTIVE, 2: CANCELED, 3: PAST_DUE, 4: PAUSED, 5: TRIALING
+  status: 'active' | 'canceled' | 'past_due' | 'paused' | 'trialing'
+  scheduledChangeAction?: 'pause' | 'resume' | 'cancel' | null
+  scheduledChangeEffectiveAt?: string | null
   name: string
   planCode: string
   partNumber: string | null
   startTime: string
   endTime: string
   isGift: boolean
-  paddleSubId: string
+  paddleSubId: string | null
   originalPrice: number
   discountPrice: number
   currencyCode: string

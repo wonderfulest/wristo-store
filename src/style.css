@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 
+@import './views/collections/editions.css';
+
 /* @tailwind base;
 @tailwind components;
 @tailwind utilities; */
@@ -372,3 +374,21 @@ img {
     --header-height: 60px;
   }
 }
+/* The initial product response is readable even when JavaScript is disabled. */
+.face-first-view {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(22px,6vw,72px);
+  color: var(--color-ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.face-first-view img { float: right; max-width: 42%; height: auto; margin: 8px 0 24px 24px; }
+.face-first-view .face-previews { display: flex; gap: 10px; overflow-x: auto; margin: 24px 0; }
+.face-first-view .face-previews img { flex: 0 0 84px; float: none; width: 84px; height: 84px; object-fit: contain; margin: 0; }
+.face-first-view :is(nav,h1,h2,dl,li,details) { margin: 18px 0; }
+.face-first-view h1 { font-size: clamp(28px,4vw,46px); line-height: 1.15; }
+.face-first-view h2 { font-size: 22px; }
+.face-first-view :is(a,dt) { color: var(--color-brand-strong); font-weight: 600; }
+.face-first-view dd { margin: 0 0 8px; }
+.face-first-view summary { cursor: pointer; }

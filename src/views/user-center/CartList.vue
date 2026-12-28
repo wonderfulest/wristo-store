@@ -20,7 +20,7 @@
     </div>
 
     <div v-else class="cart-layout" :class="{ 'checkout-layout-active': inlineCheckoutVisible }">
-      <div class="cart-items">
+      <div ref="cartItems" class="cart-items">
         <article v-for="item in cartStore.items" :key="item.appId" class="cart-item" :class="{ purchased: isPurchased(item.appId) }">
           <button type="button" class="item-main" @click="goProduct(item.appId)">
             <span class="item-image">
@@ -81,12 +81,7 @@
           <span>{{ cartDiscount.label }}</span>
           <strong>-{{ formatMoney(cartDiscount.amount) }}</strong>
         </div>
-        <p v-else class="discount-hint">
-          {{ firstDiscountHint.prefix }}<strong class="discount-saving">{{ firstDiscountHint.emphasis }}</strong>{{ firstDiscountHint.suffix }}
-        </p>
-        <p v-if="nextDiscountHint" class="discount-hint">
-          {{ nextDiscountHint.prefix }}<strong class="discount-saving">{{ nextDiscountHint.emphasis }}</strong>{{ nextDiscountHint.suffix }}
-        </p>
+        <p v-if="nextDiscountHint" class="discount-hint">{{ nextDiscountHint }}</p>
         <button type="button" class="recommend-search-btn" @click="goRecommendedSearch">
           <el-icon><Search /></el-icon>
           <span>{{ t('cart.addMoreApps') }}</span>
@@ -146,6 +141,7 @@ import { useCartCheckout } from '@/composables/useCartCheckout'
 import { checkCartPurchases } from '@/api/purchase'
 import type { CartPurchaseCheckItemVO } from '@/api/purchase'
 import { getProductDetail } from '@/api/product'
+import { cartPricing } from '@/utils/cartPricing'
 import { useI18n } from '@/i18n'
 import { buildSsoLoginUrl } from '@/utils/ssoRedirect'
 import { hasActiveBundle } from '@/utils/entitlements'
@@ -157,6 +153,7 @@ const userStore = useUserStore()
 const { t } = useI18n()
 const { loading, checkout, closeCheckout } = useCartCheckout()
 const receipt = ref<InstanceType<typeof CheckoutEmailConfirmation>>()
+const cartItems = ref<HTMLElement>()
 const checking = ref(false)
 const refreshingCart = ref(false)
 const inlineCheckoutVisible = ref(false)
@@ -176,39 +173,33 @@ const paddleInlineCheckoutOptions = {
 }
 let rebuildingInlineCheckout = false
 let rebuildTimer: ReturnType<typeof setTimeout> | null = null
+let cartRevision = 0
+let mounted = true
 
 const checkoutEmail = computed(() => userStore.token ? normalizeEmail(userStore.userInfo?.email || '') : '')
 const bundleEntitlementEmail = ref('')
-const hasBundleEntitlement = computed(() => hasActiveBundle(userStore.userInfo) || (
+const premium = computed(() => Boolean(userStore.token) && hasActiveBundle(userStore.userInfo))
+const hasBundleEntitlement = computed(() => (premium.value && cartStore.items.every(item => item.gameKey == null)) || (
   Boolean(bundleEntitlementEmail.value) &&
   bundleEntitlementEmail.value === (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value))
 ))
-const cartSubtotal = computed(() => cartStore.items.reduce((total, item) => total + Number(item.price || 0), 0))
-const discountEligibleCount = computed(() => cartStore.items.filter((item) => Number(item.price || 0) > 0).length)
-const cartDiscountRate = computed(() => {
-  const count = discountEligibleCount.value
-  if (count >= 5) return 20
-  if (count >= 3) return 15
-  if (count >= 2) return 10
-  return 0
-})
+const pricing = computed(() => cartPricing(cartStore.items))
+const cartSubtotal = computed(() => pricing.value.subtotal / 100)
+const discountEligibleCount = computed(() => pricing.value.eligibleCount)
 const cartDiscount = computed(() => {
-  const rate = cartDiscountRate.value
-  const amount = rate > 0 ? Math.round(cartSubtotal.value * rate) / 100 : 0
+  const { rate, discount } = pricing.value
   return {
     rate,
-    amount,
-    label: rate > 0 ? `Bundle SAVE ${rate}%` : 'Buy more, save more',
+    amount: discount / 100,
+    label: t('cart.discount', { rate }),
   }
 })
-const cartEstimatedTotal = computed(() => Math.max(0, cartSubtotal.value - cartDiscount.value.amount))
-const discountHint = (prefix: string, emphasis: string, suffix = '.') => ({ prefix, emphasis, suffix })
-const firstDiscountHint = discountHint('Add one more app to ', 'SAVE 10%')
+const cartEstimatedTotal = computed(() => pricing.value.total / 100)
 const nextDiscountHint = computed(() => {
   const count = discountEligibleCount.value
-  if (count === 2) return discountHint('Add one more app to ', 'SAVE 15%')
-  if (count === 3 || count === 4) return discountHint(`${5 - count} more ${count === 4 ? 'app' : 'apps'} unlocks `, '20% off')
-  return null
+  if (count >= 5) return ''
+  const rate = count < 2 ? 10 : count < 3 ? 15 : 20
+  return t(count === 0 || count === 3 ? 'cart.addTwoForDiscount' : 'cart.addOneForDiscount', { rate })
 })
 const checkoutButtonText = computed(() => {
   if (refreshingCart.value) return t('cart.refreshingCart')
@@ -217,7 +208,7 @@ const checkoutButtonText = computed(() => {
   return t('cart.checkout')
 })
 const checkoutEmailVisible = computed(() => !inlineCheckoutVisible.value)
-const cartCheckoutSignature = computed(() => cartStore.items.map((item) => `${item.appId}:${Number(item.price || 0)}`).join('|'))
+const cartCheckoutSignature = computed(() => cartStore.items.map((item) => `${item.appId}:${item.price}:${item.gameKey ?? ''}`).join('|'))
 const cartCheckoutOptions = computed(() => (
   paddleCheckoutDisplayMode === 'inline' ? paddleInlineCheckoutOptions : { displayMode: 'overlay' as const }
 ))
@@ -292,83 +283,105 @@ const removeItem = (appId: number) => {
 const cartCheckoutItems = () => cartStore.items.map((item) => ({ appId: item.appId, quantity: 1 }))
 
 const refreshCartItems = async () => {
-  const currentItems = [...cartStore.items]
-  if (!currentItems.length || refreshingCart.value) return
-
+  const items = cartCheckoutItems()
+  if (!items.length || refreshingCart.value || !mounted) return
   refreshingCart.value = true
+  const revision = cartRevision
   try {
-    const results = await Promise.allSettled(
-      currentItems.map((item) => getProductDetail(String(item.appId), ''))
-    )
-    results.forEach((result) => {
-      if (result.status === 'fulfilled') {
-        cartStore.updateItem(result.value)
+    const preview = await checkCartPurchases({ items })
+    if (!mounted || revision !== cartRevision) return
+    if (preview.items?.every(item => item.amount != null)) {
+      cartStore.applyPreview(preview.items)
+      return
+    }
+    // Older API versions have no amounts. Limit concurrency during the transition.
+    for (let i = 0; i < items.length; i += 4) {
+      if (!mounted) break
+      const batch = items.slice(i, i + 4)
+      const results = await Promise.allSettled(batch.map(item => getProductDetail(String(item.appId), '')))
+      if (!mounted) break
+      for (const result of results) {
+        if (result.status === 'fulfilled') cartStore.updateItem(result.value)
       }
-    })
-  } catch (error) {
-    console.warn('Failed to refresh cart items:', error)
+    }
+  } catch {
+    // Keep the saved cart. The explicit checkout preflight always checks against the API again.
+    if (mounted) console.warn('Failed to refresh cart items')
   } finally {
     refreshingCart.value = false
   }
 }
 
 const openInlineCheckout = async () => {
-  if (rebuildingInlineCheckout) return
+  if (!mounted || rebuildingInlineCheckout || loading.value || refreshingCart.value) return
   const email = resolveCheckoutEmail()
   if (!email) return
+  const revision = cartRevision
+  const items = cartCheckoutItems()
+  const checkedSignature = cartCheckoutSignature.value
+  const current = () => mounted && revision === cartRevision &&
+    email === (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value)) &&
+    checkedSignature === cartCheckoutSignature.value
   rebuildingInlineCheckout = true
-
+  checking.value = true
   try {
-    await refreshCartItems()
-    const items = cartCheckoutItems()
-    if (!items.length) {
-      closeCheckout()
-      inlineCheckoutVisible.value = false
-      await checkout(items, email)
+    const result = await checkCartPurchases({ items, email })
+    if (!current()) return
+    const checked = new Map(result.items?.map(item => [item.appId, item]))
+    if (checked.size !== items.length || items.some(item => !checked.has(item.appId))) {
+      ElMessage.error(t('cart.error.checkoutFailed'))
       return
     }
-    const checkedSignature = cartCheckoutSignature.value
-    checking.value = true
-    try {
-      const checkResult = await checkCartPurchases({ items, email })
-      if (email !== (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value)) ||
-          checkedSignature !== cartCheckoutSignature.value) return
-      const bundleCovered = items.every((item) => checkResult.items?.some(
-        (result) => result.appId === item.appId && result.purchased && result.purchaseType === 'bundle'
-      ))
-      if (bundleCovered) {
-        closeCheckout()
-        inlineCheckoutVisible.value = false
+    cartStore.applyPreview(result.items)
+    if (!current()) {
+      ElMessage.warning(t('cart.error.priceChanged'))
+      return
+    }
+    const coveredByPremium = new Set(premium.value
+      ? cartStore.items.filter(item => item.gameKey == null).map(item => item.appId) : [])
+    const conflicts = items.flatMap(({ appId }) => {
+      const item = checked.get(appId)!
+      if (item.purchased) return [item]
+      return coveredByPremium.has(appId)
+        ? [{ ...item, purchased: true, purchaseType: 'bundle' }]
+        : []
+    })
+    if (result.hasPurchasedItems || conflicts.length) {
+      closeCheckout()
+      inlineCheckoutVisible.value = false
+      if (conflicts.length === items.length && conflicts.every(item => item.purchaseType === 'bundle')) {
         purchaseConflicts.value = {}
         bundleEntitlementEmail.value = email
-        return
-      }
-      purchaseConflicts.value = Object.fromEntries(
-        (checkResult.items || [])
-          .filter((item) => item.purchased)
-          .map((item) => [item.appId, item])
-      )
-      if (checkResult.hasPurchasedItems) {
-        closeCheckout()
-        inlineCheckoutVisible.value = false
+      } else {
+        purchaseConflicts.value = Object.fromEntries(conflicts.map(item => [item.appId, item]))
         ElMessage.warning(t('cart.error.containsPurchasedItems'))
-        return
+        await nextTick()
+        if (current()) cartItems.value?.querySelector('.purchase-warning')?.scrollIntoView({ block: 'center' })
       }
-    } finally {
-      checking.value = false
+      return
     }
-
-    if (email !== (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value))) return
+    purchaseConflicts.value = {}
     const confirmation = checkoutEmail.value ? undefined : await receipt.value?.confirm()
-    if (!checkoutEmail.value && !confirmation) return
-    if (email !== (checkoutEmail.value || normalizeEmail(checkoutEmailInput.value)) ||
-        checkedSignature !== cartCheckoutSignature.value) return
+    if (!current() || (!checkoutEmail.value && !confirmation)) return
+
     closeCheckout()
     inlineCheckoutVisible.value = paddleCheckoutDisplayMode === 'inline'
     inlineCheckoutKey.value += 1
     await nextTick()
-    await checkout(items, email, () => cartStore.clear(), { ...cartCheckoutOptions.value, emailSession: confirmation?.session })
+    if (!current()) return
+    await checkout(items, email, () => {
+      for (const item of items) cartStore.remove(item.appId)
+    }, {
+      ...cartCheckoutOptions.value,
+      emailSession: confirmation?.session,
+      expectedAmounts: pricing.value.amounts,
+      expectedTotal: pricing.value.total,
+      onPriceChanged: refreshCartItems,
+    })
+  } catch (error: any) {
+    if (current() && !error?.code && !error?.msg) ElMessage.error(t('cart.error.checkoutFailed'))
   } finally {
+    checking.value = false
     rebuildingInlineCheckout = false
   }
 }
@@ -383,7 +396,9 @@ const handleCheckout = async () => {
   await openInlineCheckout()
 }
 
-watch([checkoutEmail, checkoutEmailInput, cartCheckoutSignature], () => {
+watch([checkoutEmail, checkoutEmailInput, cartCheckoutSignature, premium, () => userStore.token], () => {
+  cartRevision++
+  if (loading.value) closeCheckout()
   bundleEntitlementEmail.value = ''
   purchaseConflicts.value = {}
 }, { flush: 'sync' })
@@ -406,6 +421,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  mounted = false
+  cartRevision++
   if (rebuildTimer) clearTimeout(rebuildTimer)
   closeCheckout()
 })
@@ -733,11 +750,6 @@ h1 {
   color: var(--color-muted);
   font-size: 0.86rem;
   line-height: 1.4;
-}
-
-.discount-saving {
-  color: #d92d20;
-  font-weight: 900;
 }
 
 .recommend-search-btn {

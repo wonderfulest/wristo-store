@@ -1,11 +1,23 @@
 // Keep leading zeros. Reject long values instead of silently submitting a truncated code.
+export function parseWatchCode(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  const digits = value.replace(/[\s-]/g, '')
+  return /^\d{6}$/.test(digits) ? digits : ''
+}
+
 export function pasteWatchCode(event: ClipboardEvent, accept: (digits: string) => void, invalid: () => void) {
   const text = event.clipboardData?.getData('text') || ''
-  const digits = text.replace(/[\s-]/g, '')
-  if (/^\d{6}$/.test(digits)) {
+  const digits = parseWatchCode(text)
+  if (digits) {
     event.preventDefault()
     accept(digits)
-  } else if (text.length >= 6 || /\D/.test(text)) {
+    return
+  }
+  // A partial paste can overflow the field even when the clipboard has fewer than six digits.
+  const input = event.currentTarget as HTMLInputElement | null
+  const selected = (input?.selectionEnd ?? 0) - (input?.selectionStart ?? 0)
+  const remaining = (input?.value.length ?? 0) - selected
+  if (/\D/.test(text) || remaining + text.length > 6) {
     event.preventDefault()
     invalid()
   }

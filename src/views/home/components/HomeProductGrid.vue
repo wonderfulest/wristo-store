@@ -17,8 +17,15 @@
       </nav>
       <section v-if="daily.length" style="margin-bottom: 24px">
         <h2>{{ t('discover.personal') }}</h2>
+        <p v-if="daily.some(card => card.visualPreference)" class="preference-help">
+          {{ locale.startsWith('zh') ? '选择喜欢或不喜欢，下次打开首页时会优先推荐你喜欢的风格。再次点击可撤销。'
+            : 'Your choices shape the order of your next picks. Tap again to undo.' }}
+        </p>
         <div class="catalog-products__grid">
-          <div v-for="product in daily" :key="product.appId"><ProductCard showcase :product="product" /></div>
+          <div v-for="product in daily" :key="product.appId" :class="{ 'with-feedback': product.visualPreference && user.token }">
+            <ProductCard showcase :product="product" />
+            <FacePreference v-if="product.visualPreference && user.token" :product="product" />
+          </div>
         </div>
       </section>
       <div class="catalog-products__toolbar">
@@ -103,6 +110,8 @@ import ProductCard from '@/components/ProductCard.vue'
 import HomeVideoDialog from './HomeVideoDialog.vue'
 import HomeCategoryDialog from './HomeCategoryDialog.vue'
 import ProductGridSkeleton from '@/components/storefront/ProductGridSkeleton.vue'
+import FacePreference from '@/components/storefront/FacePreference.vue'
+import { homeRecommendations, type DailyFace } from '@/api/visual'
 
 const props = defineProps<{
   sort: 'latest' | 'popular'
@@ -123,21 +132,16 @@ const emit = defineEmits<{
 }>()
 const { t, locale } = useI18n()
 const chooseDevice = ref(false)
-import http from '@/config/axios'
 const user = useUserStore()
-type DailyResponse = { enabled: boolean; sections?: { products: ProductBaseVO[] }[] }
-const daily = ref<ProductBaseVO[]>([])
-watch(() => selectedDevice.value?.id ?? user.userInfo?.device?.id ?? 0, async (device, _, cleanup) => {
+const daily = ref<DailyFace[]>([])
+watch([() => selectedDevice.value?.id ?? user.userInfo?.device?.id ?? 0, () => user.token], async ([device, token], _, cleanup) => {
   daily.value = []
   const controller = new AbortController()
   cleanup(() => controller.abort())
   try {
     const cohort = localStorage.getItem('home-v2-cohort') || crypto.randomUUID()
     localStorage.setItem('home-v2-cohort', cohort)
-    const result = await http.get<unknown, DailyResponse>('/public/v2/home/recommendations', {
-      params: { platform: 'web', build: 'web', cohort, device },
-      timeout: 4000, signal: controller.signal
-    })
+    const result = await homeRecommendations(device, cohort, token, controller.signal)
     if (!result.enabled || controller.signal.aborted) return
     const cards = result.sections?.flatMap(section => section.products) ?? []
     daily.value = [...new Map(cards.map(card => [card.appId, card])).values()]
@@ -226,6 +230,9 @@ onBeforeUnmount(() => observer?.disconnect())
 .catalog-products__tab[aria-selected="true"] { color: var(--color-ink); }
 .catalog-products__tab[aria-selected="true"]::after { content: ''; position: absolute; bottom: 0; left: 0; width: 28px; height: 3px; border-radius: 2px; background: currentColor; }
 .catalog-products__tab:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+.preference-help { color: var(--color-muted); line-height: 1.45; font-size: .92rem; margin: 6px 0; }
+.with-feedback { display: flex; flex-direction: column; min-width: 0; }
+.with-feedback :deep(.product-card.showcase) { flex: 1; height: auto; }
 .catalog-products__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 18px; }
 .catalog-products__state { display: grid; gap: 6px; margin-top: 30px; padding: 34px; border: 1px solid var(--color-line); color: var(--color-muted); background: var(--color-surface); }
 .catalog-products__state strong { color: var(--color-ink); font-size: 1.1rem; }

@@ -47,5 +47,6 @@ export async function publicCatalog(load = loadPage) {
     }
   }
   for (const [id, row] of [...rows].sort(([a], [b]) => a-b)) combined.set(id, row)
-  return [...combined.values()].filter(x => x.publiclyVisible !== false && x.isActive !== false && !x.isDeleted && x.name?.trim())
+  return [...combined.values()].filter(x => Number(x.publiclyVisible ?? 1) === 1 && Number(x.isActive ?? 1) === 1 &&
+    !x.isDeleted && !x.gameKey && x.storeVisibility !== 'HIDDEN' && x.name?.trim())
 }

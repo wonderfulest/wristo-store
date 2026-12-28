@@ -5,8 +5,9 @@ export const logout = async () : Promise<string> => {
   return instance.post('/auth/logout')
 }
 
-export const getUserInfo = () : Promise<UserInfo> => {
-  return instance.get('/users/info?populate=*')
+export const getUserInfo = (token?: string) : Promise<UserInfo> => {
+  return instance.get('/users/info?populate=roles,premium,subscription,devices',
+    token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
 }
 
 export const updateUserInfo = (data: { username: string, nickname: string, avatar: string }): Promise<boolean> => {

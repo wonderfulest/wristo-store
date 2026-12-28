@@ -25,7 +25,7 @@ const product = { appId: 42, name: 'Ice & "Fire"', rawImageUrl: 'https://cdn.wri
 function preview(data, path = '/app/42?ref=private', method = 'GET') {
   return productPreview(new Request('https://www.wristo.io' + path, { method }), async url => {
     if (String(url) === 'https://www.wristo.io/app.html') return new Response(shell)
-    if (String(url) !== 'https://api.wristo.io/api/public/products/app/42?populate=image') throw Error('unexpected request')
+    if (String(url) !== 'https://api.wristo.io/api/public/products/app/42?populate=image,devices') throw Error('unexpected request')
     return Response.json({ data })
   })
 }
@@ -102,4 +102,84 @@ test('English editorial is visible in first HTML and ignored after image or loca
   for (const html of [await render('/app/42',{...row,image:'old'}),await render('/de/app/42',row)]) {
     assert.ok(!html.includes('Ice and Fire preview'))
   }
+})
+const review = { id: 42, designId:'ice', name: product.name, image: product.rawImageUrl,
+  clock: 'sl', motif: 'mountain', colors: 'wkr', marks:'dhs',
+  lead: 'A bright snow line separates the red clock from the dark ridge below.',
+  related:[{id: 43, name:'Summit <Fall>', image: product.rawImageUrl, clock:'t', motif:'mountain', colors:'wn',
+    lead:'Navy mountains rise toward a white clock.'}] }
+const current = { ...product, designId: review.designId, garminImageUrl: review.image, price: 2.99, publiclyVisible: true,
+  devices:[{deviceId:'fr965',displayName:'Forerunner® 965'}] }
+function renderFace(locale, face = current, record = review) {
+  const prefix = locale ? '/' + locale : ''
+  return productPreview(new Request('https://www.wristo.io' + prefix + '/app/42?private=1'), async url => {
+    if (String(url).endsWith('/app.html')) return new Response(shell)
+    if (String(url).endsWith('/face-copy/42.json')) return Response.json({42:record})
+    return Response.json({data:face})
+  })
+}
+test('all store languages have self-canonical, reciprocal previews and matching product, breadcrumb and FAQ data', async () => {
+  const source = await readFile('src/store/locale.ts','utf8')
+  const locales = [...source.match(/SUPPORTED_LOCALES\s*=\s*\[([\s\S]+?)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
+  const titles = new Set(), bodies = new Set()
+  for (const lang of locales) {
+    const prefix = lang === 'en' ? '' : '/' + lang
+    const response = await renderFace(lang)
+    assert.equal(response.headers.get('content-language'), lang)
+    const html = await response.text()
+    const canonical = 'https://www.wristo.io' + prefix + '/app/42'
+    assert.ok(html.includes('rel="canonical" href="' + canonical + '"'))
+    assert.equal(html.match(/rel="alternate"/g).length, locales.length + 1)
+    assert.ok(html.includes('hreflang="' + lang + '" href="' + canonical + '"'))
+    assert.ok(html.includes('hreflang="x-default" href="https://www.wristo.io/app/42"'))
+    assert.ok(html.includes('href="' + prefix + '/app/43"'))
+    assert.match(html, /Forerunner 965/)
+    assert.match(html, /og:image:alt/)
+    assert.doesNotMatch(html, /<Fall>|private=1|undefined|\[object Object\]/)
+    const schemas = [...html.matchAll(/data-seo-jsonld="true">(.+?)<\/script>/g)].map(m=>JSON.parse(m[1]))
+    const [item,breadcrumb,faq] = schemas
+    assert.equal(item.url, canonical)
+    assert.equal(item.offers.price, '2.99')
+    assert.equal(item.isRelatedTo[0]['@id'], canonical.slice(0,-2) + '43#product')
+    assert.equal(breadcrumb['@type'], 'BreadcrumbList')
+    assert.equal(faq.mainEntity.length, 3)
+    assert.equal(html.match(/<details>/g).length, 3)
+    assert.equal(faq.inLanguage,lang)
+    titles.add(html.match(/<title>(.*?)<\/title>/)[1])
+    bodies.add(html.match(/<h1>.*?<\/h1><p>(.*?)<\/p>/)[1])
+  }
+  assert.equal(titles.size, locales.length)
+  assert.equal(bodies.size, locales.length)
+  assert.equal(await (await renderFace('')).text(), await (await renderFace('en')).text())
+})
+
+test('a changed design, unavailable model list and an inactive item fail safely', async () => {
+  const changed = await (await renderFace('de', {...current, designId:'other'})).text()
+  assert.doesNotMatch(changed,/FAQPage|hreflang|Summit/)
+  const none = await (await renderFace('', {...current, devices:[]})).text()
+  assert.ok(none.includes('Compatibility is unconfirmed'))
+  assert.doesNotMatch(none,/Forerunner 965/)
+  for (const flag of [{isActive:0},{isActive:false},{storeVisibility:'HIDDEN'},{gameKey:'game'}]) {
+    assert.equal(await renderFace('fr', {...current,...flag}), undefined)
+  }
+})
+
+test('the first HTML names preview roles without turning a mockup into device support', async () => {
+  const productImages = ['hero_venu3s.png','single-device-tilted.png','data-fields-marked.png','screen-2.png','other.jpg','custom.jpg','hidden.jpg']
+    .map((fileName,id) => ({ id, fileName, imageUrl:'https://cdn.wristo.io/' + fileName,
+      isActive: id === 6 ? 0 : 1, altText: id === 5 ? 'Owner <caption>' : null }))
+  const html = await (await renderFace('zh', {...current,productImages}, {
+    ...review, collections:[{slug:'outdoor-garmin-watch-faces',title:'Outdoor Garmin Watch Faces'}]
+  })).text()
+  assert.match(html,/手表效果图 · Venu 3S/)
+  assert.match(html,/手表斜侧面展示/)
+  assert.match(html,/数据项布局/)
+  assert.match(html,/屏幕显示示例/)
+  assert.match(html,/展示图 1/)
+  assert.match(html,/alt="Owner &lt;caption&gt;"/)
+  assert.doesNotMatch(html,/hidden\.jpg|<caption>/)
+  assert.match(html,/href="\/collections\/outdoor-garmin-watch-faces"/)
+  const faq = JSON.parse([...html.matchAll(/data-seo-jsonld="true">(.+?)<\/script>/g)].at(-1)[1])
+  assert.doesNotMatch(JSON.stringify(faq),/Venu 3S/)
+  assert.match(JSON.stringify(faq),/Forerunner 965/)
 })

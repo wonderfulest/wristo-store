@@ -1,6 +1,9 @@
 <template>
   <section v-if="user.userInfo?.subscription?.paddleSubId" class="plans">
     <button @click="openPaddleCustomerPortal">{{ zh ? '管理 Paddle 订阅' : 'Manage Paddle subscription' }}</button>
+    <RouterLink :to="addLocaleToPath('/subscription-management', locale.currentLocale)">
+      {{ t('subscriptionManagement.title') }}
+    </RouterLink>
   </section>
   <section v-else-if="plans.length && !hasPremiumEntitlement(user.userInfo)" class="plans">
     <h2>{{ zh ? '按月或按年订阅 Wristo Premium' : 'Subscribe to Wristo Premium' }}</h2>
@@ -31,7 +34,7 @@ import { ElMessage } from 'element-plus'
 import { getActivePlans, createPremiumCheckout, premiumTrialEligible, type SubscriptionPlan } from '@/api/subscription'
 import { requireCheckoutAdmission } from '@/api/purchase'
 import { useUserStore } from '@/store/user'
-import { useLocaleStore } from '@/store/locale'
+import { addLocaleToPath, useLocaleStore } from '@/store/locale'
 import { hasPremiumEntitlement } from '@/utils/entitlements'
 import { initializePaddle, loadPaddle } from '@/utils/paddle'
 import { openPaddleCustomerPortal } from '@/utils/paddlePortal'
@@ -63,11 +66,14 @@ const format = (plan: SubscriptionPlan) => new Intl.NumberFormat(locale.currentL
   style: 'currency', currency: plan.currencyCode
 }).format(plan.discountPrice ?? plan.originalPrice)
 
-watch(() => user.token, async (owner, _, onCleanup) => {
+const hasPlan = computed(() => !!user.userInfo?.subscription?.paddleSubId || hasPremiumEntitlement(user.userInfo))
+watch([() => user.token, hasPlan], async ([owner, alreadySubscribed], _, onCleanup) => {
   let stale = false
   onCleanup(() => { stale = true })
+  catalog.value = []
   eligible.value = null
   failed.value = busy.value = paid.value = false
+  if (alreadySubscribed) return
   try {
     const list = await getActivePlans()
     if (stale) return
@@ -116,6 +122,7 @@ async function buy(plan: SubscriptionPlan) {
 <style scoped>
 .plans { max-width: 660px; margin: 2rem auto; text-align: center; padding: 0 1rem; }
 .plans h2 { font-size: 1.25rem; }
+.plans a { display: block; margin-top: 12px; color: inherit; text-underline-offset: 3px; }
 .plans p { font-size: .92rem; line-height: 1.55; margin: .75rem auto; }
 .choices { display: flex; flex-wrap: wrap; gap: .75rem; }
 .plans button { flex: 1 1 180px; padding: 1rem; border: 1px solid currentColor; color: inherit; background: transparent; border-radius: 14px; cursor: pointer; }

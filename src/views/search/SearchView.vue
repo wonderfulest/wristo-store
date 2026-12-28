@@ -20,8 +20,11 @@
           @submit="handleSubmit"
         />
 
-        <RouterLink class="outline-link" :to="localizedPath('/explore')">{{ t('discover.filters') }}</RouterLink>
-        <a class="outline-link" href="#browse-tags">{{ locale.startsWith('zh') ? '按标签浏览' : 'Browse by tag' }}</a>
+        <div class="search-tools">
+          <ImageSearch />
+          <RouterLink class="outline-link" :to="localizedPath('/explore')">{{ t('discover.filters') }}</RouterLink>
+          <a class="outline-link" href="#browse-tags">{{ locale.startsWith('zh') ? '按标签浏览' : 'Browse by tag' }}</a>
+        </div>
 
         <div class="hero-quick-row" :aria-label="t('search.popularAria')">
           <button
@@ -199,6 +202,7 @@ import 'element-plus/es/components/pagination/style/css'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import TagBrowser from '@/components/storefront/TagBrowser.vue'
+import ImageSearch from './ImageSearch.vue'
 import SearchSection from '@/views/home/components/SearchSection.vue'
 import SearchResultsSection from '@/views/home/components/SearchResultsSection.vue'
 import SectionHeading from '@/components/storefront/SectionHeading.vue'
@@ -602,6 +606,12 @@ onUnmounted(() => {
   color: var(--color-ink);
 }
 
+.search-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.search-tools .outline-link { width: auto; flex: 0 1 auto; }
+@media (max-width: 540px) {
+  .search-tools :deep(.image-trigger) { flex-basis: 100%; }
+  .search-tools .outline-link { flex: 1 1 auto; }
+}
 .hero-quick-row {
   display: flex;
   flex-wrap: wrap;

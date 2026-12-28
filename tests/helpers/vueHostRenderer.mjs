@@ -101,7 +101,7 @@ const findEventHandler = (node, eventName) => {
   return Object.entries(node.props ?? {}).find(([key]) => key.toLowerCase() === expectedKey)?.[1]
 }
 
-export const loadClientVueComponent = async (filename) => {
+const compileComponent = async (filename) => {
   // Resolve el-image through the registered host stub even when explicitly imported.
   const source = (await readFile(filename, 'utf8'))
     .replace("import { ElImage } from 'element-plus'", '')
@@ -109,9 +109,14 @@ export const loadClientVueComponent = async (filename) => {
   const { descriptor } = parse(source, { filename })
   const compiled = compileScript(descriptor, { id: 'host-renderer-test', inlineTemplate: true })
   const vueModuleUrl = import.meta.resolve('vue')
-  const componentCode = compiled.content
+  return compiled.content
     .replaceAll("from 'vue'", `from '${vueModuleUrl}'`)
     .replaceAll('from "vue"', `from '${vueModuleUrl}'`)
+}
+
+export const loadClientVueComponent = async (filename) => {
+  const componentCode = await compileComponent(filename)
+  const vueModuleUrl = import.meta.resolve('vue')
   const sourceRoot = new URL('../../src/', import.meta.url).pathname
   const result = await build({
     stdin: {
@@ -131,7 +136,10 @@ export const loadClientVueComponent = async (filename) => {
         name: 'host-renderer-alias',
         setup(esbuild) {
           esbuild.onResolve({ filter: /^@\// }, ({ path }) => ({
-            path: `${sourceRoot}${path.slice(2)}.ts`,
+            path: `${sourceRoot}${path.slice(2)}${path.endsWith('.vue') ? '' : '.ts'}`,
+          }))
+          esbuild.onLoad({ filter: /\.vue$/ }, async ({ path }) => ({
+            contents: await compileComponent(path), loader: 'ts',
           }))
         },
       },

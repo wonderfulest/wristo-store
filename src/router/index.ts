@@ -4,7 +4,7 @@ import routes from './routes'
 import { useUserStore } from '@/store/user'
 import { getRouteLocaleParam, useLocaleStore } from '@/store/locale'
 import { createPageGuard } from '@/utils/guards'
-import { redirectToSsoLogin } from '@/utils/ssoRedirect'
+import { isSsoCallback, redirectToSsoLogin } from '@/utils/ssoRedirect'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -55,9 +55,12 @@ router.beforeEach((to, from, next) => {
     // Handle authentication
     const userStore = useUserStore()
     // Refresh server-owned rights on navigation, including restored legacy sessions.
-    if (userStore.token && userStore.userInfo) {
+    const returningFromLogin = isSsoCallback(from.path) && from.meta.storeProfileReady === true
+    if (!isSsoCallback(to.path) && !returningFromLogin && userStore.token && userStore.userInfo) {
+      const token = userStore.token
+      const current = userStore.userInfo
       const refreshed = await userStore.getUserInfo()
-      if (!refreshed && userStore.userInfo) userStore.userInfo.premium = null
+      if (!refreshed && userStore.token === token && userStore.userInfo === current) current.premium = null
     }
     const localeStore = useLocaleStore()
     const routeLang = Array.isArray(to.params.lang) ? to.params.lang[0] : to.params.lang
@@ -70,8 +73,9 @@ router.beforeEach((to, from, next) => {
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
     const requiresAdmin = to.matched.some(record => record.meta.requiresAdmin)
 
-    if (requiresAuth && !userStore.userInfo) {
-      redirectToSsoLogin('store')
+    if (requiresAuth && (!userStore.token || !userStore.userInfo)) {
+      redirectToSsoLogin('store', 0, { returnPath: to.fullPath })
+      next(false)
       return
     }
 
@@ -89,6 +93,7 @@ router.beforeEach((to, from, next) => {
 
 // GA page view tracking
 router.afterEach((to, _from, failure) => {
+  if (isSsoCallback(to.path)) return
   if (/\/games\/step-land\/link$/.test(to.path)) return
   if (/\/utilities\/link$/.test(to.path) && 'q' in to.query) return
   if (failure || (window as any).wristoPrivateSetup) return

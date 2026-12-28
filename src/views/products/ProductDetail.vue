@@ -14,9 +14,9 @@
         <ProductPromo v-if="product?.appId && product.designId && String(product.appId) === String(route.params.id)"
           :key="product.appId" :app-id="product.appId" :design-id="product.designId" :zh="localeStore.currentLocale.startsWith('zh')" />
         <ProductImageGallery mobile-refined
-          :images="product?.productImages || []"
+          :images="galleryImages"
           :fallback-image-url="productHeroImageUrl"
-          :product-name="displayProduct?.name || t('product.previewAlt')"
+          :product-name="faceCopy?.section?.alt || displayProduct?.name || t('product.previewAlt')"
         />
         <FacePalette
           v-if="product?.appId"
@@ -44,7 +44,7 @@
             <SaveFace v-if="product?.appId" :product="product" />
           </div>
           <h1 class="product-title">{{ displayProduct?.name }}</h1>
-          <p v-if="faceCopy" class="face-overview">{{ faceCopy.body }}</p>
+          <p v-if="faceCopy" :lang="faceCopy.section?.locale" class="face-overview">{{ faceCopy.body }}</p>
         <ul v-if="visibleTags.length" class="product-tags" :aria-label="localeStore.currentLocale.startsWith('zh') ? '标签' : 'Tags'">
           <li v-for="tag in visibleTags" :key="tag.id">
             <router-link class="product-tag" :to="addLocaleToPath(`/explore/tag/${encodeURIComponent(tag.slug)}/popular`, localeStore.currentLocale)">
@@ -209,9 +209,11 @@
       v-if="product?.bannerImageUrl?.trim()"
       class="product-banner"
       :src="product.bannerImageUrl.trim()"
-      :alt="displayProduct?.name || t('product.previewAlt')"
+      :alt="faceCopy?.section?.alt || displayProduct?.name || t('product.previewAlt')"
       loading="lazy"
     />
+    <FaceGuide v-if="faceCopy?.section" :key="faceCopy.id" :guide="faceCopy.section" />
+    <SimilarFaces v-if="product?.appId && String(product.appId) === String(route.params.id)" :app-id="product.appId" />
     <DesignerProductsFeed v-if="product?.appId && product.ownerId" :app-id="product.appId" :owner-id="product.ownerId" />
     <MobileProductActionBar
       :visible="mobileActionState.visible"
@@ -277,6 +279,7 @@ import DeviceSelector from '@/components/DeviceSelector.vue'
 import ProductImageGallery from '@/components/ProductImageGallery.vue'
 import MobileProductActionBar from '@/components/storefront/MobileProductActionBar.vue'
 import DesignerProductsFeed from '@/components/storefront/DesignerProductsFeed.vue'
+import SimilarFaces from '@/components/storefront/SimilarFaces.vue'
 import {
   useLatestRouteProductLoad,
   type LatestProductLoadGuard,
@@ -292,10 +295,16 @@ const localeStore = useLocaleStore()
 const { t } = useI18n()
 const { isAdmin } = useCountDisplay()
 const product = ref<ProductVO | null>(null)
-import { loadEditorial, matchesFace, type Editorial } from '@/utils/editorial'
-const editorial = ref<Editorial>()
-const faceCopy = computed(() => product.value && /^\/(?:en\/)?app\//.test(route.path)
-  ? matchesFace(editorial.value, product.value) : undefined)
+import { loadEditorial, matchesFace, type EditorialRecord } from '@/utils/editorial'
+import FaceGuide from '@/components/storefront/FaceGuide.vue'
+import { galleryWithAlt } from '@/utils/faceAlt'
+import { productCard } from '@/utils/productCard'
+const editorial = ref<EditorialRecord>()
+const faceCopy = computed(() => product.value && String(product.value.appId) === String(route.params.id)
+  ? matchesFace(editorial.value, product.value, getRouteLocaleParam(route.params.lang) || 'en') : undefined)
+const galleryImages = computed(() => galleryWithAlt(
+  product.value?.productImages?.filter(image => image.isActive !== 0) || [], faceCopy.value,
+))
 watch(() => product.value?.appId, async (id, _, onCleanup) => {
   editorial.value = undefined
   if (!id) return
@@ -315,14 +324,7 @@ import SaveFace from '@/components/SaveFace.vue'
 const showDeviceSelector = ref(false)
 // const templateText = ref('your heart beat is {{hr}}, today walk {{steps}} steps.')
 
-const productHeroImageUrl = computed(() => {
-  return (
-    product.value?.rawImageUrl
-    || product.value?.previewImageUrl
-    || product.value?.garminImageUrl
-    || ''
-  )
-})
+const productHeroImageUrl = computed(() => product.value ? productCard(product.value).image || '' : '')
 
 const isInCart = computed(() => cartStore.hasItem(product.value?.appId))
 const hasPremiumAccess = computed(() => hasPremiumEntitlement(userStore.userInfo))
@@ -718,6 +720,7 @@ watch(() => [localeStore.currentLocale, route.path], () => {
 </script>
 
 <style scoped>
+.face-overview { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: var(--color-muted); overflow-wrap: anywhere; }
 .product-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; }
 .product-tag { display: inline-block; max-width: 100%; overflow-wrap: anywhere; border-radius: 999px; padding: 7px 16px; background: #f1f3f5; color: #475569; font-size: 15px; line-height: 1.5; text-decoration: none; }
 .product-tag:hover { background: #e2e8f0; color: #0f172a; }
@@ -1563,4 +1566,4 @@ watch(() => [localeStore.currentLocale, route.path], () => {
   .device-check { padding:8px 10px; font-size:13px; margin:16px 0; gap:6px; }
   .updated { margin-top:16px; }
 }
-</style> 
+</style>

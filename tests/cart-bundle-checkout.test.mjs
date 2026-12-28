@@ -7,6 +7,9 @@ const body = source.slice(source.indexOf('const openInlineCheckout ='), source.i
 async function run(purchased, type, changeEmail = false) {
   const events = [], state = { value: '' }, input = { value: 'member@example.com' }
   const deps = {
+    mounted: true, cartRevision: 0, loading: {value: false}, refreshingCart: {value: false},
+    cartItems: {}, nextTick: async () => {},
+    cartStore: { items: [{appId: 1}], applyPreview() {} }, premium: {value: false},
     rebuildingInlineCheckout: false, resolveCheckoutEmail: () => input.value,
     checkoutEmail: { value: '' }, checkoutEmailInput: input, normalizeEmail: s => s,
     receipt: { value: { confirm: async () => { events.push('email') } } },

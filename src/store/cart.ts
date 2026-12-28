@@ -1,4 +1,6 @@
 import { webFacePrice } from '@/utils/watchFacePrice'
+import { cartPricing } from '@/utils/cartPricing'
+import type { CartPurchaseCheckItemVO } from '@/api/purchase'
 import { defineStore } from 'pinia'
 import type { ProductBaseVO, ProductVO } from '@/types/product'
 import { getProductImageUrl } from '@/utils/productImage'
@@ -7,6 +9,7 @@ export interface CartItem {
   appId: number
   name: string
   price: number
+  gameKey?: string | null
   imageUrl: string
   garminStoreUrl?: string
   designId?: string
@@ -23,7 +26,8 @@ interface State {
 const toCartItem = (product: CartProduct): CartItem => ({
   appId: product.appId,
   name: product.name,
-  price: webFacePrice(product.price),
+  price: product.gameKey == null ? webFacePrice(product.price) : Number(product.price ?? 0),
+  gameKey: product.gameKey,
   imageUrl: getProductImageUrl(product),
   garminStoreUrl: product.garminStoreUrl,
   designId: product.designId,
@@ -38,7 +42,7 @@ export const useCartStore = defineStore('cart', {
 
   getters: {
     count: (state) => state.items.length,
-    totalPrice: (state) => state.items.reduce((total, item) => total + item.price, 0),
+    totalPrice: (state) => cartPricing(state.items).subtotal / 100,
     hasItem: (state) => (appId?: number | string | null) => {
       if (appId === undefined || appId === null) return false
       return state.items.some((item) => item.appId === Number(appId))
@@ -53,6 +57,7 @@ export const useCartStore = defineStore('cart', {
         const latest = toCartItem(product)
         existing.name = latest.name
         existing.price = latest.price
+        existing.gameKey = latest.gameKey
         existing.imageUrl = latest.imageUrl
         existing.garminStoreUrl = latest.garminStoreUrl
         existing.designId = latest.designId
@@ -80,10 +85,24 @@ export const useCartStore = defineStore('cart', {
       const latest = toCartItem(product)
       item.name = latest.name
       item.price = latest.price
+      item.gameKey = latest.gameKey
       item.imageUrl = latest.imageUrl
       item.garminStoreUrl = latest.garminStoreUrl
       item.designId = latest.designId
       item.quantity = 1
+    },
+
+    applyPreview(preview: CartPurchaseCheckItemVO[]) {
+      const checked = new Map(preview.map(item => [item.appId, item]))
+      for (const item of this.items) {
+        const current = checked.get(item.appId)
+        if (!current || current.amount == null || !Number.isSafeInteger(current.amount) || current.amount < 0) continue
+        item.name = current.name || item.name
+        item.price = current.amount / 100
+        item.gameKey = current.gameKey
+        item.garminStoreUrl = current.garminStoreUrl ?? item.garminStoreUrl
+        item.imageUrl ||= current.garminImageUrl || ''
+      }
     },
 
     toggle(product: CartProduct) {

@@ -23,7 +23,7 @@
         }"
       >
         <el-image
-          :key="selectedItem.key"
+          :key="selectedDisplayUrl"
           ref="mainImageRef"
           class="product-gallery__main-image"
           :src="selectedDisplayUrl"
@@ -33,7 +33,7 @@
           :preview-src-list="previewSrcList"
           :initial-index="selectedIndex"
           preview-teleported
-          @error="handleImageError(selectedItem)"
+          @error="handleImageError(selectedDisplayUrl)"
           @click="showPreview"
         />
       </div>
@@ -106,7 +106,7 @@
           :aria-current="item.url === selectedUrl ? 'true' : undefined"
           @click="selectImage(item)"
         >
-          <HeroThumbnail :src="item.url" :alt="item.alt" @error="handleImageError(item)" />
+          <HeroThumbnail :src="item.url" :alt="item.alt" @error="handleImageError(item.url)" />
         </button>
 
         <div
@@ -319,8 +319,8 @@ const handleTouchCancel = () => {
   touchStart.value = null
 }
 
-const handleImageError = (item: ProductGalleryItem) => {
-  failedUrls.value = new Set([...failedUrls.value, item.url])
+const handleImageError = (url: string) => {
+  failedUrls.value = new Set([...failedUrls.value, url])
 }
 
 const showPreview = () => {

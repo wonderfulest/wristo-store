@@ -478,13 +478,13 @@ const hasPremiumAccess = computed(() => {
 
 const canShowBundleEntries = computed(() => hasBundleStoreEntryAccess(userStore.userInfo))
 
-const handleUserMenuCommand = (command: string) => {
+const handleUserMenuCommand = async (command: string) => {
   switch (command) {
     case 'info':
       router.push(localizedPath('/user/profile'));
       break;
     case 'subscription':
-      router.push(localizedPath('/subscription'));
+      router.push(localizedPath('/membership'));
       break;
     case 'activation-records':
       router.push(localizedPath('/user/activation-records'));
@@ -513,8 +513,8 @@ const handleUserMenuCommand = (command: string) => {
       router.push(localizedPath('/admin/share-images'));
       break;
     case 'logout':
-      userStore.logout();
-      router.push(localizedPath('/'));
+      await userStore.logout()
+      if (!userStore.token) await router.push(localizedPath('/'))
       break;
   }
 };

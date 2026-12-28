@@ -31,6 +31,26 @@ for (const action of ['logout', 'getUserInfo', 'updateUserInfo']) {
   })
 }
 
+test('a profile read that started before an update cannot roll back the new profile', async () => {
+  const pending = Promise.withResolvers()
+  const exports = {}
+  let reads = 0
+  const current = { id: 10, nickname: 'New' }
+  const api = {
+    getUserInfo: () => ++reads === 1 ? pending.promise : Promise.resolve(current),
+    updateUserInfo: async () => true
+  }
+  vm.runInNewContext(js, { exports, localStorage: {}, require: id => id === 'pinia'
+    ? { defineStore: (_, options) => ({ ...options.state(), ...options.actions }) } : api })
+  const user = exports.useUserStore
+  user.token = 'unchanged'
+  const slow = user.getUserInfo()
+  assert.equal(await user.updateUserInfo({ nickname: 'New' }), true)
+  pending.resolve({ id: 10, nickname: 'Old' })
+  assert.equal(await slow, null)
+  assert.equal(user.userInfo, current)
+})
+
 test('switching membership plans cannot open a second checkout', async () => {
   const page = readFileSync(new URL('../src/views/StudioMembership.vue', import.meta.url), 'utf8')
   const code = page.slice(page.indexOf('const handleCheckout ='), page.indexOf('onMounted(async'))

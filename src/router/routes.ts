@@ -1,3 +1,4 @@
+import collections from '@/content/collections.json'
 import blogPages from '@/content/blog/pages.json'
 import type { RouteLocationGeneric, RouteRecordRaw } from 'vue-router'
 import { SUPPORTED_LOCALES } from '@/store/locale'
@@ -30,7 +31,8 @@ const baseRoutes: RouteRecordRaw[] = [
   { path: '/review', name: 'ReviewCopy', component: () => import('@/views/review-copy/ReviewCopy.vue'), meta: { title: '评价文案工具 | Wristo', noindex: true } },
   { path: '/looks/:id', name: 'SharedLook', component: () => import('@/views/looks/SharedLookView.vue'), meta: { title: 'Looks | Wristo', description: 'Watch faces worn in everyday life.' } },
   { path: '/custom-watchface', name: 'CustomWatchface', component: () => import('@/views/custom/CustomWatchface.vue'), meta: { title: 'Custom Garmin Watch Face | Wristo', description: 'Your own Garmin watch face: installation package $9.90 or store publication $19.90.' } },
-  { path: '/collections/:slug(data-rich-garmin-watch-faces|analog-garmin-watch-faces|outdoor-garmin-watch-faces)', name: 'CuratedCollection', component: () => import('@/views/collections/CuratedCollection.vue') },
+  { path: '/collections', name: 'CollectionIndex', component: () => import('@/views/collections/CuratedCollection.vue') },
+  { path: '/collections/:slug(' + collections.map(c => c.slug).join('|') + ')', name: 'CuratedCollection', component: () => import('@/views/collections/CuratedCollection.vue') },
   { path: '/utilities/next-shot', name: 'NextShot', component: () => import('@/views/utilities/NextShotView.vue'), meta: { title: 'Next Shot | Wristo', description: 'Wedge distance practice, training history and repeatable retests for Garmin.' } },
   { path: '/utilities', name: 'Utilities', component: () => import('@/views/utilities/UtilityProductView.vue'), meta: { title: 'Daily Utilities | Wristo', description: 'Personalize Last Time, Quick Counter, Ready to Go, and QR Pocket for your Garmin watch.' } },
   { path: '/utilities/qr-pocket', name: 'QrPocketUpload', component: () => import('@/views/utilities/QrUploadView.vue'), meta: { title: 'QR Pocket | Wristo' } },
@@ -129,6 +131,11 @@ const baseRoutes: RouteRecordRaw[] = [
     redirect: redirectLegacyPremium,
   },
   {
+    path: '/subscription',
+    name: 'SubscriptionLegacy',
+    redirect: redirectLegacyPremium,
+  },
+  {
     path: '/upgrade',
     name: 'BundleUpgrade',
     component: () => import('@/views/shop/BundleUpgrade.vue'),
@@ -162,12 +169,14 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: '/subscription-management',
     name: 'SubscriptionManagement',
-    component: () => import('@/views/SubscriptionManagement.vue')
+    component: () => import('@/views/SubscriptionManagement.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/subscription-cancel',
     name: 'SubscriptionCancel',
-    component: () => import('@/views/SubscriptionCancel.vue')
+    component: () => import('@/views/SubscriptionCancel.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/support',
@@ -313,15 +322,6 @@ const baseRoutes: RouteRecordRaw[] = [
   },
   { path: '/template-editor', redirect: to => ({ path: '/tokens', query: to.query, hash: to.hash }) },
   { path: '/tpl', redirect: to => ({ path: '/tokens', query: to.query, hash: to.hash }) },
-  // {
-  //   path: '/subscription',
-  //   name: 'Subscription',
-  //   component: () => import('@/views/SubscriptionView.vue'),
-  //   meta: {
-  //     title: 'Premium Subscription - Unlock All Watch Faces',
-  //     description: 'Get unlimited access to all premium watch faces with a single purchase. One-time payment, lifetime access.'
-  //   }
-  // },
   {
     path: '/user/garmin',
     name: 'GarminData',

@@ -97,7 +97,11 @@ export const resolveAvailableGalleryItems = (
   items: readonly ProductGalleryItem[],
   failedUrls: ReadonlySet<string>,
 ): ProductGalleryItem[] => {
-  return items.filter((item) => !failedUrls.has(item.url))
+  return items
+    .filter((item) => !failedUrls.has(item.url))
+    .map((item) => item.downloadUrl && failedUrls.has(item.downloadUrl)
+      ? { ...item, downloadUrl: item.url }
+      : item)
 }
 
 export const resolveCircularGalleryUrl = (

@@ -105,7 +105,7 @@
 <script setup lang="ts">
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
-import { pasteWatchCode } from '@/utils/watchCode'
+import { parseWatchCode, pasteWatchCode } from '@/utils/watchCode'
 import { ref, computed, nextTick, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { activatePurchase } from '@/api/pay'
@@ -177,6 +177,7 @@ function pasteCode(event: ClipboardEvent) {
     activationCode.value = digits
   }, () => {
     clearMessages()
+    activationCode.value = ''
     error.value = t('activation.errorCodeInvalid')
   })
 }
@@ -191,11 +192,7 @@ onMounted(() => {
   if (userStore.userInfo && userStore.userInfo.email) {
     email.value = userStore.userInfo.email
   }
-  const q = route.query.code as string | undefined
-  const six = (q || '').toString().replace(/\D/g, '').slice(0, 6)
-  if (six && six.length === 6) {
-    activationCode.value = six
-  }
+  activationCode.value = parseWatchCode(route.query.code)
 })
 
 async function handleActivation() {

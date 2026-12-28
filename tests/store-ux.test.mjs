@@ -18,6 +18,24 @@ test('paste preserves leading zeros, handles separators and rejects malformed co
   }
 })
 
+test('partial watch code pastes must fit without maxlength silently dropping digits', () => {
+  for (const [value, start, end, text, reject] of [
+    ['01234', 5, 5, '56', true],
+    ['012345', 4, 6, '678', true],
+    ['01234', 5, 5, '5', false],
+    ['012345', 4, 6, '67', false],
+    ['012345', 0, 6, '123', false],
+  ]) {
+    let prevented = false, invalid = false
+    pasteWatchCode({
+      currentTarget: { value, selectionStart: start, selectionEnd: end },
+      clipboardData: { getData: () => text }, preventDefault() { prevented = true },
+    }, () => assert.fail('partial input cannot replace all six digits'), () => { invalid = true })
+    assert.equal(prevented, reject)
+    assert.equal(invalid, reject)
+  }
+})
+
 const source = readFileSync(new URL('../src/composables/watchLibrary.ts', import.meta.url), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')
 const { code } = await transform(source + '\nreturn {library, rememberFace, removeFace}', { loader: 'ts' })

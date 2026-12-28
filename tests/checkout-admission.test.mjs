@@ -44,6 +44,7 @@ test('paused checkout exits locally and clears loading before SDK error handling
     const block = content.match(/try \{\s*(?:(?:if \([^\n]+\) )?await requirePremiumPurchaseEligibility\(\)\s*)?await requireCheckoutAdmission\(\)\s*\} catch(?: \(error\))? \{[\s\S]*?\n\s*\}/)?.[0]
     assert.ok(block, `${path}: isolated admission error handler`)
     const context = vm.createContext({ isWristoPremiumBundle: { value: true }, userStore: { token: "test" }, requirePremiumPurchaseEligibility: async () => {}, requireCheckoutAdmission: async () => { throw Error('503') }, loading: { value: true }, loadingPlanCode: { value: 'plan' }, activeCheckout: {}, opened: false })
+    context.current = context.activeCheckout
     await vm.runInContext(`(async () => { ${block}; opened = true })()`, context)
     assert.equal(context.opened, false, path)
     if (path.includes('StudioMembership')) assert.equal(context.loadingPlanCode.value, null)

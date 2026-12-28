@@ -1,5 +1,4 @@
 import type { ProductVO } from '../types/product.js'
-import { getProductImageUrl } from './productImage.js'
 
 function plainText(value: string) {
   return value.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
@@ -34,8 +33,9 @@ function summary(product: ProductVO, name: string) {
 
 export function productCard(product: ProductVO) {
   const name = product.name.trim()
-  const candidates = [getProductImageUrl(product), product.fallbackImageUrl, product.previewImageUrl,
-    product.heroFile?.previewUrl, product.heroFile?.url, product.garminImageUrl,
+  // Check each candidate separately so a Garmin thumbnail cannot hide the product preview.
+  const candidates = [product.rawImageUrl, product.fallbackImageUrl,
+    product.heroFile?.previewUrl, product.heroFile?.url, product.previewImageUrl, product.garminImageUrl,
     ...product.productImages?.filter(item => item.isActive !== 0).map(item => item.imageUrl) ?? []]
   const image = candidates.find(value => {
     if (!value || !/^https:\/\//i.test(value)) return false

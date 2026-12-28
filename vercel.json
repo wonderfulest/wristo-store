@@ -52,6 +52,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/collections", "destination": "/collections/index.html" },
+    { "source": "/collections/:slug", "destination": "/collections/:slug/index.html" },
     { "source": "/blog/best-analog-garmin-watch-faces", "destination": "/blog/best-analog-garmin-watch-faces.html" },
     { "source": "/blog/best-large-digit-garmin-watch-faces", "destination": "/blog/best-large-digit-garmin-watch-faces.html" },
     { "source": "/blog/best-watch-faces-for-garmin-venu-3-and-3s", "destination": "/blog/best-watch-faces-for-garmin-venu-3-and-3s.html" },

@@ -1,5 +1,5 @@
 import { selectedDevice } from '@/composables/selectedDevice'
-import axios from 'axios'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { ElMessage } from 'element-plus'
 import { BizErrorCode } from '@/constant/errorCode'
 import { useUserStore } from '@/store/user'
@@ -18,12 +18,27 @@ const instance = axios.create({
   }
 })
 
-// 请求拦截器
+// The exchange and staged profile requests may have a different bearer from
+// the current user. Keep their owner separate from the credential being sent.
+const owners = new WeakMap<InternalAxiosRequestConfig, string>()
+const inlineErrors = new WeakSet<InternalAxiosRequestConfig>()
+function superseded(config?: InternalAxiosRequestConfig) {
+  return !!config && owners.has(config) && owners.get(config) !== (useUserStore().token || '')
+}
+
 instance.interceptors.request.use(config => {
   const userStore = useUserStore()
   const localeStore = useLocaleStore()
   const token = userStore.token
-  if (token) {
+  owners.set(config, token || '')
+  const path = config.url?.split('?')[0]
+  if (path === '/public/sso/token' || path === '/v1/user/subscriptions/pause-with-reason'
+      || (path === '/users/info' && config.headers.has('Authorization'))) {
+    inlineErrors.add(config)
+  }
+  if (config.url === '/public/sso/token') {
+    config.headers.delete('Authorization')
+  } else if (token && !config.headers.has('Authorization')) {
     config.headers.Authorization = `Bearer ${token}`
   }
   config.headers['X-Lang'] = localeStore.currentLocale
@@ -33,7 +48,7 @@ instance.interceptors.request.use(config => {
     if (deviceId) config.params = { device: deviceId, ...config.params }
   }
   return config
-})
+}, undefined, { synchronous: true })
 
 const ErrorCodesWithoutMessage: number[] = [
   BizErrorCode.INVALID_PAYMENT_CODE,
@@ -48,43 +63,42 @@ const localizeApiMessage = (message: string | undefined, fallback: string) => {
   return translate(message, localeStore.currentLocale) || message
 }
 
-// 响应拦截器
+function expireSession(config: InternalAxiosRequestConfig) {
+  const user = useUserStore()
+  const path = config.url?.split('?')[0]
+  if (!user.token || path?.startsWith('/public/') || path === '/auth/logout' ||
+      config.headers.Authorization !== `Bearer ${user.token}`) return false
+  user.token = ''
+  user.userInfo = null
+  ElMessage.error(localizeApiMessage('auth.expired', 'Please sign in again.'))
+  redirectToSsoLogin('store', 1000, { isCurrent: () => !user.token })
+  return true
+}
+
 instance.interceptors.response.use(
   (response) => {
+    if (superseded(response.config)) return Promise.reject(new axios.CanceledError('Session changed'))
     const res: ApiResponse<any> = response.data
-    if (res.code === BizErrorCode.SUCCESS) {
-      // 当成功返回时，返回 ApiResponse.data
+    if (res && res.code === BizErrorCode.SUCCESS) {
       return res.data
-    } else {
-      if (!ErrorCodesWithoutMessage.includes(res.code)) {
-        ElMessage.error(localizeApiMessage(res.msg, 'Request failed'))
-      }
-      // 当存在异常时，返回 ApiResponse
-      return Promise.reject(res)
     }
+    const path = response.config.url?.split('?')[0]
+    // The profile endpoint also signals login expiry inside an HTTP 200.
+    if (path === '/users/info' && res?.code === 401 && expireSession(response.config)) return Promise.reject(res)
+    if (path !== '/auth/logout' && !inlineErrors.has(response.config) && !ErrorCodesWithoutMessage.includes(res?.code)) {
+      ElMessage.error(localizeApiMessage(res?.msg, 'Request failed'))
+    }
+    return Promise.reject(res ?? new Error('Missing API response'))
   },
   error => {
-    const reqUrl: string = error.config?.url || ''
-    const isPublicApi = reqUrl.includes('/public/')
+    if (axios.isCancel(error)) return Promise.reject(error)
+    if (superseded(error.config)) return Promise.reject(new axios.CanceledError('Session changed'))
+    if (error.config?.url === '/auth/logout') return Promise.reject(error)
     const status = error.response?.status
-    if (status === 401 || status === 403) {
-      if (isPublicApi || status === 403) {
-        // 对公开接口不做登录重定向，仅提示错误
-        const msg = localizeApiMessage(error.response?.data?.msg, 'Permission denied')
-        ElMessage.error(msg)
-      } else {
-        const userStore = useUserStore()
-        const sent = error.config?.headers?.Authorization
-        if (sent !== (userStore.token ? `Bearer ${userStore.token}` : undefined)) return Promise.reject(error)
-        userStore.token = ''
-        userStore.userInfo = null
-        ElMessage.error('登录已过期，请重新登录')
-        redirectToSsoLogin('store', 1000)
-      }
-    } else {
-      const msg = localizeApiMessage(error.response?.data?.msg, 'Network error. Please try again later.')
-      ElMessage.error(msg)
-    }
+    if (status === 401 && error.config && expireSession(error.config)) return Promise.reject(error)
+    if (inlineErrors.has(error.config)) return Promise.reject(error)
+    const fallback = status === 401 || status === 403 ? 'Permission denied' : 'Network error. Please try again later.'
+    ElMessage.error(localizeApiMessage(error.response?.data?.msg, fallback))
     return Promise.reject(error)
   }
 )

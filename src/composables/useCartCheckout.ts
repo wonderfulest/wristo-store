@@ -12,16 +12,18 @@ declare global {
   }
 }
 
-let activeCheckout:
-  | {
-      transactionId: string
-      onSuccess?: () => void
-      setLoading: (value: boolean) => void
-    }
-  | null = null
+interface CartAttempt {
+  owner: symbol
+  opened: boolean
+}
+
+let activeCheckout: CartAttempt | null = null
 
 interface CartCheckoutOptions {
   emailSession?: string
+  expectedAmounts?: number[]
+  expectedTotal?: number
+  onPriceChanged?: () => void
   displayMode?: 'overlay' | 'inline'
   frameTarget?: string
   frameInitialHeight?: number
@@ -48,15 +50,18 @@ const buildCheckoutSettings = (options: CartCheckoutOptions) => {
 
 export function useCartCheckout() {
   const loading = ref(false)
+  const owner = Symbol('cart')
   const localeStore = useLocaleStore()
   const t = (key: string) => translate(key, localeStore.currentLocale)
 
   const closeCheckout = () => {
-    if (typeof window !== 'undefined' && window.Paddle?.Checkout?.close) {
-      window.Paddle.Checkout.close()
-    }
+    const current = activeCheckout
+    if (!current || current.owner !== owner) return
     activeCheckout = null
     loading.value = false
+    if (current.opened && typeof window !== 'undefined') {
+      window.Paddle?.Checkout?.close?.()
+    }
   }
 
   const checkout = async (
@@ -65,7 +70,7 @@ export function useCartCheckout() {
     onSuccess?: () => void,
     options: CartCheckoutOptions = {}
   ) => {
-    if (loading.value) return
+    if (loading.value || activeCheckout) return
     if (!items.length) {
       ElMessage.warning(t('cart.error.empty'))
       return
@@ -75,19 +80,29 @@ export function useCartCheckout() {
       ElMessage.warning(t('cart.error.emailRequired'))
       return
     }
+    const current: CartAttempt = { owner, opened: false }
+    activeCheckout = current
     loading.value = true
     try {
       await loadPaddle()
+      if (activeCheckout !== current) return
       const checkoutData = await createCartCheckout({ items, email: checkoutEmail, emailSession: options.emailSession })
-      activeCheckout = {
-        transactionId: checkoutData.transactionId,
-        onSuccess,
-        setLoading: (value: boolean) => {
-          loading.value = value
-        },
+      if (activeCheckout !== current) return
+      const transactionId = checkoutData?.transactionId?.trim()
+      if (!transactionId) throw new Error('Missing checkout transaction')
+      const expected = options.expectedAmounts
+      if ((expected && (checkoutData.items?.length !== items.length || items.some((item, index) => {
+        const received = checkoutData.items[index]
+        return received?.appId !== item.appId || received.quantity !== 1 || received.amount !== expected[index]
+      }))) || (options.expectedTotal !== undefined && checkoutData.grandTotal !== options.expectedTotal)) {
+        activeCheckout = null
+        loading.value = false
+        ElMessage.warning(t('cart.error.priceChanged'))
+        options.onPriceChanged?.()
+        return
       }
       const checkoutOptions: Record<string, any> = {
-        transactionId: checkoutData.transactionId,
+        transactionId,
         settings: { ...buildCheckoutSettings(options), allowLogout: false },
       }
       if (checkoutEmail) {
@@ -98,34 +113,34 @@ export function useCartCheckout() {
       try {
         await requireCheckoutAdmission()
       } catch {
+        if (activeCheckout !== current) return
         activeCheckout = null
         loading.value = false
         return
       }
-      const current = activeCheckout
-      if (!current || current.transactionId !== checkoutData.transactionId) return
+      if (activeCheckout !== current) return
       initializePaddle(window.Paddle, async event => {
         if (activeCheckout !== current) return
-        const transaction = event.data?.transaction_id || event.data?.transactionId
-        if (transaction && transaction !== current.transactionId) return
         if (event.name === 'checkout.completed') {
           try {
-            await purchaseCallback({ transaction_id: current.transactionId })
+            await purchaseCallback({ transaction_id: transactionId })
           } catch {
             console.warn('Payment completed but purchase sync failed')
           }
           if (activeCheckout !== current) return
           activeCheckout = null
-          current.setLoading(false)
-          current.onSuccess?.()
+          loading.value = false
+          onSuccess?.()
           window.location.href = '/payment/success'
         } else if (event.name === 'checkout.closed' || event.name === 'checkout.error') {
-          current.setLoading(false)
+          loading.value = false
           activeCheckout = null
         }
-      })
+      }, transactionId)
+      current.opened = true
       window.Paddle.Checkout.open(checkoutOptions)
     } catch (error: any) {
+      if (activeCheckout !== current) return
       console.error('Cart checkout failed')
       if (!error?.code && !error?.msg) {
         ElMessage.error(t('cart.error.checkoutFailed'))

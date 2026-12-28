@@ -95,6 +95,7 @@ export interface ProductTagVO {
 }
 
 export interface ProductVO {
+  publiclyVisible?: boolean
   gameKey?: string | null
   ownerId?: number | null
   appLanguage?: string | null

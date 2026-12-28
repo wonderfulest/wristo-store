@@ -1,6 +1,6 @@
+import { collectionSearch } from '@/utils/collectionSearch'
 import type { Editorial } from './utils/editorial'
-import { productCard } from '@/utils/productCard'
-import { webFacePrice } from '@/utils/watchFacePrice'
+import { productSearch } from '@/utils/productSearch'
 import blogPages from '@/content/blog/pages.json'
 import collections from '@/content/collections.json'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
@@ -8,7 +8,6 @@ import type { BlogPostVO, BlogPostTranslationVO, ProductVO } from '@/types'
 import { blogUrlToFaqUrl, buildFaqGuidePath } from '@/content/faq-guides'
 import { DEFAULT_LOCALE, getRouteLocaleParam, stripLocaleFromPath } from '@/store/locale'
 import { translate } from '@/i18n'
-import { getProductImageUrl } from '@/utils/productImage'
 
 export const SITE_NAME = 'Wristo'
 export const DEFAULT_SITE_URL = 'https://www.wristo.io'
@@ -24,6 +23,7 @@ export interface SeoConfig {
   description: string
   path?: string
   image?: string | null
+  imageAlt?: string
   type?: 'website' | 'article' | 'product'
   noindex?: boolean
   alternates?: Array<{ lang: string; href: string }>
@@ -163,8 +163,9 @@ export function getRouteSeo(route: RouteLocationNormalizedLoaded): SeoConfig {
       noindex: !!key && !product,
     }
   }
-  const collection = collections.find(item => canonicalMatchPath === `/collections/${item.slug}`)
-  if (collection) return { title: `${collection.title} | Wristo`, description: collection.description, path: `https://www.wristo.io/collections/${collection.slug}`, image: collection.products[0].image }
+  const collectionPath = canonicalMatchPath.replace(/\/$/, '')
+  const collection = collections.find(item => collectionPath === '/collections/' + item.slug)
+  if (collectionPath === '/collections' || collection) return collectionSearch(siteUrl(), collection)
   const matchedStatic = staticSeoByPath[canonicalMatchPath]
   if (matchedStatic) return localizeStaticSeo(canonicalMatchPath, matchedStatic, route)
 
@@ -262,12 +263,19 @@ export function applySeo(config: SeoConfig): void {
   setMetaProperty('og:title', title)
   setMetaProperty('og:description', description)
   setMetaProperty('og:url', url)
-  setMetaProperty('og:type', config.type === 'article' ? 'article' : 'website')
+  setMetaProperty('og:type', config.type || 'website')
   setMetaProperty('og:image', image)
   setMeta('twitter:card', 'summary_large_image')
   setMeta('twitter:title', title)
   setMeta('twitter:description', description)
   setMeta('twitter:image', image)
+  if (config.imageAlt) {
+    setMetaProperty('og:image:alt', config.imageAlt)
+    setMeta('twitter:image:alt', config.imageAlt)
+  } else {
+    document.querySelector('meta[property="og:image:alt"]')?.remove()
+    document.querySelector('meta[name="twitter:image:alt"]')?.remove()
+  }
 
   clearAlternateLinks()
   for (const alternate of config.alternates || []) {
@@ -287,13 +295,7 @@ export function applySeo(config: SeoConfig): void {
 }
 
 export function productSeo(product: ProductVO, path: string, copy?: Editorial): SeoConfig {
-  return {
-    ...productCard(product),
-    ...(copy ? { title: copy.title, description: copy.description } : {}),
-    path,
-    type: 'product',
-    jsonLd: [{ ...productSchema(product, path), ...(copy ? {description: copy.description} : {}) }],
-  }
+  return productSearch(product, path, siteUrl(), copy)
 }
 
 export function blogSeo(post: BlogPostVO, translation: BlogPostTranslationVO, path: string): SeoConfig {
@@ -326,37 +328,6 @@ export function faqPageSchema(items: Array<{ question: string; answer: string }>
         '@type': 'Answer',
         text: stripHtml(item.answer),
       },
-    })),
-  }
-}
-
-function productSchema(product: ProductVO, path: string): JsonLdObject {
-  const price = typeof product.price === 'number' ? webFacePrice(product.price).toFixed(2) : undefined
-  const image = getProductImageUrl(product)
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: stripHtml(product.description) || `Garmin Connect IQ watch face: ${product.name}`,
-    image: image ? [absoluteUrl(image)] : [],
-    sku: String(product.appId),
-    brand: {
-      '@type': 'Brand',
-      name: SITE_NAME,
-    },
-    category: 'Garmin Connect IQ Watch Face',
-    url: absoluteUrl(path),
-    offers: {
-      '@type': 'Offer',
-      price,
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-      url: absoluteUrl(path),
-    },
-    additionalProperty: (product.devices || []).slice(0, 50).map((device) => ({
-      '@type': 'PropertyValue',
-      name: 'Compatible device',
-      value: device.displayName,
     })),
   }
 }

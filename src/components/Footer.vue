@@ -17,6 +17,7 @@
         </div>
         <nav class="footer-links" :aria-label="t('footer.quickLinks')">
           <h2>{{ t('footer.quickLinks') }}</h2>
+          <a href="/collections">{{ t('shopUI.collections') }}</a>
           <a :href="localizedPath('/terms-and-conditions')">{{ t('footer.termsOfUse') }}</a>
           <a :href="localizedPath('/privacy-policy')">{{ t('footer.privacy') }}</a>
           <a :href="localizedPath('/contact')">{{ t('footer.contact') }}</a>

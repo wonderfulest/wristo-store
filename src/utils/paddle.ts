@@ -24,7 +24,11 @@ export function loadPaddle(): Promise<void> {
   return pendingScript
 }
 
-export const initializePaddle = (paddle: any, eventCallback: (data: any) => void | Promise<void>) => {
+export const initializePaddle = (
+  paddle: any,
+  eventCallback: (data: any) => void | Promise<void>,
+  expectedTransaction?: string
+) => {
   const token = getPaddleClientToken()
   if (!token) {
     throw new Error('Paddle client token is missing')
@@ -34,6 +38,9 @@ export const initializePaddle = (paddle: any, eventCallback: (data: any) => void
   let queue = Promise.resolve()
   let completed = false
   const trackedCallback = (event: any) => {
+    // A late event from a previous overlay must not consume this checkout's completion.
+    const transaction = event.data?.transaction_id || event.data?.transactionId
+    if (expectedTransaction && transaction && transaction !== expectedTransaction) return Promise.resolve()
     const task = queue.then(async () => {
       if (event.name === 'checkout.completed') {
         if (completed) return

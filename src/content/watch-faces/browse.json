@@ -1,0 +1,233 @@
+[
+  {
+    "slug": "floral",
+    "label": "Flowers",
+    "title": "Floral Garmin Watch Faces",
+    "intro": "Follow the edges of the petals. A single bloom leaves the other half of the dial open, while an all-over bouquet works best with a strong time panel.",
+    "motifs": ["flowers"]
+  },
+  {
+    "slug": "garden",
+    "label": "Roses, lotus & blossoms",
+    "title": "Garmin Watch Faces with Roses, Lotus & Blossoms",
+    "intro": "Compare the space around a single stem, a floating lotus and a branch of blossoms. Pay attention to where each flower meets the nearest digit.",
+    "motifs": ["rose", "lotus", "blossom"]
+  },
+  {
+    "slug": "wreaths",
+    "label": "Wreaths & garlands",
+    "title": "Garmin Watch Faces with Floral Borders",
+    "intro": "Circular garlands trace the outline of the watch. Look inside each wreath to see how much space remains for the time and smaller readings.",
+    "motifs": ["wreath"]
+  },
+  {
+    "slug": "foliage",
+    "label": "Leaves & trees",
+    "title": "Garmin Watch Faces with Leaves & Trees",
+    "intro": "Compare close studies of leaves with full trees and bamboo silhouettes. A bare branch and a dense canopy can frame the same clock very differently.",
+    "motifs": ["leaves", "tree", "bamboo", "cactus", "mushroom"]
+  },
+  {
+    "slug": "cats",
+    "label": "Cats",
+    "title": "Cat Watch Faces for Garmin",
+    "intro": "Start with the eyes. Some cats peek over the edge of a time panel, while full portraits share the dial with a clock tucked to one side.",
+    "motifs": ["cat"]
+  },
+  {
+    "slug": "dogs",
+    "label": "Dogs & paw prints",
+    "title": "Dog Watch Faces for Garmin",
+    "intro": "Find a dog in profile, a full-length puppy or a tiny paw print. Compare how the ears and head sit against the time on a round dial.",
+    "motifs": ["dog", "paw"]
+  },
+  {
+    "slug": "small-animals",
+    "label": "Small animals",
+    "title": "Garmin Watch Faces with Small Animals",
+    "intro": "Look for long ears above the digits and tiny paws beside them. These illustrations range from a single outline to a complete scene with a small animal at its center.",
+    "motifs": ["rabbit", "mouse", "hedgehog", "squirrel", "capybara", "raccoon", "pig", "koala", "otter"]
+  },
+  {
+    "slug": "wildlife",
+    "label": "Wildlife",
+    "title": "Wildlife Watch Faces for Garmin",
+    "intro": "Look for antlers, textured fur and woodland silhouettes. Side-by-side clocks give a portrait more height, while upper displays leave room for a horizon.",
+    "motifs": ["deer", "horse", "zebra", "cow", "giraffe", "elephant", "bear", "panda", "monkey", "boar", "bison", "goat", "alpaca"]
+  },
+  {
+    "slug": "predators",
+    "label": "Wild cats, wolves & foxes",
+    "title": "Garmin Watch Faces with Wild Cats, Wolves & Foxes",
+    "intro": "Compare a portrait that fills the dial with a smaller silhouette set against a forest or night sky. The brightest point may be an eye, a moon or the clock itself.",
+    "motifs": ["wolf", "fox", "tiger", "lion", "leopard", "lynx"]
+  },
+  {
+    "slug": "birds",
+    "label": "Birds & feathers",
+    "title": "Bird Watch Faces for Garmin",
+    "intro": "A single feather can follow a curved edge. A bird in flight needs more open space. Look at the shape of each wing and how the clock fits around it.",
+    "motifs": ["bird", "owl", "peacock", "penguin", "swan", "flamingo", "feathers"]
+  },
+  {
+    "slug": "butterflies",
+    "label": "Butterflies & insects",
+    "title": "Butterfly & Insect Watch Faces for Garmin",
+    "intro": "Compare a full spread of wings with tiny insects among flowers. A mirrored pair can frame a central time, while one large wing often sits beside stacked digits.",
+    "motifs": ["butterfly", "insect", "ant", "beetle", "bee", "snail"]
+  },
+  {
+    "slug": "marine-life",
+    "label": "Sea life",
+    "title": "Ocean Life Watch Faces for Garmin",
+    "intro": "Follow the curve of a swimming turtle, a school of fish or a whale tail. Compare the open water around the time with the denser detail of a reef.",
+    "motifs": ["turtle", "fish", "whale", "dolphin", "shark", "seal", "jellyfish", "octopus", "crab", "starfish", "seahorse", "coral"]
+  },
+  {
+    "slug": "reptiles",
+    "label": "Reptiles & dragons",
+    "title": "Garmin Watch Faces with Reptiles & Dragons",
+    "intro": "From a small illustrated frog to a dragon with glowing scales, the designs here give very different amounts of dial space to a single creature.",
+    "motifs": ["frog", "snake", "lizard", "crocodile", "dinosaur", "dragon", "scorpion"]
+  },
+  {
+    "slug": "mountains",
+    "label": "Mountains",
+    "title": "Mountain Watch Faces for Garmin",
+    "intro": "Use the ridge as a reference line. Try a clock in clear sky above the summit, a time centered on the slopes or small digits tucked into a valley.",
+    "motifs": ["mountain", "volcano"]
+  },
+  {
+    "slug": "landscapes",
+    "label": "Forests & landscapes",
+    "title": "Garmin Watch Faces with Forests & Landscapes",
+    "intro": "The horizon divides the dial into natural reading areas. Compare the contrast of a clock over a clearing, above a line of pines or against open sky.",
+    "motifs": ["landscape", "forest", "meadow", "village", "camping"]
+  },
+  {
+    "slug": "coasts",
+    "label": "Water & coastlines",
+    "title": "Coastal Garmin Watch Faces",
+    "intro": "Follow the shoreline from a wave to a lighthouse or boat. Pale surf can pick up a white numeral while deeper water makes a useful dark background.",
+    "motifs": ["sea", "beach", "water", "boat", "lighthouse", "anchor", "surfing"]
+  },
+  {
+    "slug": "sky",
+    "label": "Sunrise, sunset & weather",
+    "title": "Sunrise & Sunset Watch Faces for Garmin",
+    "intro": "Compare low suns, streaks of lightning and layers of cloud. Look for the difference between a painted sky and a separate weather reading.",
+    "motifs": ["sunrise", "sunset", "cloud", "lightning", "rainbow"]
+  },
+  {
+    "slug": "space",
+    "label": "Outer space",
+    "title": "Space Watch Faces for Garmin",
+    "intro": "Follow an orbit or a trail of stars. Planets can occupy most of a dial, while a tiny astronaut can leave an entire corner open for time and data.",
+    "motifs": ["space", "stars", "astronaut", "alien", "planet"]
+  },
+  {
+    "slug": "moon",
+    "label": "Moonlight",
+    "title": "Moon Watch Faces for Garmin",
+    "intro": "Look at the moon as part of the composition. A crescent, a large full moon and a small inset each leave a different opening for the clock.",
+    "motifs": ["moon"]
+  },
+  {
+    "slug": "displays",
+    "label": "Instrument panels",
+    "title": "Dashboard Watch Faces for Garmin",
+    "intro": "Some panels separate each reading into its own cell. Others lay the time across a single broad strip. Compare the small labels as well as the main digits.",
+    "motifs": ["panel", "grid"]
+  },
+  {
+    "slug": "dial-details",
+    "label": "Rings & mechanics",
+    "title": "Garmin Watch Faces with Rings & Mechanical Details",
+    "intro": "Compare open arcs, circular counters and exposed wheel shapes. Check the sample to see whether the outer scale belongs to the hands or frames a digital readout.",
+    "motifs": ["ring", "gears"]
+  },
+  {
+    "slug": "typography",
+    "label": "Typography",
+    "title": "Number & Lettering Watch Faces for Garmin",
+    "intro": "Let the shape of the numbers lead. Wide blocks, narrow strokes, hand lettering and stacked rows make the most of very different parts of a round screen.",
+    "motifs": ["type"]
+  },
+  {
+    "slug": "graphics",
+    "label": "Shapes & color",
+    "title": "Abstract & Geometric Garmin Watch Faces",
+    "intro": "Look at where each block of color ends. Geometric panels can split the clock into separate halves, while a gradient can run uninterrupted behind it.",
+    "motifs": ["geometry", "abstract", "glass", "pebbles", "crystal"]
+  },
+  {
+    "slug": "light",
+    "label": "Light effects",
+    "title": "Garmin Watch Faces with Neon & Light Trails",
+    "intro": "Trace the bright points around each dial. Some light trails draw a full border, while others lead toward the digits or separate small readings.",
+    "motifs": ["particles", "neon"]
+  },
+  {
+    "slug": "seasonal",
+    "label": "Christmas & snow",
+    "title": "Christmas & Winter Watch Faces for Garmin",
+    "intro": "Compare trees, snowmen and small touches of frost. A few snowflakes leave the center free for numbers, while a village scene can carry the clock in its sky.",
+    "motifs": ["christmas", "santa", "snowman", "snowflake", "gnome"]
+  },
+  {
+    "slug": "skulls",
+    "label": "Skulls",
+    "title": "Skull Watch Faces for Garmin",
+    "intro": "Study how the eyes and outlines relate to the clock. Some designs use a single silhouette, others fill the dial with flowers, engraving or skeletal figures.",
+    "motifs": ["skull"]
+  },
+  {
+    "slug": "halloween",
+    "label": "Halloween",
+    "title": "Halloween Watch Faces for Garmin",
+    "intro": "Browse carved pumpkins, friendly ghosts and dark silhouettes. Look for a small seasonal detail in a corner or a whole moonlit scene around the time.",
+    "motifs": ["pumpkin", "ghost", "bat", "zombie", "spider"]
+  },
+  {
+    "slug": "sports",
+    "label": "Sport & movement",
+    "title": "Sports Watch Faces for Garmin",
+    "intro": "Find runners, riders and other sports illustrations. Compare what appears on the clock screen before you start an activity on your watch.",
+    "motifs": ["running", "cycling", "basketball", "sports", "hiking", "snowboarding", "football", "tennis", "skiing", "climbing"]
+  },
+  {
+    "slug": "play",
+    "label": "Characters & games",
+    "title": "Cartoon & Pixel Watch Faces for Garmin",
+    "intro": "Compare a small pixel character below the clock with full-color drawings that reach the edge of the screen. The preview shows how much space each one leaves for numbers.",
+    "motifs": ["cartoon", "robot", "gaming", "unicorn"]
+  },
+  {
+    "slug": "culture",
+    "label": "Art, film & music",
+    "title": "Art & Music Watch Faces for Garmin",
+    "intro": "Explore portraits, dance poses, instruments and illustrated scenes. A face or an instrument can sit either side of a narrow clock or take up the entire background.",
+    "motifs": ["portrait", "dancer", "music", "piano", "guitar", "headphones", "notes", "violin", "cinema", "film", "book"]
+  },
+  {
+    "slug": "symbols",
+    "label": "Symbols & celebrations",
+    "title": "Garmin Watch Faces with Hearts & Symbols",
+    "intro": "Hearts, mandalas and other motifs give these designs a distinct focal point. Compare the symmetry of a centered pattern with small accents near the edge.",
+    "motifs": ["hearts", "celebration", "balloons", "ribbon", "mandala", "crown", "cross", "eye", "buddha"]
+  },
+  {
+    "slug": "travel",
+    "label": "Maps & travel",
+    "title": "Travel Watch Faces for Garmin",
+    "intro": "Follow a coastline on a miniature map or find a familiar skyline. Compare the time against chart lines, city lights and the silhouettes of moving vehicles.",
+    "motifs": ["map", "city", "train", "tram", "aircraft", "motorcycle", "car"]
+  },
+  {
+    "slug": "food",
+    "label": "Fruit & drinks",
+    "title": "Fruit & Drink Watch Faces for Garmin",
+    "intro": "Look for a slice of fruit, a bunch of grapes or a favorite drink. Vivid accents stand out against dark dials and blend into illustrated scenes on lighter backgrounds.",
+    "motifs": ["fruit", "chestnut", "beer", "wine", "drink", "orange", "apple", "lemon", "grapes", "cherries", "berries"]
+  }
+]

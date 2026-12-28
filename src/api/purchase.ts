@@ -50,6 +50,11 @@ export interface CartCheckoutResponseVO {
 export interface CartPurchaseCheckItemVO {
   appId: number
   name: string
+  /** Current USD cents. Absent on earlier API versions. */
+  amount?: number
+  garminStoreUrl?: string
+  garminImageUrl?: string
+  gameKey?: string | null
   purchased: boolean
   purchaseType?: 'app' | 'bundle' | string
   purchaseRecordId?: number

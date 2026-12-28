@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { build } from 'esbuild'
 import { transformWithEsbuild } from 'vite'
 
 const productGalleryUrl = new URL('../src/utils/productGallery.ts', import.meta.url)
@@ -517,7 +518,7 @@ test('ProductImageGallery uses original or HD URLs for the selected large image 
     source,
     /const previewSrcList = computed\(\(\) =>\s*availableItems\.value\.map\(\(item\) => item\.downloadUrl \|\| item\.url\),?\s*\)/,
   )
-  assert.match(source, /<img :src="item\.url"/)
+  assert.match(source, /<HeroThumbnail :src="item\.url"/)
 })
 
 test('ProductImageGallery removes the square stage around the circular foreground', async () => {
@@ -815,18 +816,29 @@ test('ProductDetail renders the unified productImages gallery returned by produc
 
   assert.match(
     productDetailSource,
-    /<ProductImageGallery[\s\S]*?:images="product\?\.productImages \|\| \[\]"/,
+    /<ProductImageGallery[\s\S]*?:images="galleryImages"/,
   )
+  assert.match(productDetailSource, /galleryWithAlt\(\s*product\.value\?\.productImages\?\.filter\(image => image\.isActive !== 0\) \|\| \[\],\s*faceCopy\.value/)
   assert.doesNotMatch(productDetailSource, /<ProductImageGallery[\s\S]*?:images="\[\]"/)
 })
 
 test('ProductDetail falls back across raw, preview, and Garmin product images', async () => {
   const productDetailSource = await readFile(productDetailUrl, 'utf8')
-
-  assert.match(
-    productDetailSource,
-    /const productHeroImageUrl = computed\(\(\) => \{[\s\S]*?product\.value\?\.rawImageUrl[\s\S]*?product\.value\?\.previewImageUrl[\s\S]*?product\.value\?\.garminImageUrl[\s\S]*?\}\)/,
-  )
+  assert.match(productDetailSource, /:fallback-image-url="productHeroImageUrl"/)
+  assert.match(productDetailSource, /const productHeroImageUrl = computed\([^\n]*productCard\(product\.value\)\.image/)
+  const result = await build({ entryPoints: ['src/utils/productCard.ts'], bundle: true, platform: 'node', format: 'esm', write: false })
+  const { productCard } = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'))
+  const raw = 'https://gallery.example.test/raw.png'
+  const preview = 'https://gallery.example.test/preview.png'
+  const garmin = 'https://gallery.example.test/garmin.png'
+  const cover = fields => productCard({ name: 'Summit', garminImageUrl: garmin, previewImageUrl: preview, ...fields }).image
+  assert.equal(cover({ rawImageUrl: raw }), raw)
+  assert.equal(cover({ rawImageUrl: '' }), preview)
+  assert.equal(cover({ rawImageUrl: 'http://example.test/insecure.png' }), preview)
+  assert.equal(cover({ previewImageUrl: '' }), garmin)
+  assert.equal(cover({ previewImageUrl: '', garminImageUrl: '', productImages: [
+    { isActive: 0, imageUrl: raw }, { isActive: 1, imageUrl: preview },
+  ] }), preview)
 })
 
 test('ProductDetail watches route product IDs immediately instead of loading details only on mount', async () => {

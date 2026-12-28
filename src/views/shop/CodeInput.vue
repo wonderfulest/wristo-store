@@ -122,7 +122,7 @@
 <script setup lang="ts">
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
-import { pasteWatchCode } from '@/utils/watchCode'
+import { parseWatchCode, pasteWatchCode } from '@/utils/watchCode'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { sendFreeCode, purchaseByCode, checkPurchaseByToken, continuePurchase } from '@/api/pay'
@@ -330,6 +330,7 @@ function pasteCode(event: ClipboardEvent) {
     code.value = digits
   }, () => {
     clearMessages()
+    code.value = ''
     codeInput.value?.focus()
     trackWatchStep('invalid_length')
     error.value = t('code.errorLength')
@@ -347,13 +348,7 @@ const handleLearnMore = () => {
 // 如果 URL 中带有 _ptxn，则请求后端获取 6 位代码并自动继续
 onMounted(async () => {
   trackWatchStep(route.query._ptxn ? 'resume' : route.query.code ? 'prefilled' : 'manual')
-  const initialCode = route.query.code as string | undefined
-  if (initialCode) {
-    const six = (initialCode || '').toString().replace(/\D/g, '').slice(0, 6)
-    if (six.length === 6) {
-      code.value = six
-    }
-  }
+  code.value = parseWatchCode(route.query.code)
 
   const txnId = route.query._ptxn as string | undefined
   if (!txnId) return
@@ -361,10 +356,8 @@ onMounted(async () => {
   try {
     loading.value = true
     clearMessages()
-    const codeStr = await continuePurchase(txnId)
-    // 保护性处理，只保留前6位数字
-    const six = (codeStr || '').toString().replace(/\D/g, '').slice(0, 6)
-    if (!six || six.length !== 6) {
+    const six = parseWatchCode(await continuePurchase(txnId))
+    if (!six) {
       error.value = t('code.errorInvalidRetrieved')
       return
     }

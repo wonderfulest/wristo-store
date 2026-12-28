@@ -1,4 +1,6 @@
-import { writeEditorial } from './editorial.mjs'
+import { writeCollections } from './collections.mjs'
+import { heldProducts, writeEditorial } from './editorial.mjs'
+import { writeSitemaps } from './product-sitemaps.mjs'
 import { publicCatalog } from './public-catalog.mjs'
 import { selectPrerenderRoutes, canonicalOrigin, assertRenderedPage, publicCategoryRoutes } from './seo-policy.mjs'
 import { chromium } from 'playwright'
@@ -31,10 +33,10 @@ const apiBase = trimTrailingSlash(
 const previewPort = Number(process.env.PRERENDER_PORT || 4177)
 const previewUrl = `http://127.0.0.1:${previewPort}`
 const maxPrerenderRoutes = Number(process.env.MAX_PRERENDER_ROUTES || 80)
+const collections = JSON.parse(await readFile(path.join(rootDir, 'src/content/collections.json'), 'utf8'))
 const staticRoutes = [
-  '/collections/data-rich-garmin-watch-faces',
-  '/collections/analog-garmin-watch-faces',
-  '/collections/outdoor-garmin-watch-faces',
+  '/collections',
+  ...collections.map(c => '/collections/' + c.slug),
   '/',
   '/search',
   '/brands',
@@ -63,21 +65,26 @@ async function main() {
   if (!/^G-[A-Z0-9]+$/i.test(measurement)) throw Error('Invalid GA measurement ID')
   guides = await writeDeviceGuides(distDir, siteUrl, `<script async src="https://www.googletagmanager.com/gtag/js?id=${measurement}"></script>
 <script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${measurement}')</script>`)
+  const held = await heldProducts()
+  const catalog = (await publicCatalog()).filter(face => !held.has(face.appId))
   const [discoveredRoutes, localizedStaticRoutes] = await Promise.all([
-    discoverRoutes(),
+    discoverRoutes(catalog),
     loadLocalizedStaticRoutes(),
   ])
   const blogRoutes = await writeBlogPages()
   // Blog pages have their own canonical. A generic SPA fallback has no fixed URL.
   const fallback = path.join(distDir, 'app.html')
   const shell = await readFile(fallback, 'utf8')
+  const reviewed = await writeEditorial(distDir, catalog)
+  const browseRoutes = await writeCollections(shell, siteUrl, writeRouteHtml, catalog, reviewed)
   await writeFile(fallback, shell.replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g, ''))
-  const routes = uniqueRoutes([...blogRoutes, ...staticRoutes, ...localizedStaticRoutes, ...discoveredRoutes])
+  const routes = uniqueRoutes([...blogRoutes, ...staticRoutes, ...localizedStaticRoutes, ...discoveredRoutes, ...browseRoutes])
   const prerenderRouteList = selectPrerenderRoutes(uniqueRoutes(staticRoutes), orderedUniqueRoutes(localizedStaticRoutes), orderedUniqueRoutes(discoveredRoutes), maxPrerenderRoutes)
 
   const robots = await readFile(path.join(rootDir, 'public/robots.txt'), 'utf8')
   await writeFile(path.join(distDir, 'robots.txt'), robots.replace(/^Sitemap:.*$/m, `Sitemap: ${siteUrl}/sitemap.xml`))
-  await writeEditorial(distDir, routes)
+  const locales = await loadSupportedLocales()
+  const writeSitemap = paths => writeSitemaps(distDir, siteUrl, [...paths, ...guides.map(g => g.route)], reviewed, locales)
   await writeSitemap(routes)
   await writeLlms(routes)
 
@@ -109,15 +116,13 @@ async function main() {
   )
 }
 
-async function discoverRoutes() {
+async function discoverRoutes(searchedProducts) {
   const routes = []
   const [
     categories,
-    searchedProducts,
     faqGuideRoutes,
   ] = await Promise.all([
-    safeApiGet('/public/categories/all'),
-    publicCatalog(),
+    loadCategories(),
     loadFaqGuideRoutes(),
   ])
 
@@ -136,11 +141,22 @@ async function discoverRoutes() {
   return routes.filter(Boolean)
 }
 
+async function loadCategories() {
+  if (process.env.SEO_SNAPSHOT_DIR) {
+    try {
+      return JSON.parse(await readFile(path.join(process.env.SEO_SNAPSHOT_DIR, 'categories.json'), 'utf8')).data
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+  }
+  return safeApiGet('/public/categories/all')
+}
+
 async function loadLocalizedStaticRoutes() {
   const locales = await loadSupportedLocales()
   const routes = []
   for (const locale of locales) {
-    for (const route of staticRoutes.filter(route => !route.startsWith('/collections/'))) {
+    for (const route of staticRoutes.filter(route => !route.startsWith('/collections'))) {
       routes.push(route === '/' ? `/${locale}` : `/${locale}${route}`)
     }
   }
@@ -349,27 +365,6 @@ async function prerenderRoutes(routes) {
   return canonicalPaths
 }
 
-async function writeSitemap(routes) {
-  const body = [...routes, ...guides.map(g => g.route)]
-    .map((route) => {
-      const priority = route === '/' ? '1.0' : route.startsWith('/app/') ? '0.8' : '0.7'
-      const changefreq = route === '/' || route.startsWith('/app/') ? 'weekly' : 'monthly'
-      return [
-        '  <url>',
-        `    <loc>${escapeXml(`${siteUrl}${route}`)}</loc>`,
-        `    <changefreq>${changefreq}</changefreq>`,
-        `    <priority>${priority}</priority>`,
-        '  </url>',
-      ].join('\n')
-    })
-    .join('\n')
-
-  await writeFile(
-    path.join(distDir, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
-  )
-}
-
 async function writeLlms(routes) {
   const lines = [
     '# Wristo',
@@ -381,6 +376,10 @@ async function writeLlms(routes) {
     `- Top watch faces: ${siteUrl}/top`,
     `- Bundles: ${siteUrl}/bundle-products`,
     `- FAQ: ${siteUrl}/support`,
+    '## Watch face collections',
+    '- [Browse by design](' + siteUrl + '/collections#all-designs)',
+    ...collections.map(c => '- [' + c.title + '](' + siteUrl + '/collections/' + c.slug + ')'),
+    '',
     '## Watch face guides',
     ...blogPages.filter(page => page.path !== '/blog').map(page => `- [${page.title.split(' |')[0]}](${siteUrl}${page.path})`),
     '',
@@ -395,6 +394,10 @@ async function writeLlms(routes) {
 }
 
 async function writeRouteHtml(route, html) {
+  if (/^\/browse\/[a-z0-9-]+\.html$/.test(route)) {
+    await mkdir(path.join(distDir, 'browse'), { recursive: true })
+    return writeFile(path.join(distDir, route), html)
+  }
   const outputPath =
     route === '/'
       ? path.join(distDir, 'index.html')
