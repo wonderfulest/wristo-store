@@ -144,3 +144,6 @@ h1 { font-size: clamp(29px, 3.4vw, 36px); font-weight: 600; line-height: 1.15; l
   .product { display: none; }
   .panel { padding-inline: 16px; }
 }
+
+.digits.invalid-code .slots span { border-color: #c33131; box-shadow: 0 0 0 1px #c33131; }
+.watch-code-error { color: #b42318; font-size: 14px; line-height: 1.45; margin: 4px 0 12px; }

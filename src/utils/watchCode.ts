@@ -22,3 +22,9 @@ export function pasteWatchCode(event: ClipboardEvent, accept: (digits: string) =
     invalid()
   }
 }
+
+export function isInvalidWatchCode(error: unknown): boolean {
+  const failure = error as { code?: unknown; response?: { data?: { code?: unknown } } } | null
+  const code = Number(failure?.response?.data?.code ?? failure?.code)
+  return [1001, 1011, 1012, 1013, 1014, 1015].includes(code)
+}

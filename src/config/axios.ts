@@ -1,3 +1,4 @@
+import { isInvalidWatchCode } from '@/utils/watchCode'
 import { selectedDevice } from '@/composables/selectedDevice'
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { ElMessage } from 'element-plus'
@@ -50,6 +51,11 @@ instance.interceptors.request.use(config => {
   return config
 }, undefined, { synchronous: true })
 
+function isInlineWatchError(path: string | undefined, error: unknown) {
+  return ['/trials/check-purchase', '/public/trials/v1/purchase', '/public/trials/v1/activate-purchase'].includes(path || '')
+    && isInvalidWatchCode(error)
+}
+
 const ErrorCodesWithoutMessage: number[] = [
   BizErrorCode.INVALID_PAYMENT_CODE,
   BizErrorCode.ALREADY_PAID,
@@ -85,7 +91,7 @@ instance.interceptors.response.use(
     const path = response.config.url?.split('?')[0]
     // The profile endpoint also signals login expiry inside an HTTP 200.
     if (path === '/users/info' && res?.code === 401 && expireSession(response.config)) return Promise.reject(res)
-    if (path !== '/auth/logout' && !inlineErrors.has(response.config) && !ErrorCodesWithoutMessage.includes(res?.code)) {
+    if (path !== '/auth/logout' && !isInlineWatchError(path, res) && !inlineErrors.has(response.config) && !ErrorCodesWithoutMessage.includes(res?.code)) {
       ElMessage.error(localizeApiMessage(res?.msg, 'Request failed'))
     }
     return Promise.reject(res ?? new Error('Missing API response'))
@@ -96,7 +102,7 @@ instance.interceptors.response.use(
     if (error.config?.url === '/auth/logout') return Promise.reject(error)
     const status = error.response?.status
     if (status === 401 && error.config && expireSession(error.config)) return Promise.reject(error)
-    if (inlineErrors.has(error.config)) return Promise.reject(error)
+    if (inlineErrors.has(error.config) || isInlineWatchError(error.config?.url, error)) return Promise.reject(error)
     const fallback = status === 401 || status === 403 ? 'Permission denied' : 'Network error. Please try again later.'
     ElMessage.error(localizeApiMessage(error.response?.data?.msg, fallback))
     return Promise.reject(error)

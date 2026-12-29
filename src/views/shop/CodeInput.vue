@@ -17,7 +17,7 @@
         <p class="desc" id="watch-code-help">{{ t('code.desc') }}</p>
 
         <form class="code-form" @submit.prevent="handleContinue">
-          <div class="digits">
+          <div class="digits" :class="{ 'invalid-code': invalidCode }">
             <div class="slots" aria-hidden="true">
               <span
               v-for="n in 6"
@@ -31,7 +31,7 @@
               v-model="code"
               :aria-label="t('code.label')"
               :readonly="loading"
-              :aria-invalid="Boolean(error)"
+              :aria-invalid="invalidCode"
               @paste="pasteCode"
               type="text"
               inputmode="numeric"
@@ -48,6 +48,7 @@
             />
           </div>
 
+          <p v-if="invalidCode" class="watch-code-error" role="alert">{{ error }}</p>
           <template v-if="needsEmail">
             <label>{{ t('code.freeEmail') }}
               <input v-model.trim="email" type="email" class="coupon-input" autocomplete="email"
@@ -80,7 +81,7 @@
             </div>
           </div>
 
-          <div v-if="error" class="message error-message" role="alert">
+          <div v-if="error && !invalidCode" class="message error-message" role="alert">
             <el-icon class="message-icon" aria-hidden="true"><WarningFilled /></el-icon>
             <div class="message-text">{{ error }}
               <RouterLink v-if="showManageActivations" :to="localizedPath('/user/activation-records')" class="manage-activations">{{ t('activations.manage') }} →</RouterLink>
@@ -122,8 +123,8 @@
 <script setup lang="ts">
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
-import { parseWatchCode, pasteWatchCode } from '@/utils/watchCode'
-import { ref, computed, onMounted } from 'vue'
+import { isInvalidWatchCode, parseWatchCode, pasteWatchCode } from '@/utils/watchCode'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { sendFreeCode, purchaseByCode, checkPurchaseByToken, continuePurchase } from '@/api/pay'
 import { activationFeedback } from '@/utils/activationFeedback'
@@ -145,6 +146,7 @@ const email = ref('')
 const emailCode = ref('')
 const sent = ref(false)
 const coupon = ref('')
+const invalidCode = ref(false)
 const error = ref('')
 const showManageActivations = ref(false)
 const success = ref('')
@@ -178,6 +180,20 @@ const handleAutoUnlock = (purchaseResult: CheckPurchaseResponse) => {
   }
 }
 
+function rejectInvalidCode(reason: unknown) {
+  if (!isInvalidWatchCode(reason)) return false
+  clearMessages()
+  code.value = ''
+  invalidCode.value = true
+  error.value = t('activation.errorInvalidCode')
+  void nextTick(() => {
+    codeInput.value?.focus()
+    syncCursor()
+    navigator.vibrate?.(35)
+  })
+  return true
+}
+
 async function sendVerification() {
   loading.value = true
   error.value = ''
@@ -186,8 +202,8 @@ async function sendVerification() {
     sent.value = result.delivered
     emailCode.value = ''
     if (!result.delivered) error.value = t('receipt.failed', { email: email.value })
-  } catch {
-    error.value = t('receipt.retry')
+  } catch (reason) {
+    if (!rejectInvalidCode(reason)) error.value = t('receipt.retry')
   } finally {
     loading.value = false
   }
@@ -244,6 +260,7 @@ const handleContinue = async () => {
           return
         }
       } catch (purchaseCheckError) {
+        if (rejectInvalidCode(purchaseCheckError)) return
         const feedback = activationFeedback(purchaseCheckError as { code?: number; msg?: string })
         if (feedback.manage) {
           error.value = t(feedback.key!)
@@ -279,6 +296,7 @@ const handleContinue = async () => {
       router.push({ path: localizedPath('/purchase-options'), query: { source: 'code' } })
     }
   } catch (e: unknown) {
+    if (rejectInvalidCode(e)) return
     if (needsEmail.value && (e as { code?: number })?.code === 400) {
       error.value = t('code.freeInvalid')
     } else if (e && typeof e === 'object' && 'code' in e && 'msg' in e && typeof (e as any).msg === 'string') {
@@ -292,6 +310,7 @@ const handleContinue = async () => {
 }
 
 const clearMessages = () => {
+  invalidCode.value = false
   needsEmail.value = false
   sent.value = false
   emailCode.value = ''

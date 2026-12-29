@@ -36,7 +36,7 @@
           </div>
           <div class="input-group">
             <label for="activation-code">{{ t('activation.codeLabel') }}</label>
-            <div class="digits">
+            <div class="digits" :class="{ 'invalid-code': invalidCode }">
               <div class="slots" aria-hidden="true">
                 <span
                   v-for="n in 6"
@@ -46,6 +46,7 @@
               </div>
               <input
                 id="activation-code"
+                :aria-invalid="invalidCode"
                 ref="activationCodeInput"
                 v-model="activationCode"
                 :readonly="loading"
@@ -64,6 +65,7 @@
               />
             </div>
           </div>
+          <p v-if="invalidCode" class="watch-code-error" role="alert">{{ error }}</p>
           <button type="button" class="help-link-inline" @click="showCodeHelpModal = true">
             <el-icon aria-hidden="true"><QuestionFilled /></el-icon>
             {{ t('activation.codeMissing') }}
@@ -72,7 +74,7 @@
             {{ loading ? t('activation.submitting') : t('activation.submit') }}
             <el-icon aria-hidden="true"><Loading v-if="loading" class="is-loading" /><Right v-else /></el-icon>
           </button>
-          <div v-if="error" class="message error-message" role="alert">
+          <div v-if="error && !invalidCode" class="message error-message" role="alert">
             <el-icon class="message-icon" aria-hidden="true"><WarningFilled /></el-icon>
             <div class="message-text">{{ error }}
               <RouterLink v-if="showManageActivations" :to="addLocaleToPath('/user/activation-records', locale)" class="manage-activations">{{ t('activations.manage') }} →</RouterLink>
@@ -105,7 +107,7 @@
 <script setup lang="ts">
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
-import { parseWatchCode, pasteWatchCode } from '@/utils/watchCode'
+import { isInvalidWatchCode, parseWatchCode, pasteWatchCode } from '@/utils/watchCode'
 import { ref, computed, nextTick, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { activatePurchase } from '@/api/pay'
@@ -120,7 +122,6 @@ import { Loading, Message, QuestionFilled, Refresh, Right, CircleCheckFilled, Wa
 import { useI18n } from '@/i18n'
 import GarminGuideBanner from '@/components/GarminGuideBanner.vue'
 import GarminInstallationSteps from '@/components/GarminInstallationSteps.vue'
-import { BizErrorCode } from '@/constant/errorCode'
 
 const userStore = useUserStore()
 const route = useRoute()
@@ -128,6 +129,7 @@ const router = useRouter()
 const email = ref('')
 const activationCode = ref('')
 const loading = ref(false)
+const invalidCode = ref(false)
 const error = ref('')
 const showManageActivations = ref(false)
 const success = ref(false)
@@ -154,6 +156,7 @@ const isFormValid = computed(() => {
 })
 
 function clearMessages() {
+  invalidCode.value = false
   error.value = ''
   showManageActivations.value = false
   success.value = false
@@ -238,10 +241,15 @@ async function handleActivation() {
       showManageActivations.value = feedback.manage
     }
   } catch (e: any) {
-    if (e?.code === BizErrorCode.TRIAL_PAYMENT_CODE_USED) {
-      error.value = t('activation.errorCodeUsed')
-    } else if (e?.code === BizErrorCode.TRIAL_PAYMENT_CODE_INVALID) {
+    if (isInvalidWatchCode(e)) {
+      activationCode.value = ''
+      invalidCode.value = true
       error.value = t('activation.errorInvalidCode')
+      void nextTick(() => {
+        activationCodeInput.value?.focus()
+        syncCursor()
+        navigator.vibrate?.(35)
+      })
     } else if (e && typeof e === 'object' && 'code' in e && 'msg' in e && typeof e.msg === 'string') {
       const feedback = activationFeedback(e)
       error.value = feedback.key ? t(feedback.key) : feedback.message || t('activation.errorNetwork')

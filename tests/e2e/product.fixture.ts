@@ -9,7 +9,7 @@ export function apiPath(req: Request): string {
   return new URL(req.url()).pathname.replace(/^\/wristo-api\//, '/api/')
 }
 export class BusinessError {
-  constructor(readonly code: number, readonly msg: string) {}
+  constructor(readonly code: number | string, readonly msg: string) {}
 }
 type QA = {
   site: Site
