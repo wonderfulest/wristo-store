@@ -1,3 +1,4 @@
+import { androidLinks } from './scripts/android-app-links'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { defineConfig, loadEnv, type Connect } from 'vite'
@@ -55,6 +56,17 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       vue(),
+      {
+        name: 'wristo-play-app-links',
+        apply: 'build',
+        generateBundle() {
+          const associations = androidLinks(env.WRISTO_PLAY_APP_SIGNING_SHA256)
+          if (associations) this.emitFile({
+            type: 'asset', fileName: '.well-known/assetlinks.json',
+            source: JSON.stringify(associations, null, 2) + '\n',
+          })
+        },
+      },
       {
         name: 'store-spa-shell',
         enforce: 'post',
