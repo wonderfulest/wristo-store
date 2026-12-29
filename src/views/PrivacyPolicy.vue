@@ -31,6 +31,8 @@
       <section id="mobile">
         <h2>{{ t('privacy.mobileTitle') }}</h2>
         <p>{{ t('privacy.mobileBody') }}</p>
+        <p>{{ t('privacy.androidSyncBody') }}</p>
+        <p>{{ t('privacy.androidPushBody') }}</p>
         <p>{{ t('privacy.permissionsBody') }}</p>
         <p>{{ t('privacy.healthBody') }}</p>
       </section>
@@ -38,6 +40,7 @@
       <p>{{ t('privacy.collectionBody') }}</p>
 
       <p>{{ t('privacy.appleBody') }}</p>
+      <p>{{ t('privacy.androidBillingBody') }}</p>
 
       <h2 id="use">{{ t('privacy.useTitle') }}</h2>
       <ul>
