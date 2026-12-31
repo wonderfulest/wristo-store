@@ -54,6 +54,8 @@ export enum DateFormatConstants {
   FOUR_PILLAR_DAY = 55,
   FOUR_PILLAR_HOUR = 56,
   YEAR = 57,
+  SOLAR_TERM_HOU = 58,
+  WU_HOU = 59,
 }
 
 export const DateFormatOptions: OptionFormat<number>[] = [

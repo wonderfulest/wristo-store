@@ -70,6 +70,52 @@ const sensor = (id: string, code: string, label: string, labelCn: string, exampl
   providerKey: `sensorHistory.${id}`, nullable: true, requirement: `Sensor history support for ${label}`,
 })
 
+type ForecastField = [string, string, string, string, string | number, string?]
+const commonForecastFields: ForecastField[] = [
+  ['01', 'condition', 'Garmin condition code', '佳明原生天气代码', 2],
+  ['02', 'conditionText', 'Condition', '天气状况', 'Cloudy'],
+  ['08', 'precipitationChance', 'Precipitation chance', '降水概率', 35, '%'],
+]
+const hourlyFields: ForecastField[] = [
+  ['00', 'forecastTime', 'Local time', '预报时间', '14:00'],
+  ...commonForecastFields,
+  ['09', 'relativeHumidity', 'Humidity', '相对湿度', 63, '%'],
+  ['10', 'temperature', 'Temperature', '温度', 25, '°C'],
+  ['11', 'windBearing', 'Wind bearing', '风向角度', 135, '°'],
+  ['12', 'windSpeed', 'Wind speed', '风速', 4.2, 'm/s'],
+  ['13', 'cloudCover', 'Cloud cover', '云量', 40, '%'],
+  ['14', 'dewPoint', 'Dew point', '露点', 12, '°C'],
+  ['16', 'uvIndex', 'UV index', '紫外线指数', 3.5],
+]
+const dailyFields: ForecastField[] = [
+  ['00', 'forecastTime', 'Local date', '预报日期', '06-18'],
+  ...commonForecastFields,
+  ['04', 'highTemperature', 'High temperature', '最高温度', 31, '°C'],
+  ['05', 'lowTemperature', 'Low temperature', '最低温度', 23, '°C'],
+]
+
+function forecastTokens(period: 'hourly' | 'daily') {
+  const hourly = period === 'hourly'
+  return Array.from({ length: hourly ? 24 : 7 }, (_, i) => {
+    const offset = hourly ? i + 1 : i
+    const prefix = hourly ? '+' + offset + 'h' : i === 0 ? 'Today' : '+' + i + 'd'
+    const prefixCn = hourly ? `未来第${offset}小时` : ['今天', '明天', '后天'][i] || `${i}天后`
+    return (hourly ? hourlyFields : dailyFields).map(([key, field, en, cn, sample, unit]) => token({
+      id: `weather.${period}.${offset}.${field}`,
+      code: `${hourly ? 'wh' : 'wd'}${key}.${offset}`,
+      label: prefix + ' ' + en, labelCn: prefixCn + cn,
+      category: 'weather', source: 'weather', providerKey: 'currentWeather',
+      nullable: true, updateFrequency: 'network', unit, wfbEquivalent: '',
+      valueType: typeof sample === 'string' ? 'string' : 'number',
+      exampleValue: key !== '00' ? sample : hourly
+        ? String((14 + i) % 24).padStart(2, '0') + ':00' : '06-' + (18 + i),
+      requirement: 'Garmin ' + period + ' forecast for this time slot',
+      description: prefix + ' ' + en + '. Missing forecasts display --.',
+      descriptionCn: prefixCn + cn + '，佳明未返回该时段时显示 --。',
+    }))
+  }).flat()
+}
+
 const weather = (id: string, code: string, label: string, labelCn: string, exampleValue: unknown, valueType: ScalarType = 'number', unit?: string) => token({
   id: `weather.current.${id}`, code, label, labelCn, category: 'weather', exampleValue, valueType, unit,
   description: `Current Garmin weather: ${label}`,
@@ -556,6 +602,8 @@ const BASE_EXPRESSION_TOKEN_DEFINITIONS: readonly ExpressionTokenDefinition[] = 
     updateFrequency: 'network', providerKey: 'currentWeather', nullable: true,
     requirement: 'Toybox.Weather current conditions and synced Garmin weather data',
   }),
+  ...forecastTokens('hourly'),
+  ...forecastTokens('daily'),
   weather('conditionText', 'w02', 'Condition Text', '天气状况', 'Partly Cloudy', 'string'),
   weather('feelsLikeTemperature', 'w03', 'Feels Like Temperature', '体感温度', 28, 'number', '°C'),
   weather('highTemperature', 'w04', 'High Temperature', '最高温度', 31, 'number', '°C'),

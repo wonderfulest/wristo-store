@@ -319,6 +319,7 @@
       </div>
     </section>
 
+    <TokenExamples v-else-if="activePageTab === 'examples'" @copy="copyGuideExpression" />
     <div v-else-if="activePageTab === 'lookup'" id="tokens-lookup-panel" class="tokens-query-panel" role="tabpanel" aria-labelledby="tokens-lookup-tab">
       <section class="tokens-toolbar" aria-label="Token filters">
         <el-input v-model="query" clearable :placeholder="t('tokens.searchPlaceholder')">
@@ -421,9 +422,11 @@ import { createTokenCatalogPageModel, type TokenCategoryFilter } from './tokens/
 import TokenTemplateEditorPanel from './tokens/TokenTemplateEditorPanel.vue'
 import { TOKEN_FORMATTING_GUIDE } from './tokens/tokenFormattingGuide'
 
-type TokensPageTab = 'lookup' | 'guide' | 'editor'
+import TokenExamples from './tokens/TokenExamples.vue'
 
-const pageTabs: readonly TokensPageTab[] = ['lookup', 'guide', 'editor']
+type TokensPageTab = 'examples' | 'lookup' | 'guide' | 'editor'
+
+const pageTabs: readonly TokensPageTab[] = ['lookup', 'examples', 'guide', 'editor']
 const pageParams = new URLSearchParams(window.location.search)
 const requestedPageTab = pageParams.get('tab')
 const activePageTab = ref<TokensPageTab>(pageTabs.includes(requestedPageTab as TokensPageTab) ? (requestedPageTab as TokensPageTab) : 'lookup')
@@ -628,7 +631,7 @@ const applyEditorValue = async (value: string) => {
 }
 .tokens-page-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   margin-top: 16px;
   padding: 5px;
@@ -1296,7 +1299,7 @@ const applyEditorValue = async (value: string) => {
     text-align: left;
   }
   .tokens-page-tabs {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .guide-example-grid,
   .guide-combination,
