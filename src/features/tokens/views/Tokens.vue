@@ -1,17 +1,7 @@
 <template>
   <main class="tokens-page">
-    <section class="tokens-hero">
-      <div>
-        <p class="eyebrow">Wristo Studio</p>
-        <h1>{{ t('tokens.title') }}</h1>
-        <p>{{ t('tokens.description') }}</p>
-      </div>
-      <div class="token-count">
-        <strong>{{ model.total }}</strong>
-        <span>{{ t('tokens.supported') }}</span>
-      </div>
-    </section>
-
+    <h1>{{ t('tokens.title') }}</h1>
+    <p class="hint">{{ t(custom ? 'tokens.customHint' : 'tokens.description') }}</p>
     <nav class="tokens-page-tabs" role="tablist" :aria-label="t('tokens.tabs.label')">
       <button
         v-for="tab in pageTabs"
@@ -23,386 +13,397 @@
         :aria-selected="activePageTab === tab"
         :aria-controls="`tokens-${tab}-panel`"
         :tabindex="activePageTab === tab ? 0 : -1"
-        @click="activePageTab = tab">
+        @click="activePageTab = tab"
+        @keydown.left.prevent="toggleTab"
+        @keydown.right.prevent="toggleTab">
         {{ t(`tokens.tabs.${tab}`) }}
       </button>
     </nav>
 
-    <section v-if="activePageTab === 'guide'" id="tokens-guide-panel" class="tokens-usage-guide" role="tabpanel" aria-labelledby="tokens-guide-tab">
-      <header class="tokens-usage-guide__heading">
-        <div>
-          <p class="eyebrow">{{ t('tokens.guide.eyebrow') }}</p>
-          <h2>{{ t('tokens.guide.title') }}</h2>
-          <p>{{ t('tokens.guide.description') }}</p>
-        </div>
-      </header>
-      <div class="tokens-usage-guide__body">
-        <div class="guide-tabs" role="tablist" :aria-label="t('tokens.guide.tabs.label')">
-          <button
-            id="tokens-guide-images-tab"
-            type="button"
-            role="tab"
-            :class="{ active: activeGuideTab === 'images' }"
-            :aria-selected="activeGuideTab === 'images'"
-            aria-controls="tokens-guide-images-panel"
-            :tabindex="activeGuideTab === 'images' ? 0 : -1"
-            @click="activeGuideTab = 'images'">
-            {{ t('tokens.guide.tabs.images') }}
-          </button>
-          <button
-            id="tokens-guide-format-tab"
-            type="button"
-            role="tab"
-            :class="{ active: activeGuideTab === 'format' }"
-            :aria-selected="activeGuideTab === 'format'"
-            aria-controls="tokens-guide-format-panel"
-            :tabindex="activeGuideTab === 'format' ? 0 : -1"
-            @click="activeGuideTab = 'format'">
-            {{ t('tokens.guide.tabs.format') }}
-          </button>
-        </div>
-
-        <div v-if="activeGuideTab === 'images'" id="tokens-guide-images-panel" role="tabpanel" aria-labelledby="tokens-guide-images-tab">
-          <p class="guide-description">{{ t('tokens.guide.dynamicImages.description') }}</p>
-          <section class="guide-usage-section">
-            <header class="guide-section-heading">
-              <span>1</span>
-              <div>
-                <h3>{{ t('tokens.guide.category.enum.title') }}</h3>
-                <p>{{ t('tokens.guide.category.enum.description') }}</p>
-              </div>
-            </header>
-            <div class="guide-reference-grid">
-              <article v-for="group in enumGuideGroups" :key="group.code">
-                <h4>
-                  {{ t(group.titleKey) }}
-                  <code>({{ group.code }})</code>
-                </h4>
-                <p>{{ t(group.descriptionKey) }}</p>
-                <ul>
-                  <li v-for="option in group.options" :key="option.value">
-                    <span class="guide-copy-code">
-                      <code>{{ enumExpression(group.code, option.value) }}</code>
-                      <button
-                        type="button"
-                        class="guide-copy-button"
-                        :title="t('common.copy')"
-                        :aria-label="t('common.copy')"
-                        @click="copyGuideExpression(enumExpression(group.code, option.value))">
-                        <Icon icon="material-symbols:content-copy-outline" />
-                      </button>
-                    </span>
-                    <span>{{ localizedEnumLabel(option) }}</span>
-                  </li>
-                </ul>
-              </article>
-            </div>
-          </section>
-          <section class="guide-usage-section">
-            <header class="guide-section-heading">
-              <span>2</span>
-              <div>
-                <h3>{{ t('tokens.guide.category.range.title') }}</h3>
-                <p>{{ t('tokens.guide.category.range.description') }}</p>
-              </div>
-            </header>
-          <div class="guide-example-grid">
-              <article data-guide="month-token">
-                <h4>
-                  {{ t('tokens.guide.month.title') }}
-                  <code>(tm2)</code>
-                </h4>
-                <p>{{ t('tokens.guide.month.description') }}</p>
-                <ul>
-                  <li v-for="example in monthExamples" :key="example.expression">
-                    <span>{{ t(example.labelKey) }}</span>
-                    <span class="guide-copy-code">
-                      <code>{{ example.expression }}</code>
-                      <small v-if="example.result">{{ example.result }}</small>
-                      <button
-                        type="button"
-                        class="guide-copy-button"
-                        :title="t('common.copy')"
-                        :aria-label="t('common.copy')"
-                        @click="copyGuideExpression(example.expression)">
-                        <Icon icon="material-symbols:content-copy-outline" />
-                      </button>
-                    </span>
-                  </li>
-                </ul>
-              </article>
-              <article>
-                <h4>
-                  {{ t('tokens.guide.time.title') }}
-                  <code>(tm6)</code>
-                </h4>
-                <ul>
-                  <li v-for="example in timeExamples" :key="example.labelKey">
-                    <span>{{ t(example.labelKey) }}</span>
-                    <span class="guide-copy-code">
-                      <code>{{ example.expression }}</code>
-                      <button
-                        type="button"
-                        class="guide-copy-button"
-                        :title="t('common.copy')"
-                        :aria-label="t('common.copy')"
-                        @click="copyGuideExpression(example.expression)">
-                        <Icon icon="material-symbols:content-copy-outline" />
-                      </button>
-                    </span>
-                  </li>
-                </ul>
-              </article>
-              <article>
-                <h4>
-                  {{ t('tokens.guide.season.title') }}
-                  <code>(tm2)</code>
-                </h4>
-                <ul>
-                  <li v-for="example in seasonExamples" :key="example.labelKey">
-                    <span>{{ t(example.labelKey) }}</span>
-                    <span class="guide-copy-code">
-                      <code>{{ example.expression }}</code>
-                      <button
-                        type="button"
-                        class="guide-copy-button"
-                        :title="t('common.copy')"
-                        :aria-label="t('common.copy')"
-                        @click="copyGuideExpression(example.expression)">
-                        <Icon icon="material-symbols:content-copy-outline" />
-                      </button>
-                    </span>
-                  </li>
-                </ul>
-              </article>
-              <article>
-                <h4>{{ t('tokens.guide.rangeMetrics.title') }}</h4>
-                <ul>
-                  <li v-for="example in metricRangeExamples" :key="example.labelKey">
-                    <span>{{ t(example.labelKey) }}</span>
-                    <span class="guide-copy-code">
-                      <code>{{ example.expression }}</code>
-                      <button
-                        type="button"
-                        class="guide-copy-button"
-                        :title="t('common.copy')"
-                        :aria-label="t('common.copy')"
-                        @click="copyGuideExpression(example.expression)">
-                        <Icon icon="material-symbols:content-copy-outline" />
-                      </button>
-                    </span>
-                  </li>
-                </ul>
-              </article>
-            </div>
-          </section>
-          <section class="guide-usage-section">
-            <header class="guide-section-heading">
-              <span>3</span>
-              <div>
-                <h3>{{ t('tokens.guide.category.combination.title') }}</h3>
-                <p>{{ t('tokens.guide.category.combination.description') }}</p>
-              </div>
-            </header>
-            <div class="guide-combination-list">
-              <div v-for="example in combinationExamples" :key="example.labelKey" class="guide-combination">
-                <div>
-                  <strong>{{ t(example.labelKey) }}</strong>
-                  <span>{{ t(example.descriptionKey) }}</span>
-                </div>
-                <span class="guide-copy-code">
-                  <code>{{ example.expression }}</code>
-                  <button
-                    type="button"
-                    class="guide-copy-button"
-                    :title="t('common.copy')"
-                    :aria-label="t('common.copy')"
-                    @click="copyGuideExpression(example.expression)">
-                    <Icon icon="material-symbols:content-copy-outline" />
-                  </button>
-                </span>
-              </div>
-            </div>
-          </section>
-          <p class="guide-note">{{ t('tokens.guide.dynamicImages.note') }}</p>
-        </div>
-
-        <div v-else id="tokens-guide-format-panel" role="tabpanel" aria-labelledby="tokens-guide-format-tab">
-          <p class="guide-description">{{ t('tokens.guide.category.format.description') }}</p>
-          <section class="guide-usage-section guide-format-section">
-            <h3>{{ t('tokens.guide.category.format.title') }}</h3>
-            <div class="guide-example-grid">
-              <article>
-                <h4>{{ t('tokens.guide.format.formatsTitle') }}</h4>
-                <div class="guide-format-table-wrap">
-                  <table class="guide-format-table">
-                    <thead>
-                      <tr>
-                        <th>{{ t('tokens.guide.format.pattern') }}</th>
-                        <th>{{ t('tokens.guide.format.input') }}</th>
-                        <th>{{ t('tokens.guide.format.expression') }}</th>
-                        <th>{{ t('tokens.guide.format.output') }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="item in TOKEN_FORMATTING_GUIDE" :key="item.pattern">
-                        <td class="guide-format-pattern-cell">
-                          <code class="guide-format-pattern">{{ item.pattern }}</code>
-                          <small>{{ t(item.descriptionKey) }}</small>
-                        </td>
-                        <td>
-                          <code>{{ item.input }}</code>
-                        </td>
-                        <td>
-                          <span class="guide-copy-code">
-                            <code>{{ item.expression }}</code>
-                            <button
-                              type="button"
-                              class="guide-copy-button"
-                              :title="t('common.copy')"
-                              :aria-label="t('common.copy')"
-                              @click="copyGuideExpression(item.expression)">
-                              <Icon icon="material-symbols:content-copy-outline" />
-                            </button>
-                          </span>
-                        </td>
-                        <td>
-                          <code>{{ item.output }}</code>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p class="guide-format-legend">{{ t('tokens.guide.format.legend') }}</p>
-              </article>
-              <article>
-                <h4>{{ t('tokens.guide.format.arithmeticTitle') }}</h4>
-                <div class="guide-format-table-wrap">
-                  <table class="guide-format-table">
-                    <thead>
-                      <tr>
-                        <th>{{ t('tokens.guide.format.input') }}</th>
-                        <th>{{ t('tokens.guide.format.expression') }}</th>
-                        <th>{{ t('tokens.guide.format.output') }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="item in arithmeticExamples" :key="item.expression">
-                        <td>
-                          <code>{{ item.input }}</code>
-                        </td>
-                        <td>
-                          <span class="guide-copy-code">
-                            <code>{{ item.expression }}</code>
-                            <button
-                              type="button"
-                              class="guide-copy-button"
-                              :title="t('common.copy')"
-                              :aria-label="t('common.copy')"
-                              @click="copyGuideExpression(item.expression)">
-                              <Icon icon="material-symbols:content-copy-outline" />
-                            </button>
-                          </span>
-                        </td>
-                        <td>
-                          <code>{{ item.output }}</code>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </article>
-            </div>
-            <p class="guide-description">{{ t('tokens.guide.format.note') }}</p>
-          </section>
-        </div>
+    <div :id="`tokens-${activePageTab}-panel`" role="tabpanel" :aria-labelledby="`tokens-${activePageTab}-tab`">
+      <TokenTemplateEditorPanel v-show="custom" ref="editor" v-model="editorValue"
+        :action-label="t('tokens.editor.copy')" @apply="copyGuideExpression" />
+      <div v-if="custom" class="sources">
+        <button v-for="source in sources" :key="source" type="button"
+          :aria-pressed="selectedSource === source" @click="selectedSource = source">
+          {{ t('tokens.tabs.' + source) }} {{ source === 'lookup' ? model.total : '' }}
+        </button>
       </div>
-    </section>
+      <TokenExamples v-show="!custom || selectedSource === 'examples'" :custom="custom"
+        @edit="loadExample" @copy="copyGuideExpression" />
+      <section v-if="custom && selectedSource === 'guide'" id="tokens-guide-panel" class="tokens-usage-guide">
+        <header class="tokens-usage-guide__heading">
+          <div>
+            <p class="eyebrow">{{ t('tokens.guide.eyebrow') }}</p>
+            <h2>{{ t('tokens.guide.title') }}</h2>
+            <p>{{ t('tokens.guide.description') }}</p>
+          </div>
+        </header>
+        <div class="tokens-usage-guide__body">
+          <div class="guide-tabs" role="tablist" :aria-label="t('tokens.guide.tabs.label')">
+            <button
+              id="tokens-guide-images-tab"
+              type="button"
+              role="tab"
+              :class="{ active: activeGuideTab === 'images' }"
+              :aria-selected="activeGuideTab === 'images'"
+              aria-controls="tokens-guide-images-panel"
+              :tabindex="activeGuideTab === 'images' ? 0 : -1"
+              @click="activeGuideTab = 'images'">
+              {{ t('tokens.guide.tabs.images') }}
+            </button>
+            <button
+              id="tokens-guide-format-tab"
+              type="button"
+              role="tab"
+              :class="{ active: activeGuideTab === 'format' }"
+              :aria-selected="activeGuideTab === 'format'"
+              aria-controls="tokens-guide-format-panel"
+              :tabindex="activeGuideTab === 'format' ? 0 : -1"
+              @click="activeGuideTab = 'format'">
+              {{ t('tokens.guide.tabs.format') }}
+            </button>
+          </div>
 
-    <TokenExamples v-else-if="activePageTab === 'examples'" @copy="copyGuideExpression" />
-    <div v-else-if="activePageTab === 'lookup'" id="tokens-lookup-panel" class="tokens-query-panel" role="tabpanel" aria-labelledby="tokens-lookup-tab">
-      <section class="tokens-toolbar" aria-label="Token filters">
-        <el-input v-model="query" clearable :placeholder="t('tokens.searchPlaceholder')">
-          <template #prefix><Icon icon="material-symbols:search" /></template>
-        </el-input>
-        <div class="category-list">
-          <button
-            v-for="category in categoryOptions"
-            :key="category.value"
-            type="button"
-            :class="['category-button', { active: selectedCategory === category.value }]"
-            @click="selectedCategory = category.value">
-            {{ category.label }}
-            <span>{{ category.count }}</span>
-          </button>
+          <div v-if="activeGuideTab === 'images'" id="tokens-guide-images-panel" role="tabpanel" aria-labelledby="tokens-guide-images-tab">
+            <p class="guide-description">{{ t('tokens.guide.dynamicImages.description') }}</p>
+            <section class="guide-usage-section">
+              <header class="guide-section-heading">
+                <span>1</span>
+                <div>
+                  <h3>{{ t('tokens.guide.category.enum.title') }}</h3>
+                  <p>{{ t('tokens.guide.category.enum.description') }}</p>
+                </div>
+              </header>
+              <div class="guide-reference-grid">
+                <article v-for="group in enumGuideGroups" :key="group.code">
+                  <h4>
+                    {{ t(group.titleKey) }}
+                    <code>({{ group.code }})</code>
+                  </h4>
+                  <p>{{ t(group.descriptionKey) }}</p>
+                  <ul>
+                    <li v-for="option in group.options" :key="option.value">
+                      <span class="guide-copy-code">
+                        <code>{{ enumExpression(group.code, option.value) }}</code>
+                        <button
+                          type="button"
+                          class="guide-copy-button"
+                          :title="t('common.copy')"
+                          :aria-label="t('common.copy')"
+                          @click="copyGuideExpression(enumExpression(group.code, option.value))">
+                          <Icon icon="material-symbols:content-copy-outline" />
+                        </button>
+                      </span>
+                      <span>{{ localizedEnumLabel(option) }}</span>
+                    </li>
+                  </ul>
+                </article>
+              </div>
+            </section>
+            <section class="guide-usage-section">
+              <header class="guide-section-heading">
+                <span>2</span>
+                <div>
+                  <h3>{{ t('tokens.guide.category.range.title') }}</h3>
+                  <p>{{ t('tokens.guide.category.range.description') }}</p>
+                </div>
+              </header>
+            <div class="guide-example-grid">
+                <article data-guide="month-token">
+                  <h4>
+                    {{ t('tokens.guide.month.title') }}
+                    <code>(tm2)</code>
+                  </h4>
+                  <p>{{ t('tokens.guide.month.description') }}</p>
+                  <ul>
+                    <li v-for="example in monthExamples" :key="example.expression">
+                      <span>{{ t(example.labelKey) }}</span>
+                      <span class="guide-copy-code">
+                        <code>{{ example.expression }}</code>
+                        <small v-if="example.result">{{ example.result }}</small>
+                        <button
+                          type="button"
+                          class="guide-copy-button"
+                          :title="t('common.copy')"
+                          :aria-label="t('common.copy')"
+                          @click="copyGuideExpression(example.expression)">
+                          <Icon icon="material-symbols:content-copy-outline" />
+                        </button>
+                      </span>
+                    </li>
+                  </ul>
+                </article>
+                <article>
+                  <h4>
+                    {{ t('tokens.guide.time.title') }}
+                    <code>(tm6)</code>
+                  </h4>
+                  <ul>
+                    <li v-for="example in timeExamples" :key="example.labelKey">
+                      <span>{{ t(example.labelKey) }}</span>
+                      <span class="guide-copy-code">
+                        <code>{{ example.expression }}</code>
+                        <button
+                          type="button"
+                          class="guide-copy-button"
+                          :title="t('common.copy')"
+                          :aria-label="t('common.copy')"
+                          @click="copyGuideExpression(example.expression)">
+                          <Icon icon="material-symbols:content-copy-outline" />
+                        </button>
+                      </span>
+                    </li>
+                  </ul>
+                </article>
+                <article>
+                  <h4>
+                    {{ t('tokens.guide.season.title') }}
+                    <code>(tm2)</code>
+                  </h4>
+                  <ul>
+                    <li v-for="example in seasonExamples" :key="example.labelKey">
+                      <span>{{ t(example.labelKey) }}</span>
+                      <span class="guide-copy-code">
+                        <code>{{ example.expression }}</code>
+                        <button
+                          type="button"
+                          class="guide-copy-button"
+                          :title="t('common.copy')"
+                          :aria-label="t('common.copy')"
+                          @click="copyGuideExpression(example.expression)">
+                          <Icon icon="material-symbols:content-copy-outline" />
+                        </button>
+                      </span>
+                    </li>
+                  </ul>
+                </article>
+                <article>
+                  <h4>{{ t('tokens.guide.rangeMetrics.title') }}</h4>
+                  <ul>
+                    <li v-for="example in metricRangeExamples" :key="example.labelKey">
+                      <span>{{ t(example.labelKey) }}</span>
+                      <span class="guide-copy-code">
+                        <code>{{ example.expression }}</code>
+                        <button
+                          type="button"
+                          class="guide-copy-button"
+                          :title="t('common.copy')"
+                          :aria-label="t('common.copy')"
+                          @click="copyGuideExpression(example.expression)">
+                          <Icon icon="material-symbols:content-copy-outline" />
+                        </button>
+                      </span>
+                    </li>
+                  </ul>
+                </article>
+              </div>
+            </section>
+            <section class="guide-usage-section">
+              <header class="guide-section-heading">
+                <span>3</span>
+                <div>
+                  <h3>{{ t('tokens.guide.category.combination.title') }}</h3>
+                  <p>{{ t('tokens.guide.category.combination.description') }}</p>
+                </div>
+              </header>
+              <div class="guide-combination-list">
+                <div v-for="example in combinationExamples" :key="example.labelKey" class="guide-combination">
+                  <div>
+                    <strong>{{ t(example.labelKey) }}</strong>
+                    <span>{{ t(example.descriptionKey) }}</span>
+                  </div>
+                  <span class="guide-copy-code">
+                    <code>{{ example.expression }}</code>
+                    <button
+                      type="button"
+                      class="guide-copy-button"
+                      :title="t('common.copy')"
+                      :aria-label="t('common.copy')"
+                      @click="copyGuideExpression(example.expression)">
+                      <Icon icon="material-symbols:content-copy-outline" />
+                    </button>
+                  </span>
+                </div>
+              </div>
+            </section>
+            <p class="guide-note">{{ t('tokens.guide.dynamicImages.note') }}</p>
+          </div>
+
+          <div v-else id="tokens-guide-format-panel" role="tabpanel" aria-labelledby="tokens-guide-format-tab">
+            <p class="guide-description">{{ t('tokens.guide.category.format.description') }}</p>
+            <section class="guide-usage-section guide-format-section">
+              <h3>{{ t('tokens.guide.category.format.title') }}</h3>
+              <div class="guide-example-grid">
+                <article>
+                  <h4>{{ t('tokens.guide.format.formatsTitle') }}</h4>
+                  <div class="guide-format-table-wrap">
+                    <table class="guide-format-table">
+                      <thead>
+                        <tr>
+                          <th>{{ t('tokens.guide.format.pattern') }}</th>
+                          <th>{{ t('tokens.guide.format.input') }}</th>
+                          <th>{{ t('tokens.guide.format.expression') }}</th>
+                          <th>{{ t('tokens.guide.format.output') }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="item in TOKEN_FORMATTING_GUIDE" :key="item.pattern">
+                          <td class="guide-format-pattern-cell">
+                            <code class="guide-format-pattern">{{ item.pattern }}</code>
+                            <small>{{ t(item.descriptionKey) }}</small>
+                          </td>
+                          <td>
+                            <code>{{ item.input }}</code>
+                          </td>
+                          <td>
+                            <span class="guide-copy-code">
+                              <code>{{ item.expression }}</code>
+                              <button
+                                type="button"
+                                class="guide-copy-button"
+                                :title="t('common.copy')"
+                                :aria-label="t('common.copy')"
+                                @click="copyGuideExpression(item.expression)">
+                                <Icon icon="material-symbols:content-copy-outline" />
+                              </button>
+                            </span>
+                          </td>
+                          <td>
+                            <code>{{ item.output }}</code>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="guide-format-legend">{{ t('tokens.guide.format.legend') }}</p>
+                </article>
+                <article>
+                  <h4>{{ t('tokens.guide.format.arithmeticTitle') }}</h4>
+                  <div class="guide-format-table-wrap">
+                    <table class="guide-format-table">
+                      <thead>
+                        <tr>
+                          <th>{{ t('tokens.guide.format.input') }}</th>
+                          <th>{{ t('tokens.guide.format.expression') }}</th>
+                          <th>{{ t('tokens.guide.format.output') }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="item in arithmeticExamples" :key="item.expression">
+                          <td>
+                            <code>{{ item.input }}</code>
+                          </td>
+                          <td>
+                            <span class="guide-copy-code">
+                              <code>{{ item.expression }}</code>
+                              <button
+                                type="button"
+                                class="guide-copy-button"
+                                :title="t('common.copy')"
+                                :aria-label="t('common.copy')"
+                                @click="copyGuideExpression(item.expression)">
+                                <Icon icon="material-symbols:content-copy-outline" />
+                              </button>
+                            </span>
+                          </td>
+                          <td>
+                            <code>{{ item.output }}</code>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+              <p class="guide-description">{{ t('tokens.guide.format.note') }}</p>
+            </section>
+          </div>
         </div>
       </section>
 
-      <section class="tokens-list">
-        <article v-for="token in filteredTokens" :key="token.id" class="token-card">
-          <header>
-            <button type="button" class="token-code" :title="t('tokens.copy')" @click="copyToken(token.code)">
-              <code>({{ token.code }})</code>
-              <Icon icon="material-symbols:content-copy-outline" />
+      <div v-if="custom && selectedSource === 'lookup'" id="tokens-lookup-panel" class="tokens-query-panel">
+        <section class="tokens-toolbar" aria-label="Token filters">
+          <el-input v-model="query" clearable :placeholder="t('tokens.searchPlaceholder')">
+            <template #prefix><Icon icon="material-symbols:search" /></template>
+          </el-input>
+          <div class="category-list">
+            <button
+              v-for="category in categoryOptions"
+              :key="category.value"
+              type="button"
+              :class="['category-button', { active: selectedCategory === category.value }]"
+              @click="selectedCategory = category.value">
+              {{ category.label }}
+              <span>{{ category.count }}</span>
             </button>
-            <div class="token-badges">
-              <span>{{ token.valueType }}</span>
-              <span v-if="token.unit">{{ token.unit }}</span>
-              <span v-if="token.nullable">nullable</span>
-              <span v-if="model.isChineseOnly(token)" class="language-badge">{{ t('tokens.chineseOnly') }}</span>
-            </div>
-          </header>
-          <h2>{{ localized(token, 'label') }}</h2>
-          <p>{{ localized(token, 'description') }}</p>
-          <dl>
-            <div>
-              <dt>{{ t('tokens.example') }}</dt>
-              <dd>{{ String(token.exampleValue) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('tokens.update') }}</dt>
-              <dd>{{ token.updateFrequency }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('tokens.target') }}</dt>
-              <dd>{{ token.supportedTargets.join(', ') }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('tokens.requirement') }}</dt>
-              <dd>{{ token.deviceRequirements.join(', ') }}</dd>
-            </div>
-          </dl>
-          <details v-if="token.enumValues?.length" class="token-enum">
-            <summary>{{ t('tokens.enumValues') }}</summary>
-            <ul>
-              <li v-for="option in token.enumValues" :key="option.value">
-                <code>{{ option.value }}</code>
-                <span>{{ localizedEnumLabel(option) }}</span>
-              </li>
-            </ul>
-          </details>
-          <details>
-            <summary>{{ t('tokens.expressionExample') }}</summary>
-            <ul class="token-expression-examples">
-              <li v-for="example in expressionExamples(token)" :key="example.expression">
-                <code>{{ example.expression }}</code>
-                <span v-if="example.description">{{ localizedExpressionDescription(example) }}</span>
-              </li>
-            </ul>
-          </details>
-        </article>
-        <el-empty v-if="!filteredTokens.length" :description="t('tokens.empty')" />
-      </section>
-    </div>
+          </div>
+        </section>
 
-    <TokenTemplateEditorPanel
-      v-else
-      id="tokens-editor-panel"
-      v-model="editorValue"
-      role="tabpanel"
-      aria-labelledby="tokens-editor-tab"
-      :action-label="t('tokens.editor.copy')"
-      @apply="applyEditorValue" />
+        <section class="tokens-list">
+          <article v-for="token in filteredTokens.slice(0, limit)" :key="token.id" class="token-card">
+            <header>
+              <button type="button" class="token-code" :title="t('tokens.copy')" @click="copyGuideExpression(model.copyText(token.code))">
+                <code>({{ token.code }})</code>
+                <Icon icon="material-symbols:content-copy-outline" />
+              </button>
+              <button type="button" class="token-code" @click="editor?.insertToken(token.code)">＋ {{ t('tokens.insert') }}</button>
+            </header>
+            <h2>{{ localized(token, 'label') }}</h2>
+            <details>
+              <summary>{{ t('tokens.details') }}</summary>
+              <div class="token-badges">
+                <span>{{ token.valueType }}</span>
+                <span v-if="token.unit">{{ token.unit }}</span>
+                <span v-if="token.nullable">nullable</span>
+                <span v-if="model.isChineseOnly(token)" class="language-badge">{{ t('tokens.chineseOnly') }}</span>
+              </div>
+            <p>{{ localized(token, 'description') }}</p>
+            <dl>
+              <div>
+                <dt>{{ t('tokens.example') }}</dt>
+                <dd>{{ String(token.exampleValue) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('tokens.update') }}</dt>
+                <dd>{{ token.updateFrequency }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('tokens.target') }}</dt>
+                <dd>{{ token.supportedTargets.join(', ') }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('tokens.requirement') }}</dt>
+                <dd>{{ token.deviceRequirements.join(', ') }}</dd>
+              </div>
+            </dl>
+            </details>
+            <details v-if="token.enumValues?.length" class="token-enum">
+              <summary>{{ t('tokens.enumValues') }}</summary>
+              <ul>
+                <li v-for="option in token.enumValues" :key="option.value">
+                  <code>{{ option.value }}</code>
+                  <span>{{ localizedEnumLabel(option) }}</span>
+                </li>
+              </ul>
+            </details>
+            <details>
+              <summary>{{ t('tokens.expressionExample') }}</summary>
+              <ul class="token-expression-examples">
+                <li v-for="example in expressionExamples(token)" :key="example.expression">
+                  <code>{{ example.expression }}</code>
+                  <span v-if="example.description">{{ localizedExpressionDescription(example) }}</span>
+                </li>
+              </ul>
+            </details>
+          </article>
+          <el-empty v-if="!filteredTokens.length" :description="t('tokens.empty')" />
+        </section>
+      </div>
+
+      <button v-if="custom && selectedSource === 'lookup' && limit < filteredTokens.length"
+        type="button" class="token-code" @click="limit += 36">{{ t('tokens.more') }}</button>
+    </div>
   </main>
 </template>
 
@@ -412,7 +413,7 @@ import 'element-plus/es/components/empty/style/css'
 import 'element-plus/es/components/input/style/css'
 import { showErrorOnce } from '@/features/tokens/utils/errorMessage'
 
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import type { ExpressionTokenDefinition } from '@/features/tokens/engine/expression/types'
 import { useMessageStore } from '@/features/tokens/stores/message'
@@ -424,17 +425,33 @@ import { TOKEN_FORMATTING_GUIDE } from './tokens/tokenFormattingGuide'
 
 import TokenExamples from './tokens/TokenExamples.vue'
 
-type TokensPageTab = 'examples' | 'lookup' | 'guide' | 'editor'
-
-const pageTabs: readonly TokensPageTab[] = ['lookup', 'examples', 'guide', 'editor']
-const pageParams = new URLSearchParams(window.location.search)
-const requestedPageTab = pageParams.get('tab')
-const activePageTab = ref<TokensPageTab>(pageTabs.includes(requestedPageTab as TokensPageTab) ? (requestedPageTab as TokensPageTab) : 'lookup')
-const editorValue = ref('')
+const pageTabs = ['quick', 'custom'] as const
+const sources = ['lookup', 'examples', 'guide'] as const
+const requested = new URLSearchParams(window.location.search).get('tab')
+const activePageTab = ref<typeof pageTabs[number]>(['editor', 'custom', 'lookup', 'guide'].includes(requested || '') ? 'custom' : 'quick')
+const selectedSource = ref<typeof sources[number]>(requested === 'guide' ? 'guide' : 'lookup')
+const custom = computed(() => activePageTab.value === 'custom')
+const editor = ref<InstanceType<typeof TokenTemplateEditorPanel>>()
+const initialValue = '(ds9) + " bpm"'
+const editorValue = ref(initialValue)
+const toggleTab = async () => {
+  activePageTab.value = custom.value ? 'quick' : 'custom'
+  await nextTick()
+  document.getElementById(`tokens-${activePageTab.value}-tab`)?.focus()
+}
+const loadExample = async (code: string) => {
+  if (editorValue.value && editorValue.value !== initialValue && editorValue.value !== code && !window.confirm(t('tokens.replace'))) return
+  editorValue.value = code
+  activePageTab.value = 'custom'
+  await nextTick()
+  editor.value?.focusEnd()
+}
 
 const model = computed(() => createTokenCatalogPageModel())
 const query = ref('')
 const selectedCategory = ref<TokenCategoryFilter>('all')
+const limit = ref(36)
+watch([query, selectedCategory], () => { limit.value = 36 })
 const activeGuideTab = ref<'images' | 'format'>('images')
 const { locale, t } = useI18n()
 const messageStore = useMessageStore()
@@ -526,14 +543,6 @@ const copyGuideExpression = async (expression: string) => {
     showErrorOnce(caughtError, t('common.copyFailed'))
   }
 }
-const copyToken = async (code: string) => {
-  await navigator.clipboard.writeText(model.value.copyText(code))
-  messageStore.success(t('tokens.copied'))
-}
-const applyEditorValue = async (value: string) => {
-  await navigator.clipboard.writeText(value)
-  messageStore.success(t('tokens.editor.copied'))
-}
 </script>
 
 <style scoped>
@@ -557,34 +566,9 @@ const applyEditorValue = async (value: string) => {
   --studio-radius-sm: 6px;
   --studio-radius-md: 8px;
   --studio-radius-lg: 12px;
-  width: min(1280px, calc(100% - 40px));
+  width: min(1104px, calc(100% - 40px));
   margin: 0 auto;
   padding: 28px 0 56px;
-}
-.tokens-hero {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  gap: 32px;
-  align-items: center;
-  overflow: hidden;
-  padding: 28px 30px;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-lg);
-  color: var(--studio-text);
-  background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-sm);
-}
-.tokens-hero::after {
-  position: absolute;
-  top: -72px;
-  right: -24px;
-  width: 240px;
-  height: 180px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--studio-primary) 9%, transparent);
-  content: '';
-  pointer-events: none;
 }
 .eyebrow {
   margin: 0 0 7px;
@@ -594,76 +578,29 @@ const applyEditorValue = async (value: string) => {
   font-size: 12px;
   font-weight: 750;
 }
-.tokens-hero h1 {
-  margin: 0;
-  font-size: clamp(28px, 3vw, 40px);
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-}
-.tokens-hero p:last-child {
-  max-width: 720px;
-  margin: 12px 0 0;
-  color: var(--studio-text-muted);
-}
-.token-count {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  min-width: 112px;
-  flex: 0 0 auto;
-  padding: 15px 18px;
-  border: 1px solid var(--studio-primary-border);
-  border-radius: var(--studio-radius-md);
-  color: var(--studio-primary);
-  background: var(--studio-primary-soft);
-  text-align: right;
-}
-.token-count strong {
-  font-size: 34px;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-.token-count span {
-  margin-top: 5px;
-  color: var(--studio-text-muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-.tokens-page-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 16px;
-  padding: 5px;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-lg);
-  background: var(--studio-surface-soft);
-  box-shadow: var(--studio-shadow-sm);
-}
-.tokens-page-tabs button {
+h1 { margin: 0; font-size: clamp(27px, 3vw, 34px); color: var(--studio-text); }
+.hint { margin: 6px 0 18px; color: var(--studio-text-muted); line-height: 1.65; }
+.tokens-page-tabs, .sources { display: flex; gap: 12px; margin-bottom: 22px; }
+.tokens-page-tabs { border-bottom: 1px solid #ccdcd8; }
+.tokens-page-tabs button, .sources button {
   min-height: 44px;
-  padding: 9px 16px;
-  border: 0;
-  border-radius: var(--studio-radius-md);
-  color: var(--studio-text-muted);
+  padding: 8px 14px;
   background: transparent;
+  border: 0;
+  color: var(--studio-text-muted);
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    color 0.16s ease,
-    background-color 0.16s ease,
-    box-shadow 0.16s ease;
 }
-.tokens-page-tabs button:hover {
-  color: var(--studio-primary);
-}
-.tokens-page-tabs button.active {
-  color: var(--studio-primary);
-  background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-sm);
-}
+.tokens-page-tabs button { border-radius: 0; border-bottom: 3px solid transparent; font-size: 17px; }
+.tokens-page-tabs button.active { color: #007657; border-color: #00966f; }
+.sources { margin: 16px 0; flex-wrap: wrap; gap: 6px; }
+.sources button { background: white; border-radius: 9px; border: 1px solid #dce6e4; font-size: 14px; }
+.sources [aria-pressed=true] { background: #116950; color: white; }
+.token-card header { flex-wrap: wrap; }
+.token-card .token-code { min-height: 44px; }
+.tokens-query-panel { margin-bottom: 16px; }
+.tokens-toolbar :deep(input) { font-size: 16px; }
 .tokens-page-tabs button:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--studio-focus-ring);
@@ -1286,21 +1223,8 @@ const applyEditorValue = async (value: string) => {
     width: min(100% - 24px, 1280px);
     padding-top: 16px;
   }
-  .tokens-hero {
-    align-items: stretch;
-    flex-direction: column;
-    padding: 22px;
-  }
-  .tokens-hero::after {
-    display: none;
-  }
-  .token-count {
-    min-width: 0;
-    text-align: left;
-  }
-  .tokens-page-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .tokens-page-tabs button { flex: 1; }
+  .sources button { padding: 8px; font-size: 13px; flex: auto; }
   .guide-example-grid,
   .guide-combination,
   .guide-reference-grid,
