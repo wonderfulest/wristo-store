@@ -2,14 +2,14 @@
   <div v-if="downloads.hasLinks" class="app-download-links" :class="{ 'app-download-links--compact': compact, 'app-download-links--codes': $slots.code }">
     <div v-if="downloads.apps.ios" class="store-option">
       <slot name="code" :url="downloads.apps.ios" />
-      <a class="app-download-link" :href="downloads.apps.ios" target="_blank" rel="noopener noreferrer" :aria-label="t('appDownload.iosLabel')">
+      <a class="app-download-link" :href="downloads.apps.ios" @click="$emit('storeClick', 'ios')" target="_blank" rel="noopener noreferrer" :aria-label="t('appDownload.iosLabel')">
         <img src="https://cdn.wristo.io/store/home/apple-1ce2200a9f324cbf.svg" alt="" width="26" height="30" />
         <span><small>{{ t('appDownload.downloadOn') }}</small><strong>App Store</strong></span>
       </a>
     </div>
     <div v-if="downloads.apps.android" class="store-option">
       <slot name="code" :url="downloads.apps.android" />
-      <a class="app-download-link" :href="downloads.apps.android" target="_blank" rel="noopener noreferrer" :aria-label="t('appDownload.androidLabel')">
+      <a class="app-download-link" :href="downloads.apps.android" @click="$emit('storeClick', 'android')" target="_blank" rel="noopener noreferrer" :aria-label="t('appDownload.androidLabel')">
         <img src="https://cdn.wristo.io/store/home/google-play-42a0194c0898498d.svg" alt="" width="26" height="30" />
         <span><small>{{ t('appDownload.getItOn') }}</small><strong>Google Play</strong></span>
       </a>
@@ -22,6 +22,7 @@ import { onMounted } from 'vue'
 import { useI18n } from '@/i18n'
 import { useCompanionAppsStore } from '@/store/companionApps'
 
+defineEmits<{ storeClick: [platform: string] }>()
 defineProps<{ compact?: boolean }>()
 const { t } = useI18n()
 const downloads = useCompanionAppsStore()

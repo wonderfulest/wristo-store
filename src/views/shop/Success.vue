@@ -10,6 +10,7 @@
         <p class="success-message">{{ t('paymentSuccess.summary') }}</p>
 
         <GarminInstallationSteps action="continue" @installed="goToActivation" @trouble="goToInstallHelp" />
+        <AppReferral entry="success" :face="order?.appId" />
 
       </div>
 
@@ -92,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import AppReferral from '@/components/AppReferral.vue'
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
 import { computed, onMounted } from 'vue'

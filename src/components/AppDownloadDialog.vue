@@ -8,7 +8,7 @@
       </button>
       <h2 id="download-title">{{ t('appDownload.footerTitle') }}</h2>
       <p id="download-description">{{ t('appDownload.codeDescription') }}</p>
-      <AppDownloadLinks v-if="downloads.hasLinks" />
+      <AppDownloadLinks v-if="downloads.hasLinks" @store-click="key => codeEntry && trackReferral('unlock', 0, key)" />
       <button type="button" class="skip" @click="dialog?.close()">
         {{ t(codeEntry ? 'appDownload.continueCode' : 'appDownload.continueBrowsing') }} <Right aria-hidden="true" />
       </button>
@@ -24,7 +24,8 @@ import { useCompanionAppsStore } from '@/store/companionApps'
 import { useI18n } from '@/i18n'
 import AppDownloadLinks from './AppDownloadLinks.vue'
 
-defineProps<{ codeEntry?: boolean }>()
+import { trackReferral } from '@/api/appReferral'
+const props = defineProps<{ codeEntry?: boolean }>()
 const emit = defineEmits<{ dismiss: [] }>()
 const { t } = useI18n()
 const dialog = ref<HTMLDialogElement>()
@@ -44,6 +45,7 @@ onMounted(async () => {
   if (downloads.hasLinks && !document.activeElement?.matches('input, textarea, select, [contenteditable], dialog[open] *')) {
     dialog.value?.showModal?.()
     if (!dialog.value?.open) return
+    if (props.codeEntry) trackReferral('unlock', 0, 'show')
     dialog.value.focus()
     try {
       localStorage.setItem(shownKey, 'true')

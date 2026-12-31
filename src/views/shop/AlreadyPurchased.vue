@@ -95,6 +95,7 @@
             {{ t('activation.setupHelp') }} ›
           </button>
         </div>
+        <AppReferral entry="unlock" />
       </section>
     </div>
     <WristoDialog v-model="showGuide" sheet width="520px" :title="t('activation.setupHelp')">
@@ -105,6 +106,7 @@
 </template>
 
 <script setup lang="ts">
+import AppReferral from '@/components/AppReferral.vue'
 import { ElIcon } from 'element-plus'
 import 'element-plus/es/components/icon/style/css'
 import { isInvalidWatchCode, parseWatchCode, pasteWatchCode } from '@/utils/watchCode'

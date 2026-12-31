@@ -96,6 +96,12 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/AuthCallback.vue')
   },
   {
+    path: '/app',
+    name: 'AppDownload',
+    meta: { ownsDownloadPrompt: true },
+    component: () => import('@/components/AppReferral.vue')
+  },
+  {
     path: '/app/:id',
     name: 'product-detail',
     component: () => import('@/views/products/ProductDetail.vue')
@@ -159,6 +165,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: '/payment/success',
     name: 'Success',
+    meta: { ownsDownloadPrompt: true },
     component: () => import('@/views/shop/Success.vue')
   },
   {
@@ -212,6 +219,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: '/activate',
     name: 'ActivatePurchase',
+    meta: { ownsDownloadPrompt: true },
     component: () => import('@/views/shop/AlreadyPurchased.vue')
   },
   {

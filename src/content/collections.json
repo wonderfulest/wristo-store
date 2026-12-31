@@ -3,18 +3,11 @@
     "slug": "best-minimalist-garmin-watch-faces",
     "title": "Best Minimalist Garmin Watch Faces",
     "headline": "How little do you need?",
-    "description": "Compare six pared-back Garmin designs, from a rose dial with only hands and marks to a digital clock with a few small readings.",
+    "description": "Compare five minimalist Garmin watch faces with clear time displays, simple layouts and subtle details.",
     "guide": "Start by covering the smaller figures in each preview. If all you miss is the date, try Simple time. If you reach for the step count first, compare the two white-on-black layouts. Our picks give time a clear lead and keep decoration away from the clock.",
     "question": "Can a minimalist face still show steps?",
     "answer": "Yes. Mono Grid puts steps below the clock in a small outlined field. Minimal Digital Dial keeps its numbers on a pale surface and lines up the step total below the heart reading.",
     "products": [
-      {
-        "appId": 248271,
-        "name": "Rose Eclipse",
-        "image": "https://cdn.wristo.io/products/248271/hero-ac96099e280b3fb392bf85a6103955a82f7942ef8bae7a4daeb5abae640cea27.png",
-        "garminStoreUrl": "https://apps.garmin.com/apps/1297e173-dc1f-4fc2-b1d0-c1efd992e22f",
-        "reason": "A fine minute track and three pale hands are the only interruptions in a deep red gradient. Pick this one for an uncluttered dial."
-      },
       {
         "appId": 244993,
         "name": "Mono Grid",
@@ -56,18 +49,11 @@
     "slug": "garmin-watch-faces-for-running",
     "title": "Garmin Watch Faces for Running",
     "headline": "Before the start. After the finish.",
-    "description": "Six Garmin faces for runners who want to check departure time, steps or weather between workouts on a Forerunner 265 or 965.",
+    "description": "Five Garmin faces for runners who want to check departure time, steps or weather between workouts on a Forerunner 265 or 965.",
     "guide": "For an early start, look at the size of the minute digits first. For a walk home after training, compare the step count and the weather symbols. Each selection lists both Forerunner 265 and 965. Check the exact model on its product page before you install.",
     "question": "Will the face show my live lap pace?",
     "answer": "Use the activity screen on your watch for live pace and splits. The faces here are for the clock screen, including the minutes before you head out and the return to everyday wear.",
     "products": [
-      {
-        "appId": 247108,
-        "name": "Run Log",
-        "image": "https://cdn.wristo.io/products/247108/hero-3cedffb69ff4b39f6cf3daa9a07910528b56ebd4bbb33fc95b2a1f25cf5497d5.png",
-        "garminStoreUrl": "https://apps.garmin.com/apps/d0256298-6c20-480a-9933-bda06a9dcd9d",
-        "reason": "A red dotted line splits two large black numbers on pale yellow. A runner icon and a slim arc leave the clock easy to spot."
-      },
       {
         "appId": 167215,
         "name": "Neon Run Pulse",
