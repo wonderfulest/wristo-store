@@ -27,7 +27,7 @@ import FloatingActions from '@/components/FloatingActions/FloatingActions.vue'
 const route = useRoute()
 
 const compact = computed(() => [
-  'CodeInput', 'ActivatePurchase', 'AlreadyPurchased', 'Success', 'AutoUnlock',
+  'AppDownload', 'CodeInput', 'ActivatePurchase', 'AlreadyPurchased', 'Success', 'AutoUnlock',
   'PreferencesSuccess', 'Unsubscribe', 'NotFound', 'GarminStoreBridge',
   'GameLink', 'GameScan', 'UtilityLink', 'StepLandLink', 'auth-callback',
 ].includes(String(route.name).replace(/Localized$/, '')))
