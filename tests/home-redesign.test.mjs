@@ -4,18 +4,21 @@ import test from 'node:test'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('the store home promotes Premium above search and below applications while preserving the legacy home', async () => {
+test('the store home places promotions after the first collection while preserving the legacy home', async () => {
   const home = await read('../src/views/home/Home.vue')
   const legacy = await read('../src/views/home/HomeLegacy.vue')
 
-  const sections = ['<HomePromotions', '<HomeIntro', '<HomeProductGrid', '<PremiumSuiteCard']
+  const sections = ['<HomeDiscovery', '<HomeProductGrid', '<HomeGuides', '<PremiumSuiteCard']
   let previousIndex = -1
   for (const section of sections) {
     const index = home.indexOf(section)
     assert.ok(index > previousIndex, `${section} should follow the previous new-home section`)
     previousIndex = index
   }
-  assert.doesNotMatch(home, /<HomeGuides/)
+  const discovery = await read('../src/views/home/components/HomeDiscovery.vue')
+  assert.match(discovery, /class="spotlight"[\s\S]*<HomeIntro[\s\S]*<HomePromotions/)
+  assert.match(discovery, /rows.value.slice\(0, 1\), null, ...rows.value.slice\(1\)/)
+  assert.match(discovery, /<ProductCard showcase/)
 
   for (const legacySection of [
     '<HomeBanner',

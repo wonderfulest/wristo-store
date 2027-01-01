@@ -9,25 +9,6 @@
         </button>
       </div>
       <DeviceSelector v-model="chooseDevice" />
-      <nav v-if="picks.length" class="device-picks" :aria-label="t('nav.categories')">
-        <RouterLink v-for="item in picks" :key="item.id"
-          :to="addLocaleToPath(item.slug.startsWith('pick-tag-')
-            ? '/explore/tag/' + encodeURIComponent(item.tagSlug!)
-            : '/categories/' + encodeURIComponent(item.slug), locale)">{{ item.name }}</RouterLink>
-      </nav>
-      <section v-if="daily.length" style="margin-bottom: 24px">
-        <h2>{{ t('discover.personal') }}</h2>
-        <p v-if="daily.some(card => card.visualPreference)" class="preference-help">
-          {{ locale.startsWith('zh') ? '选择喜欢或不喜欢，下次打开首页时会优先推荐你喜欢的风格。再次点击可撤销。'
-            : 'Your choices shape the order of your next picks. Tap again to undo.' }}
-        </p>
-        <div class="catalog-products__grid">
-          <div v-for="product in daily" :key="product.appId" :class="{ 'with-feedback': product.visualPreference && user.token }">
-            <ProductCard showcase :product="product" />
-            <FacePreference v-if="product.visualPreference && user.token" :product="product" />
-          </div>
-        </div>
-      </section>
       <div class="catalog-products__toolbar">
         <div class="catalog-products__tabs" role="tablist" :aria-label="t('home.catalogTabs')">
           <button
@@ -108,8 +89,6 @@ import { useUserStore } from '@/store/user'
 import ProductCard from '@/components/ProductCard.vue'
 import HomeCategoryDialog from './HomeCategoryDialog.vue'
 import ProductGridSkeleton from '@/components/storefront/ProductGridSkeleton.vue'
-import FacePreference from '@/components/storefront/FacePreference.vue'
-import { homeRecommendations, type DailyFace } from '@/api/visual'
 
 const props = defineProps<{
   sort: 'latest' | 'popular'
@@ -131,36 +110,6 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const chooseDevice = ref(false)
 const user = useUserStore()
-const daily = ref<DailyFace[]>([])
-watch([() => selectedDevice.value?.id ?? user.userInfo?.device?.id ?? 0, () => user.token], async ([device, token], _, cleanup) => {
-  daily.value = []
-  const controller = new AbortController()
-  cleanup(() => controller.abort())
-  try {
-    const cohort = localStorage.getItem('home-v2-cohort') || crypto.randomUUID()
-    localStorage.setItem('home-v2-cohort', cohort)
-    const result = await homeRecommendations(device, cohort, token, controller.signal)
-    if (!result.enabled || controller.signal.aborted) return
-    const cards = result.sections?.flatMap(section => section.products) ?? []
-    daily.value = [...new Map(cards.map(card => [card.appId, card])).values()]
-  } catch {
-    // Keep the regular catalog available when daily recommendations are unavailable.
-  }
-}, { immediate: true })
-
-import { getSeries } from '@/api/product'
-import type { Series } from '@/types'
-const picks = ref<Series[]>([])
-watch(() => [selectedDevice.value?.id ?? user.userInfo?.device?.id, locale.value], async (_, __, cleanup) => {
-  let active = true
-  cleanup(() => { active = false })
-  picks.value = []
-  try {
-    const list = (await getSeries(true)).filter(item => item.slug && item.slug !== 'whole' && item.isActive !== 0 && item.appCount !== 0)
-    const recommended = list.filter(item => item.recommended)
-    if (active) picks.value = recommended.length ? recommended : list.slice(0, 8)
-  } catch { /* The full category browser remains available. */ }
-}, { immediate: true })
 const sortOptions = ['latest', 'popular'] as const
 const onTabKeydown = (event: KeyboardEvent, current: typeof sortOptions[number]) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -218,9 +167,6 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <style scoped>
-.device-picks { display:flex; gap:8px; overflow-x:auto; padding:4px 0 16px; }
-.device-picks a { flex:none; color:var(--color-ink); border:1px solid var(--color-line); padding:10px 16px; border-radius:24px; font-size:14px; text-decoration:none; }
-.device-picks a:hover, .device-picks a:focus-visible { background:#225343; color:white; }
 .catalog-products { padding: clamp(28px, 5vw, 64px) 0; background: #f7f8f5; }
 .catalog-products__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .catalog-products__tabs { display: flex; gap: 28px; }
@@ -228,9 +174,6 @@ onBeforeUnmount(() => observer?.disconnect())
 .catalog-products__tab[aria-selected="true"] { color: var(--color-ink); }
 .catalog-products__tab[aria-selected="true"]::after { content: ''; position: absolute; bottom: 0; left: 0; width: 28px; height: 3px; border-radius: 2px; background: currentColor; }
 .catalog-products__tab:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
-.preference-help { color: var(--color-muted); line-height: 1.45; font-size: .92rem; margin: 6px 0; }
-.with-feedback { display: flex; flex-direction: column; min-width: 0; }
-.with-feedback :deep(.product-card.showcase) { flex: 1; height: auto; }
 .catalog-products__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 18px; }
 .catalog-products__state { display: grid; gap: 6px; margin-top: 30px; padding: 34px; border: 1px solid var(--color-line); color: var(--color-muted); background: var(--color-surface); }
 .catalog-products__state strong { color: var(--color-ink); font-size: 1.1rem; }

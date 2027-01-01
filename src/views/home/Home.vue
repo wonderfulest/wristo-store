@@ -1,7 +1,6 @@
 <template>
   <main class="catalog-home">
-    <HomePromotions />
-    <HomeIntro />
+    <HomeDiscovery />
     <HomeProductGrid
       @retry-initial="loadInitialProducts"
       :products="newProducts"
@@ -17,7 +16,7 @@
       @retry="loadMore"
       @reach-end="loadMore"
     />
-    <HomeHighlights />
+    <HomeGuides />
     <PremiumSuiteCard class="premium-suite-section" />
   </main>
 </template>
@@ -41,9 +40,8 @@ import { onMounted, ref, watch } from 'vue'
 import { getHotProducts, getNewProducts } from '@/api/product'
 import type { ProductBaseVO } from '@/types'
 import PremiumSuiteCard from '@/components/PremiumSuiteCard.vue'
-import HomeIntro from '@/views/home/components/HomeIntro.vue'
-import HomeHighlights from '@/views/home/components/HomeHighlights.vue'
-import HomePromotions from '@/views/home/components/HomePromotions.vue'
+import HomeGuides from '@/views/home/components/HomeGuides.vue'
+import HomeDiscovery from '@/views/home/components/HomeDiscovery.vue'
 import HomeProductGrid from '@/views/home/components/HomeProductGrid.vue'
 
 type CatalogSort = 'latest' | 'popular'
@@ -155,16 +153,18 @@ onMounted(() => { if (loading.value) void loadInitialProducts() })
   width: min(var(--home-content-width), calc(100% - var(--home-gutter) * 2));
   padding-inline: 0;
 }
-.catalog-home :deep(.catalog-intro) { padding-top: 28px; }
+.catalog-home :deep(.catalog-intro) { padding-top: 24px; }
+.catalog-home :deep(.showcase .product-img) { width: 91%; height: 91%; }
 .catalog-home :deep(.catalog-intro__search) {
-  min-height: 112px;
+  max-width: 750px;
+  margin: auto;
   border: 1px solid var(--color-line);
   border-radius: 20px;
   background: var(--color-surface);
 }
 .catalog-home :deep(.catalog-intro__search .search-bar-outer) {
-  margin-block: 24px;
-  padding-inline: 24px;
+  margin-block: 0;
+  padding-inline: 0;
 }
 .catalog-home :deep(.catalog-intro__search .search-bar-inner) {
   width: 100%;

@@ -9,8 +9,8 @@ export type VisualMatch = {
   style: string
   palette: string[]
 }
-export type DailyFace = ProductBaseVO & { visualPreference?: 'neutral' | 'like' }
-export type DailyResponse = { enabled: boolean; sections?: { products: DailyFace[] }[] }
+export type DailyFace = ProductBaseVO & { bannerImageUrl?: string; visualPreference?: 'neutral' | 'like' }
+export type DailyResponse = { enabled: boolean; managedRails?: boolean; sections?: { key: string; products: DailyFace[] }[] }
 
 // These optional recommendations fail quietly. An expired session should leave the public catalog usable.
 async function query<T>(path: string, params: Record<string, string | number>, signal: AbortSignal,
